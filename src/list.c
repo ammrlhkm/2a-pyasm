@@ -40,8 +40,8 @@
  */
 
 struct link_t {
-  struct link_t *next;
   void          *contents;
+  struct link_t *next;
 };
 
 /*
