@@ -153,4 +153,4 @@ Compte tenu de ces limitations, il est fortement conseillé aux utilisateurs de 
 
 --------------------------------
 
-Initialisation du projet par Stefan,
+Initialisation du projet par Stefan, Marie
