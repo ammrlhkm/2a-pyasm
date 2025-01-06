@@ -49,6 +49,8 @@ int re_match( char *regexp, char *source, char **end ) {
   return 0;
 }
 
+chargroup_t re_read_chargroup(char * re, char ** end)
+
 list_t re_read (char* regexp_str){
  
  // Precondition regexp_str non NULL
@@ -62,11 +64,12 @@ list_t re_read (char* regexp_str){
     list_add_first(re_read_charset(regexp_str+i),liste);
     if(chargroup_has_char(re_read_charset(regexp_str+i),'\\')!=0){
       if(re_read_postfix(regexp_str+i+2)!=NULL){
-        list_first(liste)->has_star_operator=1;
+        chargroup_t cg = (chargoup_t) list_first(liste);
+        chargoup_set_star_operator(cg) cg->has_star_operator=1;
       }
     }
     if(re_read_postfix(regexp_str+i+1)!=NULL){
-      list_first(liste)->has_star_operator=1;
+      list_first(liste)->contents->has_star_operator=1;
     }
   }
   return liste;
