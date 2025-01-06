@@ -72,8 +72,8 @@ void chargroup_core( ) {
   test_assert( chargroup_has_char(cg, '.'), "can set a char in a chargroup #6");
   test_assert( chargroup_has_char(cg, '\\'), "can set a char in a chargroup #7");
   test_assert( ! chargroup_has_char(cg, '0') , "can set a char in a chargroup #8");
-  test_assert( chargroup_has_char(cg, '%') , "can set a char in a chargroup #8");
-  test_assert( chargroup_has_char(cg, '"') , "can set a char in a chargroup #8");
+  test_assert( chargroup_has_char(cg, '%') , "can set a char in a chargroup #9");
+  test_assert( chargroup_has_char(cg, '"') , "can set a char in a chargroup #10");
   test_assert( chargroup_has_operator_star(cg) , "can setup * operator");
   test_assert( chargroup_has_operator_plus(cg) , "can setup + operator");
   test_assert( chargroup_has_operator_question(cg) , "can setup ? operator");
@@ -93,10 +93,106 @@ void chargroup_core( ) {
 }
 
 
+void chargroup_combination_tests() {
+    test_suite("Combination tests for chargroup with operators and []");
+
+    chargroup_t cg = NULL;
+
+    // Test 1 : [a-z]* (lettres minuscules)
+    cg = chargroup_new();
+    test_assert(NULL != cg, "New chargroup should not be NULL");
+
+    for (char c = 'a'; c <= 'z'; c++) {
+        chargroup_add_char(cg, c);
+    }
+    chargroup_set_operator_star(cg);
+
+    test_assert(chargroup_has_char(cg, 'a'), "[a-z]* should contain 'a'");
+    test_assert(chargroup_has_char(cg, 'z'), "[a-z]* should contain 'z'");
+    test_assert(!chargroup_has_char(cg, 'A'), "[a-z]* should NOT contain 'A'");
+    test_assert(chargroup_has_operator_star(cg), "[a-z]* should have operator '*'");
+
+    test_oracle_start(stdout);
+    chargroup_print(cg);
+    test_oracle_check("Print [a-z]*", "One in \"abcdefghijklmnopqrstuvwxyz\", zero or more times.");
+
+    chargroup_delete(cg);
+
+    // Test 2 : [A-Z]+ (lettres majuscules avec +)
+    cg = chargroup_new();
+    test_assert(NULL != cg, "New chargroup should not be NULL");
+
+    for (char c = 'A'; c <= 'Z'; c++) {
+        chargroup_add_char(cg, c);
+    }
+    chargroup_set_operator_plus(cg);
+
+    test_assert(chargroup_has_char(cg, 'A'), "[A-Z]+ should contain 'A'");
+    test_assert(chargroup_has_char(cg, 'Z'), "[A-Z]+ should contain 'Z'");
+    test_assert(!chargroup_has_char(cg, 'a'), "[A-Z]+ should NOT contain 'a'");
+    test_assert(chargroup_has_operator_plus(cg), "[A-Z]+ should have operator '+'");
+
+    test_oracle_start(stdout);
+    chargroup_print(cg);
+    test_oracle_check("Print [A-Z]+", "One in \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\", at least one time.");
+
+    chargroup_delete(cg);
+
+    // Test 3 : [0-9]? (chiffres avec ?)
+    cg = chargroup_new();
+    test_assert(NULL != cg, "New chargroup should not be NULL");
+
+    for (char c = '0'; c <= '9'; c++) {
+        chargroup_add_char(cg, c);
+    }
+    chargroup_set_operator_question(cg);
+
+    test_assert(chargroup_has_char(cg, '0'), "[0-9]? should contain '0'");
+    test_assert(chargroup_has_char(cg, '9'), "[0-9]? should contain '9'");
+    test_assert(!chargroup_has_char(cg, 'a'), "[0-9]? should NOT contain 'a'");
+    test_assert(chargroup_has_operator_question(cg), "[0-9]? should have operator '?'");
+
+    test_oracle_start(stdout);
+    chargroup_print(cg);
+    test_oracle_check("Print [0-9]?", "One in \"0123456789\", zero or one time.");
+
+    chargroup_delete(cg);
+
+    // Test 4 : [a-zA-Z0-9]* (combinaison lettres et chiffres)
+    cg = chargroup_new();
+    test_assert(NULL != cg, "New chargroup should not be NULL");
+
+    for (char c = 'a'; c <= 'z'; c++) {
+        chargroup_add_char(cg, c);
+    }
+    for (char c = 'A'; c <= 'Z'; c++) {
+        chargroup_add_char(cg, c);
+    }
+    for (char c = '0'; c <= '9'; c++) {
+        chargroup_add_char(cg, c);
+    }
+    chargroup_set_operator_star(cg);
+
+    test_assert(chargroup_has_char(cg, 'a'), "[a-zA-Z0-9]* should contain 'a'");
+    test_assert(chargroup_has_char(cg, 'Z'), "[a-zA-Z0-9]* should contain 'Z'");
+    test_assert(chargroup_has_char(cg, '5'), "[a-zA-Z0-9]* should contain '5'");
+    test_assert(!chargroup_has_char(cg, '!'), "[a-zA-Z0-9]* should NOT contain '!'");
+    test_assert(chargroup_has_operator_star(cg), "[a-zA-Z0-9]* should have operator '*'");
+
+    test_oracle_start(stdout);
+    chargroup_print(cg);
+    test_oracle_check("Print [a-zA-Z0-9]*", "One in \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\", zero or more times.");
+
+    chargroup_delete(cg);
+}
+
+
+
 int main ( int argc, char *argv[] ) {
 
   unit_test( argc, argv );
 
 
   chargroup_core( );
+  chargroup_combination_tests();
 }
