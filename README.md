@@ -151,3 +151,6 @@ Attention toutefois :
 
 Compte tenu de ces limitations, il est fortement conseillé aux utilisateurs de MacOS d'avoir une machine Linux Phelma ou une machine virtuelle Linux à portée de main : Ubuntu demeure l'environnement de travail de référence.
 
+--------------------------------
+
+Initialisation du projet par Stefan,
