@@ -59,6 +59,10 @@ void chargroup_core( ) {
   chargroup_add_char(cg, '\n');
   chargroup_add_char(cg, '%');
   chargroup_add_char(cg, '"');
+  chargroup_add_char(cg, '+');
+  chargroup_add_char(cg, 'i');
+  chargroup_add_char(cg, '?');
+  chargroup_add_char(cg, '.');
 
  chargroup_set_operator_star(cg);
 
@@ -71,18 +75,21 @@ void chargroup_core( ) {
   test_assert( chargroup_has_char(cg, '%') , "can set a char in a chargroup #8");
   test_assert( chargroup_has_char(cg, '"') , "can set a char in a chargroup #8");
   test_assert( chargroup_has_operator_star(cg) , "can setup * operator");
+  test_assert( chargroup_has_operator_plus(cg) , "can setup + operator");
+  test_assert( chargroup_has_operator_question(cg) , "can setup ? operator");
 
 
   test_oracle_start( stdout );
   chargroup_print(cg);
-  test_oracle_check( "Can print a chargoup with multiple chars", "One in \"\\n\"%%*.1\\ab\", zero or more times." );
+  test_oracle_check( "Can print a chargoup with multiple chars", "One in .?i+\"\\n\"%%*.1\\ab\", zero or more times." );
 
   chargroup_add_all_chars(cg);
 
   test_oracle_start( stdout );
   chargroup_print(cg);
   test_oracle_check( "Can print a chargoup with all chars - op *", "One in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", zero or more times." );
-
+  test_oracle_check( "Can print a chargoup with all chars - op +", "One in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", at least one time." );
+  test_oracle_check( "Can print a chargoup with all chars - op ?", "One in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", zero ore one time." );
 }
 
 
