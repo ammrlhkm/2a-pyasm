@@ -27,16 +27,22 @@ int     queue_empty( queue_t q ) {
 
 queue_t enqueue( queue_t q, void* object ) {
   struct link_t *new = queue_new();
+  if(new==NULL){return NULL;}
+  new->content=object;
 
-  /* TODO! */
+  if(queue_empty(q)){
+    new->next=new;
+    return new;
+  }
 
+  new->next=q->next;
+  q->next=new;
   return new;
 }
 
 list_t  queue_to_list( queue_t q ) {
   list_t l = list_new();
-
-  /* TODO! */
-
+  l=q->next;
+  q->next=NULL;
   return l;
 }
