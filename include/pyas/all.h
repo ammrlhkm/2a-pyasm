@@ -16,7 +16,7 @@ extern "C" {
 
 #include <pyas/list.h>
 #include <pyas/queue.h>
-
+#include <pyas/chargroup.h>
 #include <pyas/lexem.h>
 
 #ifdef __cplusplus
