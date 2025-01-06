@@ -9,8 +9,7 @@
 #ifndef _REGEXP_H_
 #define _REGEXP_H_
 
-#include <pyas/list.h>
-#include <pyas/chargroup.h>
+#include <pyas/all.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -23,7 +22,7 @@ extern "C" {
   //PRECONDITION : regexp_str non NULL
   list_t re_read (char* regexp_str);
   chargroup_t re_read_charset (char* regexp_str);
-  char re_read_postfix(char* regexp_str);
+  char* re_read_postfix(char* regexp_str);
   //affiche une expression régulière encodé sous la forme d'une liste de chargroup_t
   // PRECONDITION regexp non vide
   void re_print(list_t regexp);
