@@ -116,7 +116,7 @@ void chargroup_combination_tests() {
     chargroup_print(cg);
     test_oracle_check("Print [a-z]*", "One in \"abcdefghijklmnopqrstuvwxyz\", zero or more times.");
 
-    chargroup_free(cg);
+    chargroup_delete(cg);
 
     // Test 2 : [A-Z]+ (lettres majuscules avec +)
     cg = chargroup_new();
@@ -136,7 +136,7 @@ void chargroup_combination_tests() {
     chargroup_print(cg);
     test_oracle_check("Print [A-Z]+", "One in \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\", at least one time.");
 
-    chargroup_free(cg);
+    chargroup_delete(cg);
 
     // Test 3 : [0-9]? (chiffres avec ?)
     cg = chargroup_new();
@@ -156,7 +156,7 @@ void chargroup_combination_tests() {
     chargroup_print(cg);
     test_oracle_check("Print [0-9]?", "One in \"0123456789\", zero or one time.");
 
-    chargroup_free(cg);
+    chargroup_delete(cg);
 
     // Test 4 : [a-zA-Z0-9]* (combinaison lettres et chiffres)
     cg = chargroup_new();
@@ -183,7 +183,7 @@ void chargroup_combination_tests() {
     chargroup_print(cg);
     test_oracle_check("Print [a-zA-Z0-9]*", "One in \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\", zero or more times.");
 
-    chargroup_free(cg);
+    chargroup_delete(cg);
 }
 
 
