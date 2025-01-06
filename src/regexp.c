@@ -49,31 +49,31 @@ int re_match( char *regexp, char *source, char **end ) {
   return 0;
 }
 
-chargroup_t re_read_chargroup(char * re, char ** end)
-
 list_t re_read (char* regexp_str){
  
- // Precondition regexp_str non NULL
+  // Precondition regexp_str non NULL
   assert (regexp_str != NULL);
-// Créer une liste
-  list_t liste;
-  liste = list_new();
+  // Créer une liste
+  queue_t q=queue_new();
+  // Le chargroup a rajouter dans la liste
+  chargroup_t cg=chargroup_new();
 
   int i=0;
   while (regexp_str[i] != '\0'){
-    list_add_first(re_read_charset(regexp_str+i),liste);
+    cg=re_read_charset(regexp_str+i);
     if(chargroup_has_char(re_read_charset(regexp_str+i),'\\')!=0){
       if(re_read_postfix(regexp_str+i+2)!=NULL){
-        chargroup_t cg = (chargoup_t) list_first(liste);
-        chargoup_set_star_operator(cg) cg->has_star_operator=1;
+        cg->has_star_operator=1;
       }
     }
     if(re_read_postfix(regexp_str+i+1)!=NULL){
-      list_first(liste)->contents->has_star_operator=1;
+      cg->has_star_operator=1;
     }
   }
-  return liste;
-  
+
+  q=enqueue(q,cg);
+  list_t l=queue_to_list(q);
+  return l;
 }
 
 chargroup_t re_read_charset (char* regexp_str){
