@@ -1,0 +1,131 @@
+/**
+ * @file test-regexp-read.c
+ * @author François Cayre <francois.cayre@grenoble-inp.fr>
+ * @brief Driver for list of lexems.
+ *
+ * Tests unitaires pour les "listes de lexems"
+ */
+
+#include <assert.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+
+
+#include <pyas/all.h>
+#include <unitest/unitest.h>
+
+// EXAMPLES :
+
+
+void test_re_read_basic( ) {
+  test_suite( "Basic tests for function re_read" );
+  
+  list_t regexp = re_read("a");
+  test_assert(regexp != NULL, "Valid regexp 'a' should not return NULL");
+  test_assert(list_length(regexp) == 1, "Regexp 'a' should return a list of 1 element");
+
+  test_oracle_start(stdout);
+  re_print(regexp);
+  test_oracle_check("Printing 'a'", "One in \"a\"");
+
+  regexp = re_read("a*b");
+  test_assert(regexp != NULL, "Valid regexp 'a*b' should not return NULL");
+  test_assert(list_length(regexp) == 2, "Regexp 'a*b' should return a list of 2 elements");
+  
+  test_oracle_start(stdout);
+  re_print(regexp);
+  test_oracle_check("Printing 'a*b'", "One in \"a*b\"");
+
+  
+  regexp = re_read("a*b.c");
+  test_assert(regexp != NULL, "Valid regexp 'a*b.c' should not return NULL");
+  test_assert(list_length(regexp) == 4, "Regexp 'a*b.c' should return a list of 5 elements");
+  
+  test_oracle_start(stdout);
+  re_print(regexp);
+  test_oracle_check("Printing 'a*b.c'", "One in \"a*b.c\"");
+
+  regexp = re_read("a*b.c*def");
+  test_assert(regexp != NULL, "Valid regexp 'a*b.c' should not return NULL");
+  test_assert(list_length(regexp) == 7, "Regexp 'a*b.c*def' should return a list of 5 elements");
+  
+  test_oracle_start(stdout);
+  re_print(regexp);
+  test_oracle_check("Printing 'a*b.c*def'", "One in \"a*b.c*def\"");
+
+  regexp = re_read("a*b\\.c\\*def");
+  test_assert(regexp != NULL, "Valid regexp 'a*b.c' should not return NULL");
+  test_assert(list_length(regexp) == 8, "Regexp 'a*b\\.c\\*def' should return a list of 8 elements");
+  
+  test_oracle_start(stdout);
+  re_print(regexp);
+  test_oracle_check("Printing 'a*b.c'", "One in \"a*b\\.c\\*def\"");
+
+  list_free(regexp);
+
+}
+
+void test_re_read_single_chargroup() {
+    test_suite("Tests for function re_read when having a single chargroup");
+
+    list_t regexp = re_read("b*");
+    test_assert(regexp != NULL, "Regexp 'b*' should not return NULL");
+    test_assert(list_length(regexp) == 1, "Regexp 'b*' should return a list of 1 element");
+
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing 'b*'", "One in \"b*\"");
+
+    regexp = re_read("b.");
+    test_assert(regexp != NULL, "Regexp 'b.' should not return NULL");
+    test_assert(list_length(regexp) == 2, "Regexp 'b.' should return a list of 2 element");
+
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing 'b.'", "One in \"b.\"");
+
+    regexp = re_read("ab.");
+    test_assert(regexp != NULL, "Regexp 'ab.' should not return NULL");
+    test_assert(list_length(regexp) == 3, "Regexp 'ab.' should return a list of 3 element");
+
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing 'ab.'", "One in \"ab.\"");
+
+    regexp = re_read("ab*");
+    test_assert(regexp != NULL, "Regexp 'ab.' should not return NULL");
+    test_assert(list_length(regexp) == 3, "Regexp 'ab*' should return a list of 3 element");
+
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing 'ab*'", "One in \"ab*\"");
+
+    list_free(regexp);
+}
+
+void test_re_read_invalid() {
+    test_suite("Tests for invalid regular expressions");
+
+    list_t regexp = re_read("*");
+    test_assert(regexp == NULL, "Invalid regexp '*' should return NULL");
+
+    regexp = re_read("*a");
+    test_assert(regexp == NULL, "Invalid regexp '*a' should return NULL");
+
+    regexp = re_read("b**");
+    test_assert(regexp == NULL, "Invalid regexp 'b**' should return NULL");
+}
+
+int main ( int argc, char *argv[] ) {
+
+  unit_test( argc, argv );
+
+  test_re_read_basic(  );
+  test_re_read_single_chargroup();
+  test_re_read_invalid();
+
+
+  exit( EXIT_SUCCESS );
+}
