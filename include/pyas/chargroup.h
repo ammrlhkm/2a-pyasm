@@ -99,6 +99,9 @@ void chargroup_set_operator_chapeau(chargroup_t cg);
 // PRECONDITION cg != NULL
 int chargroup_has_operator_chapeau(chargroup_t cg);
 
+// Inverse le chargroup->set
+// PRECONDITION cg != NULL
+void chargroup_negate_char(chargroup_t cg);
 
 
 // ... etc

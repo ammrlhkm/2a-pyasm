@@ -186,6 +186,22 @@ void test_re_read_with_brackets() {
     re_print(regexp);
     test_oracle_check("Printing '[0-9a-fA-F]'", "One in \"0123456789ABCDEFabcdef\", one time.");
     list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("[0-9a-fA-F]ab");
+    test_assert(regexp != NULL, "Regexp '[0-9a-fA-F]ab' should not return NULL");
+    test_assert(list_length(regexp) == 3, "Regexp '[0-9a-fA-F]ab' should return a list of 3 element");
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing '[0-9a-fA-F]ab'", "One in \"0123456789ABCDEFabcdef\", one time.\nOne in \"a\", one time.\nOne in \"b\", one time.");
+    list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("[0-9a-fA-F].ab");
+    test_assert(regexp != NULL, "Regexp '[0-9a-fA-F].ab' should not return NULL");
+    test_assert(list_length(regexp) == 4, "Regexp '[0-9a-fA-F].ab' should return a list of 4 element");
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing '[0-9a-fA-F].ab'", "One in \"0123456789ABCDEFabcdef\", one time.\nOne in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", one time.\nOne in \"a\", one time.\nOne in \"b\", one time.");
+    list_delete(regexp,chargroup_delete_cb);
 }
 
 void test_re_read_with_chapeau () {
@@ -212,7 +228,7 @@ void test_re_read_with_chapeau () {
     test_assert(list_length(regexp) == 2, "Regexp '[G-J]+^b*' should return a list of 2 elements");
     test_oracle_start(stdout);
     re_print(regexp);
-    test_oracle_check("Printing '[G-J]+^b*'", "One in \"GHIJ\", zero or one time.\nOne not in \"b\", zero or more times.");
+    test_oracle_check("Printing '[G-J]+^b*'", "One in \"GHIJ\", one or more times.\nOne not in \"b\", zero or more times.");
     list_delete(regexp,chargroup_delete_cb);
 
     regexp = re_read("^[a-d1-5].+^b?");
@@ -220,7 +236,7 @@ void test_re_read_with_chapeau () {
     test_assert(list_length(regexp) == 3, "Regexp '^[a-d1-5].+^b?' should return a list of 3 elements");
     test_oracle_start(stdout);
     re_print(regexp);
-    test_oracle_check("Printing '^[a-d1-5].+^b?'", "One not in \"abcd12345\", one time.\nOne in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", one or more times.\nOne not in \"b\", zero or one time.");
+    test_oracle_check("Printing '^[a-d1-5].+^b?'", "One not in \"12345abcd\", one time.\nOne in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", one or more times.\nOne not in \"b\", zero or one time.");
     list_delete(regexp,chargroup_delete_cb);
 }
 
