@@ -59,10 +59,10 @@ void chargroup_core( ) {
   chargroup_add_char(cg, '\n');
   chargroup_add_char(cg, '%');
   chargroup_add_char(cg, '"');
-  /* chargroup_add_char(cg, '+');
+  chargroup_add_char(cg, '+');
   chargroup_add_char(cg, 'i');
   chargroup_add_char(cg, '?');
-  chargroup_add_char(cg, '.'); */ // Decommenter pour + et ?
+  chargroup_add_char(cg, 'c');  // Decommenter pour + et ?
 
  chargroup_set_operator_star(cg);
 
@@ -74,22 +74,40 @@ void chargroup_core( ) {
   test_assert( ! chargroup_has_char(cg, '0') , "can set a char in a chargroup #8");
   test_assert( chargroup_has_char(cg, '%') , "can set a char in a chargroup #9");
   test_assert( chargroup_has_char(cg, '"') , "can set a char in a chargroup #10");
+  test_assert( chargroup_has_char(cg, '+'), "can set a char in a chargroup #11");
+  test_assert( chargroup_has_char(cg, 'i'), "can set a char in a chargroup #12");
+  test_assert( chargroup_has_char(cg, '?'), "can set a char in a chargroup #13");
+  test_assert( chargroup_has_char(cg, 'c'), "can set a char in a chargroup #14");
   test_assert( chargroup_has_operator_star(cg) , "can setup * operator");
-  /* test_assert( chargroup_has_operator_plus(cg) , "can setup + operator");
-  test_assert( chargroup_has_operator_question(cg) , "can setup ? operator"); */ // Decommenter pour + et ?
+
+ chargroup_set_operator_plus(cg);
+
+  test_assert( chargroup_has_operator_plus(cg) , "can setup + operator");
+
+ chargroup_set_operator_question(cg);
+
+  test_assert( chargroup_has_operator_question(cg) , "can setup ? operator");  // Decommenter pour + et ?
 
 
   test_oracle_start( stdout );
   chargroup_print(cg);
-  test_oracle_check( "Can print a chargoup with multiple chars", "One in \"\\n\"%%*.1\\ab\", zero or more times." );
+  test_oracle_check( "Can print a chargoup with multiple chars", "One in \"\\n\"%%*+.1?\\abci\", zero or one time." );
 
   chargroup_add_all_chars(cg);
 
   test_oracle_start( stdout );
   chargroup_print(cg);
+  test_oracle_check( "Can print a chargoup with all chars - op ?", "One in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", zero or one time." ); // Decommenter pour + et ?
+
+  test_oracle_start( stdout );
+  chargroup_set_operator_star(cg);
+  chargroup_print(cg);
   test_oracle_check( "Can print a chargoup with all chars - op *", "One in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", zero or more times." );
-  /* test_oracle_check( "Can print a chargoup with all chars - op +", "One in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", one or more times." );
-  test_oracle_check( "Can print a chargoup with all chars - op ?", "One in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", zero or one time." ); */ // Decommenter pour + et ?
+
+  test_oracle_start( stdout );
+  chargroup_set_operator_plus(cg);
+  chargroup_print(cg);
+  test_oracle_check( "Can print a chargoup with all chars - op +", "One in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", one or more times." );
 }
 
 
