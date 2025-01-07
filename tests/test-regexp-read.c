@@ -188,7 +188,7 @@ void test_re_read_with_brackets() {
     list_delete(regexp,chargroup_delete_cb);
 }
 
-void test_re_read_with_chapeau{
+void test_re_read_with_chapeau () {
   test_suite( "Tests for function re_read with chapeau ^" );
 
     list_t regexp = re_read("^a");
@@ -276,7 +276,7 @@ int main ( int argc, char *argv[] ) {
 
   unit_test( argc, argv );
 
-  test_re_read_basic(  );
+  test_re_read_basic();
   test_re_read_single_chargroup();
   test_re_read_all_operators_postfix();
   test_re_read_with_brackets();
