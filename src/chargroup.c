@@ -29,7 +29,12 @@ void chargroup_delete(chargroup_t cg) {
 
 void chargroup_print(chargroup_t cg) {
   assert( NULL != cg );
+  if ( chargroup_has_operator_chapeau(cg)) {
+    printf("One not in \n");
+  }else {
   printf("One in \"");
+  }
+
   for(int i = 0 ; i < 128 ; i++) {
     if( cg->set[i] ) {
       if( isgraph( i ) ) {
@@ -114,6 +119,19 @@ void chargroup_set_brackets(chargroup_t cg){
 int chargroup_has_brackets(chargroup_t cg){
   assert(NULL!=cg);
   return cg->brackets != 0;
+}
+
+
+// Définir l'opérateur CHAPEAU sur un groupe de caractères
+void chargroup_set_operator_chapeau(chargroup_t cg) {
+    assert(cg != NULL);
+    cg->chapeau = 1;
+}
+
+// Vérifier si l'opérateur CHAPEAU est présent
+int chargroup_has_operator_chapeau(chargroup_t cg) {
+    assert(cg != NULL);
+    return cg->chapeau !=0;
 }
 
 // @TODO  coder
