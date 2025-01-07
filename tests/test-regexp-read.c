@@ -136,6 +136,58 @@ void test_re_read_all_operators_postfix() {
     list_delete(regexp,chargroup_delete_cb);
 }
 
+void test_re_read_with_brackets() {
+  test_suite( "Tests for function re_read with brackets [ and ]" );
+  
+    list_t regexp = re_read("[a]");
+    test_assert(regexp != NULL, "Regexp '[a]' should not return NULL");
+    test_assert(list_length(regexp) == 1, "Regexp '[a]' should return a list of 1 element");
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing '[a]'", "One in \"a\", one time.");
+    list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("[abc]");
+    test_assert(regexp != NULL, "Regexp '[abc]' should not return NULL");
+    test_assert(list_length(regexp) == 1, "Regexp '[abc]' should return a list of 1 element");
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing '[abc]'", "One in \"abc\", one time.");
+    list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("[abc]+");
+    test_assert(regexp != NULL, "Regexp '[abc]+' should not return NULL");
+    test_assert(list_length(regexp) == 1, "Regexp '[abc]+' should return a list of 1 element");
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing '[abc]+'", "One in \"abc\", one or more times.");
+    list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("[a-f]");
+    test_assert(regexp != NULL, "Regexp '[a-f]' should not return NULL");
+    test_assert(list_length(regexp) == 1, "Regexp '[a-f]' should return a list of 1 element");
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing '[a-f]'", "One in \"abcdef\", one time.");
+    list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("[0-9]+");
+    test_assert(regexp != NULL, "Regexp '[0-9]' should not return NULL");
+    test_assert(list_length(regexp) == 1, "Regexp '[0-9]' should return a list of 1 element");
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing '[0-9]'", "One in \"0123456789\", one or more times.");
+    list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("[0-9a-fA-F]");
+    test_assert(regexp != NULL, "Regexp '[0-9a-fA-F]' should not return NULL");
+    test_assert(list_length(regexp) == 1, "Regexp '[0-9a-fA-F]' should return a list of 1 element");
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing '[0-9a-fA-F]'", "One in \"0123456789ABCDEFabcdef\", one time.");
+    list_delete(regexp,chargroup_delete_cb);
+}
+
 void test_re_read_invalid() {
     test_suite("Tests for invalid regular expressions");
 
@@ -158,6 +210,18 @@ void test_re_read_invalid() {
     regexp = re_read("b?+");
     test_assert(regexp == NULL, "Invalid regexp 'b?+' should return NULL");
     list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("[abc");
+    test_assert(regexp == NULL, "Invalid regexp '[abc' should return NULL");
+    list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("abc]");
+    test_assert(regexp == NULL, "Invalid regexp 'abc]' should return NULL");
+    list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("a[bc*");
+    test_assert(regexp == NULL, "Invalid regexp 'a[bc*' should return NULL");
+    list_delete(regexp,chargroup_delete_cb);
 }
 
 int main ( int argc, char *argv[] ) {
@@ -167,6 +231,7 @@ int main ( int argc, char *argv[] ) {
   test_re_read_basic(  );
   test_re_read_single_chargroup();
   test_re_read_all_operators_postfix();
+  test_re_read_with_brackets();
   test_re_read_invalid();
 
 

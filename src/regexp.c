@@ -62,34 +62,58 @@ chargroup_t re_read_postfix(char* regexp_str, char** end, chargroup_t cg) {
     case '?':
       chargroup_set_operator_question(cg);
       *end = regexp_str+1;
-      break;
+      break;    
     default:
       break;
   }
   return cg;
 }
 
+chargroup_t re_read_bracket_intervalle (char a, char b, chargroup_t cg) {
+  for(char c = a; c <= b; c++) {
+    chargroup_add_char(cg, c);
+  }
+  return cg;
+}
+
 chargroup_t re_read_charset (char* regexp_str, char** end, chargroup_t cg) {
   switch(regexp_str[0]) {
-    case '\\':
+    case '\\':                                   // On ajoute le caractère suivant (échappé)
       chargroup_add_char(cg, regexp_str[1]);
       *end = regexp_str + 2;
       break;
-    case '.':
+    case '.':                                     // On ajoute tous les caractères
       chargroup_add_all_chars(cg);
       *end = regexp_str + 1;
       break;
-    case '*':   // On ne peut pas commencer par un opérateur
+    case '*':                                     // On ne peut pas commencer par un opérateur
     case '+':
     case '?':
+    case ']':
       *end = regexp_str;
       chargroup_delete(cg);
       return NULL;
+    case '[':                                     // On ajoute tous les caractères entre les crochets
+      regexp_str++;
+      chargroup_has_brackets(cg);
+      while(*regexp_str != ']') {
+        cg = re_read_charset(regexp_str, &regexp_str, cg);
+        if(*regexp_str == '\0') {
+          *end = regexp_str;
+          chargroup_delete(cg);
+          return NULL;
+        }
+      }
+      *end = regexp_str + 1;
+      break;
     default:
       chargroup_add_char(cg, regexp_str[0]);
-      *end = regexp_str + 1;
+      if(regexp_str[1] == '-') {                  // On ajoute tous les caractères entre les deux caractères
+        cg = re_read_bracket_intervalle(regexp_str[0], regexp_str[2], cg);
+        *end = regexp_str + 3;
+      } else *end = regexp_str + 1;
   }
-  cg = re_read_postfix(*end, end, cg);
+  cg = re_read_postfix(*end, end, cg);            // On regarde si il y a un opérateur après le caractère
   return cg;
 }
 
@@ -102,13 +126,15 @@ list_t re_read (char* regexp_str){
 
   while(*regexp_str != '\0') {
     chargroup_t cg = chargroup_new();
+
     // On lit un caractère
     cg = re_read_charset(regexp_str, &regexp_str, cg);
-    if(cg == NULL) { // Si erreur (regexp invalide)
-      // On libère la mémoire
+
+    if(cg == NULL) { // Cas erreur : (regexp invalide)
       list_delete(queue_to_list(l), chargroup_delete_cb);
       return NULL;
     }
+
     // On ajoute le chargroup à la liste
     l = enqueue(l, cg);
   }
