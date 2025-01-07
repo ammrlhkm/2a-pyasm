@@ -63,7 +63,7 @@ void test_re_read_basic( ) {
   re_print(regexp);
   test_oracle_check("Printing 'a*b.c'", "One in \"a*b\\.c\\*def\"");
 
-  list_free(regexp);
+  list_delete(regexp,chargroup_delete_cb);
 
 }
 
@@ -102,7 +102,7 @@ void test_re_read_single_chargroup() {
     re_print(regexp);
     test_oracle_check("Printing 'ab*'", "One in \"ab*\"");
 
-    list_free(regexp);
+    list_delete(regexp,chargroup_delete_cb);
 }
 
 void test_re_read_invalid() {
