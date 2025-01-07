@@ -56,12 +56,12 @@ void test_re_read_basic( ) {
   test_oracle_check("Printing 'a*b.c*def'", "One in \"a\", zero or more times.\nOne in \"b\", one time.\nOne in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", one time.\nOne in \"c\", zero or more times.\nOne in \"d\", one time.\nOne in \"e\", one time.\nOne in \"f\", one time.");
 
   regexp = re_read("a*b\\.c\\*def");
-  test_assert(regexp != NULL, "Valid regexp 'a*b.c' should not return NULL");
-  test_assert(list_length(regexp) == 9, "Regexp 'a*b\\.c\\*def' should return a list of 9 elements");
+  test_assert(regexp != NULL, "Valid regexp 'a*b\\.c\\*def' should not return NULL");
+  test_assert(list_length(regexp) == 8, "Regexp 'a*b\\.c\\*def' should return a list of 8 elements");
   
   test_oracle_start(stdout);
   re_print(regexp);
-  test_oracle_check("Printing 'a*b\\.c\\*def'","One in \"a\", zero or more times.\nOne in \"b\", one time.\nOne in \"\\\", one time.\nOne in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", one time.\nOne in \"\\\", zero or more times.\nOne in \"d\", one time.\nOne in \"e\", one time.\nOne in \"f\", one time.");
+  test_oracle_check("Printing 'a*b\\.c\\*def'","One in \"a\", zero or more times.\nOne in \"b\", one time.\nOne in \".\", one time.\nOne in \"c\", one time.\nOne in \"*\", one time.\nOne in \"d\", one time.\nOne in \"e\", one time.\nOne in \"f\", one time.");
 
   list_delete(regexp,chargroup_delete_cb);
 
