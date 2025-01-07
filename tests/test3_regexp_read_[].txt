@@ -1,0 +1,70 @@
+[1;38;5;248m[ test_re_read_basic ] Basic tests for function re_read[0m
+[1;3;38;5;173mValid regexp 'a' should not return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp 'a' should return a list of 1 element[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mPrinting 'a'[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mValid regexp 'a*b' should not return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp 'a*b' should return a list of 2 elements[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mPrinting 'a*b'[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mValid regexp 'a*b.c' should not return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp 'a*b.c' should return a list of 4 elements[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mPrinting 'a*b.c'[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mValid regexp 'a*b.c' should not return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp 'a*b.c*def' should return a list of 7 elements[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mPrinting 'a*b.c*def'[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mValid regexp 'a*b\.c\*def' should not return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp 'a*b\.c\*def' should return a list of 8 elements[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mPrinting 'a*b\.c\*def'[0m: [1;38;5;118mPASSED[0m.
+[1;38;5;248m[ test_re_read_single_chargroup ] Tests for function re_read when having a single chargroup[0m
+[1;3;38;5;173mRegexp 'b*' should not return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp 'b*' should return a list of 1 element[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mPrinting 'b*'[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp 'b.' should not return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp 'b.' should return a list of 2 elements[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mPrinting 'b.'[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp 'ab.' should not return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp 'ab.' should return a list of 3 elements[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mPrinting 'ab.'[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp 'ab*' should not return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp 'ab*' should return a list of 2 elements[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mPrinting 'ab*'[0m: [1;38;5;118mPASSED[0m.
+[1;38;5;248m[ test_re_read_all_operators_postfix ] Tests for function re_read with operators +, *, ?[0m
+[1;3;38;5;173mRegexp 'b?' should not return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp 'b?' should return a list of 1 element[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mPrinting 'b?'[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp 'b.?' should not return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp 'b.?' should return a list of 2 elements[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mPrinting 'b.?'[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp 'a+b.' should not return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp 'a+b.' should return a list of 3 elements[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mPrinting 'a+b.'[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp 'a+b*c?' should not return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp 'a+b*c?' should return a list of 3 elements[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mPrinting 'a+b*c?[0m: [1;38;5;118mPASSED[0m.
+[1;38;5;248m[ test_re_read_with_brackets ] Tests for function re_read with brackets [ and ][0m
+[1;3;38;5;173mRegexp '[a]' should not return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp '[a]' should return a list of 1 element[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mPrinting '[a]'[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp '[abc]' should not return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp '[abc]' should return a list of 1 element[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mPrinting '[abc]'[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp '[abc]+' should not return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp '[abc]+' should return a list of 1 element[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mPrinting '[abc]+'[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp '[a-f]' should not return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp '[a-f]' should return a list of 1 element[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mPrinting '[a-f]'[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp '[0-9]' should not return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp '[0-9]' should return a list of 1 element[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mPrinting '[0-9]'[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp '[0-9a-fA-F]' should not return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mRegexp '[0-9a-fA-F]' should return a list of 1 element[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mPrinting '[0-9a-fA-F]'[0m: [1;38;5;118mPASSED[0m.
+[1;38;5;248m[ test_re_read_invalid ] Tests for invalid regular expressions[0m
+[1;3;38;5;173mInvalid regexp '*' should return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mInvalid regexp '*a' should return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mInvalid regexp '+a' should return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mInvalid regexp 'b**' should return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mInvalid regexp 'b?+' should return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mInvalid regexp '[abc' should return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mInvalid regexp 'abc]' should return NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mInvalid regexp 'a[bc*' should return NULL[0m: [1;38;5;118mPASSED[0m.
