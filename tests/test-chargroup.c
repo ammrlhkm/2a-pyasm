@@ -205,6 +205,52 @@ void chargroup_combination_tests() {
     chargroup_delete(cg);
 }  // Decommenter pour []
 
+void chargroup_negation_tests() {
+    test_suite(" Tests for chargroup with operators and préfix ^");
+
+    chargroup_t cg = NULL;
+
+    // Test 1 : ^b* 
+    cg = chargroup_new();
+    test_assert(NULL != cg, "New chargroup should not be NULL");
+
+    chargroup_set_operator_chapeau(cg);
+    chargroup_add_char(cg,'b');
+    chargroup_set_operator_star(cg);
+
+    test_assert(chargroup_has_operator_chapeau(cg), " ^b* should have operator '^'");
+    test_assert(chargroup_has_char(cg, 'b'), " ^b* should contain 'b'");
+    test_assert(chargroup_has_operator_star(cg), " ^b* should have operator '*'");
+
+    test_oracle_start(stdout);
+    chargroup_print(cg);
+    test_oracle_check("Print ^b* ", "One not in \"b\", zero or more times.");
+
+    chargroup_delete(cg);
+
+    // Test 2 : ^[a-f]+ 
+    cg = chargroup_new();
+    test_assert(NULL != cg, "New chargroup should not be NULL");
+
+    chargroup_set_operator_chapeau(cg);
+    for (char c = 'a'; c <= 'f'; c++) {
+        chargroup_add_char(cg, c);
+    }
+    chargroup_set_operator_plus(cg);
+
+    test_assert(chargroup_has_operator_chapeau(cg), " ^[a-f]+ should have operator '^'");
+    test_assert(chargroup_has_char(cg, 'a'), " ^[a-f]+ should contain 'a'");
+    test_assert(chargroup_has_char(cg, 'f'), " ^[a-f]+ should contain 'f'");
+    test_assert(chargroup_has_operator_plus(cg), " ^[a-f]+ should have operator '+'");
+
+    test_oracle_start(stdout);
+    chargroup_print(cg);
+    test_oracle_check("Print ^[a-f]+ ", "One not in \"abcdef\", one or more times.");
+
+    chargroup_delete(cg);
+
+} // Decommenter pour ^
+
 // Envoi des données vers un fichier texte
 /*void file_txt(void){
     // Test 1 *
@@ -230,6 +276,7 @@ int main ( int argc, char *argv[] ) {
 
   chargroup_core( );
   chargroup_combination_tests();  // Decommenter pour []
+  chargroup_negation_tests(); //Decommenter pour ^
 
   //file_txt();
 }
