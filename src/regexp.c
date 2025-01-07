@@ -49,61 +49,61 @@ int re_match( char *regexp, char *source, char **end ) {
   return 0;
 }
 
+chargroup_t re_read_postfix(char* regexp_str, char** end, chargroup_t cg) {
+  switch(regexp_str[1]){
+    case '*':
+      chargroup_set_operator_star(cg);
+      *end = regexp_str+1;
+      break;
+    default:
+      break;
+  }
+  return cg;
+}
+
+chargroup_t re_read_charset (char* regexp_str, char** end, chargroup_t cg) {
+  switch(regexp_str[0]) {
+    case '\\':
+      chargroup_add_char(cg, regexp_str[1]);
+      *end = regexp_str + 2;
+      break;
+    case '.':
+      chargroup_add_all_chars(cg);
+      *end = regexp_str + 1;
+      break;
+    default:
+      chargroup_add_char(cg, regexp_str[0]);
+      *end = regexp_str + 1;
+  }
+  // cg = re_read_postfix(regexp_str, end, cg);
+  return cg;
+}
+
 list_t re_read (char* regexp_str){
  
   // Precondition regexp_str non NULL
   assert (regexp_str != NULL);
   // Créer une liste
-  queue_t q=queue_new();
-  // Le chargroup a rajouter dans la liste
-  chargroup_t cg=chargroup_new();
+  queue_t l = queue_new();
 
-  int i=0;
-  while (regexp_str[i] != '\0'){
-    cg=re_read_charset(regexp_str+i);
-    if(chargroup_has_char(re_read_charset(regexp_str+i),'\\')!=0){
-      if(re_read_postfix(regexp_str+i+2)!=NULL){
-        cg->has_star_operator=1;
-      }
-    }
-    if(re_read_postfix(regexp_str+i+1)!=NULL){
-      cg->has_star_operator=1;
-    }
+  while(*regexp_str != '\0') {
+    chargroup_t cg = chargroup_new();
+    // On lit un caractère
+    cg = re_read_charset(regexp_str, &regexp_str, cg);
+    // On ajoute le chargroup à la liste
+    l = enqueue(l, cg);
   }
-
-  q=enqueue(q,cg);
-  list_t l=queue_to_list(q);
-  return l;
+  // On retourne la liste
+  return queue_to_list(l);
 }
-
-chargroup_t re_read_charset (char* regexp_str){
-  chargroup_t cg=chargroup_new();
-  switch(regexp_str[0]){
-    case '\\':
-      chargroup_add_char(cg,regexp_str[0]);
-      chargroup_add_char(cg,regexp_str[1]);
-      break;
-    default:
-      chargroup_add_char(cg,regexp_str[0]);
-  }
-  return cg;
-}
-
-char* re_read_postfix(char* regexp_str){
-  char* c=NULL;
-  switch(regexp_str[0]){
-    case '*':
-      *c='*';
-      return c;
-      break;
-    default:
-      return c;
-  }
-}
-
 
 void re_print(list_t regexp){
-// Precondition regexp non vide
-assert (! list_is_empty(regexp));
-
+  // Precondition regexp non vide
+  assert (! list_is_empty(regexp));
+  // On parcourt la liste
+  list_t l = regexp;
+  while(! list_is_empty(l)){
+    chargroup_print(list_first(l));
+    l=list_next(l);
   }
+}
