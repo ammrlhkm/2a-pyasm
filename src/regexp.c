@@ -79,8 +79,11 @@ chargroup_t re_read_charset (char* regexp_str, char** end, chargroup_t cg) {
       chargroup_add_all_chars(cg);
       *end = regexp_str + 1;
       break;
-    case '*':
+    case '*':   // On ne peut pas commencer par un opérateur
+    case '+':
+    case '?':
       *end = regexp_str;
+      chargroup_delete(cg);
       return NULL;
     default:
       chargroup_add_char(cg, regexp_str[0]);
@@ -101,10 +104,12 @@ list_t re_read (char* regexp_str){
     chargroup_t cg = chargroup_new();
     // On lit un caractère
     cg = re_read_charset(regexp_str, &regexp_str, cg);
-    // On ajoute le chargroup à la liste
-    if(cg == NULL) {
+    if(cg == NULL) { // Si erreur (regexp invalide)
+      // On libère la mémoire
+      list_delete(queue_to_list(l), chargroup_delete_cb);
       return NULL;
     }
+    // On ajoute le chargroup à la liste
     l = enqueue(l, cg);
   }
   // On retourne la liste

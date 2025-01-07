@@ -40,9 +40,12 @@ queue_t enqueue( queue_t q, void* object ) {
   return new;
 }
 
-list_t  queue_to_list( queue_t q ) {
+list_t queue_to_list( queue_t q ) {
   list_t l = list_new();
-  l=q->next;
-  q->next=NULL;
+  if(queue_empty(q)){
+    return l;
+  }
+  l = q->next;
+  q->next = NULL;
   return l;
 }

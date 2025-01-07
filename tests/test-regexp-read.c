@@ -25,51 +25,41 @@ void test_re_read_basic( ) {
   list_t regexp = re_read("a");
   test_assert(regexp != NULL, "Valid regexp 'a' should not return NULL");
   test_assert(list_length(regexp) == 1, "Regexp 'a' should return a list of 1 element");
-
   test_oracle_start(stdout);
   re_print(regexp);
   test_oracle_check("Printing 'a'", "One in \"a\", one time.");
-
   list_delete(regexp,chargroup_delete_cb);
 
   regexp = re_read("a*b");
   test_assert(regexp != NULL, "Valid regexp 'a*b' should not return NULL");
   test_assert(list_length(regexp) == 2, "Regexp 'a*b' should return a list of 2 elements");
-  
   test_oracle_start(stdout);
   re_print(regexp);
   test_oracle_check("Printing 'a*b'", "One in \"a\", zero or more times.\nOne in \"b\", one time.");
-
   list_delete(regexp,chargroup_delete_cb);
   
   regexp = re_read("a*b.c");
   test_assert(regexp != NULL, "Valid regexp 'a*b.c' should not return NULL");
   test_assert(list_length(regexp) == 4, "Regexp 'a*b.c' should return a list of 4 elements");
-  
   test_oracle_start(stdout);
   re_print(regexp);
   test_oracle_check("Printing 'a*b.c'", "One in \"a\", zero or more times.\nOne in \"b\", one time.\nOne in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", one time.\nOne in \"c\", one time.");
-
   list_delete(regexp,chargroup_delete_cb);
 
   regexp = re_read("a*b.c*def");
   test_assert(regexp != NULL, "Valid regexp 'a*b.c' should not return NULL");
   test_assert(list_length(regexp) == 7, "Regexp 'a*b.c*def' should return a list of 7 elements");
-  
   test_oracle_start(stdout);
   re_print(regexp);
   test_oracle_check("Printing 'a*b.c*def'", "One in \"a\", zero or more times.\nOne in \"b\", one time.\nOne in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", one time.\nOne in \"c\", zero or more times.\nOne in \"d\", one time.\nOne in \"e\", one time.\nOne in \"f\", one time.");
-
   list_delete(regexp,chargroup_delete_cb);
 
   regexp = re_read("a*b\\.c\\*def");
   test_assert(regexp != NULL, "Valid regexp 'a*b\\.c\\*def' should not return NULL");
   test_assert(list_length(regexp) == 8, "Regexp 'a*b\\.c\\*def' should return a list of 8 elements");
-  
   test_oracle_start(stdout);
   re_print(regexp);
   test_oracle_check("Printing 'a*b\\.c\\*def'","One in \"a\", zero or more times.\nOne in \"b\", one time.\nOne in \".\", one time.\nOne in \"c\", one time.\nOne in \"*\", one time.\nOne in \"d\", one time.\nOne in \"e\", one time.\nOne in \"f\", one time.");
-
   list_delete(regexp,chargroup_delete_cb);
 
 }
@@ -80,41 +70,33 @@ void test_re_read_single_chargroup() {
     list_t regexp = re_read("b*");
     test_assert(regexp != NULL, "Regexp 'b*' should not return NULL");
     test_assert(list_length(regexp) == 1, "Regexp 'b*' should return a list of 1 element");
-
     test_oracle_start(stdout);
     re_print(regexp);
     test_oracle_check("Printing 'b*'", "One in \"b\", zero or more times.");
-
     list_delete(regexp,chargroup_delete_cb);
 
     regexp = re_read("b.");
     test_assert(regexp != NULL, "Regexp 'b.' should not return NULL");
     test_assert(list_length(regexp) == 2, "Regexp 'b.' should return a list of 2 elements");
-
     test_oracle_start(stdout);
     re_print(regexp);
     test_oracle_check("Printing 'b.'", "One in \"b\", one time.\nOne in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", one time.");
-
     list_delete(regexp,chargroup_delete_cb);
 
     regexp = re_read("ab.");
     test_assert(regexp != NULL, "Regexp 'ab.' should not return NULL");
     test_assert(list_length(regexp) == 3, "Regexp 'ab.' should return a list of 3 elements");
-
     test_oracle_start(stdout);
     re_print(regexp);
     test_oracle_check("Printing 'ab.'", "One in \"a\", one time.\nOne in \"b\", one time.\nOne in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", one time.");
-
     list_delete(regexp,chargroup_delete_cb);
 
     regexp = re_read("ab*");
     test_assert(regexp != NULL, "Regexp 'ab*' should not return NULL");
     test_assert(list_length(regexp) == 2, "Regexp 'ab*' should return a list of 2 elements");
-
     test_oracle_start(stdout);
     re_print(regexp);
     test_oracle_check("Printing 'ab*'", "One in \"a\", one time.\nOne in \"b\", zero or more times.");
-
     list_delete(regexp,chargroup_delete_cb);
 }
 
@@ -123,17 +105,18 @@ void test_re_read_invalid() {
 
     list_t regexp = re_read("*");
     test_assert(regexp == NULL, "Invalid regexp '*' should return NULL");
-
     list_delete(regexp,chargroup_delete_cb);
 
     regexp = re_read("*a");
     test_assert(regexp == NULL, "Invalid regexp '*a' should return NULL");
-
     list_delete(regexp,chargroup_delete_cb);
-
 
     regexp = re_read("b**");
     test_assert(regexp == NULL, "Invalid regexp 'b**' should return NULL");
+    list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("abc++");
+    test_assert(regexp == NULL, "Invalid regexp 'abc++' should return NULL");
     list_delete(regexp,chargroup_delete_cb);
 }
 
