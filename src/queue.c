@@ -26,7 +26,7 @@ int     queue_empty( queue_t q ) {
 }
 
 queue_t enqueue( queue_t q, void* object ) {
-  struct link_t *new = queue_new();
+  struct link_t *new = calloc(1, sizeof(*new));
   if(new==NULL){return NULL;}
   new->content=object;
 
@@ -41,5 +41,8 @@ queue_t enqueue( queue_t q, void* object ) {
 }
 
 list_t  queue_to_list( queue_t q ) {
-  return (list_t)q;
+  list_t l = list_new();
+  l=q->next;
+  q->next=NULL;
+  return l;
 }
