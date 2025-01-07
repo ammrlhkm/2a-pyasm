@@ -50,7 +50,7 @@ int re_match( char *regexp, char *source, char **end ) {
 }
 
 chargroup_t re_read_postfix(char* regexp_str, char** end, chargroup_t cg) {
-  switch(regexp_str[1]){
+  switch(regexp_str[0]){
     case '*':
       chargroup_set_operator_star(cg);
       *end = regexp_str+1;
@@ -75,7 +75,7 @@ chargroup_t re_read_charset (char* regexp_str, char** end, chargroup_t cg) {
       chargroup_add_char(cg, regexp_str[0]);
       *end = regexp_str + 1;
   }
-  // cg = re_read_postfix(regexp_str, end, cg);
+  cg = re_read_postfix(*end, end, cg);
   return cg;
 }
 
