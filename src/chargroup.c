@@ -106,6 +106,16 @@ int chargroup_has_operator_question(chargroup_t cg) {
   return cg->op_post == QUESTION;
 }
 
+void chargroup_set_brackets(chargroup_t cg){
+  assert(NULL!=cg);
+  cg->brackets=1;
+}
+
+int chargroup_has_brackets(chargroup_t cg){
+  assert(NULL!=cg);
+  return cg->brackets != 0;
+}
+
 // @TODO  coder
 int chargroup_delete_cb(void * cg) {
   assert( NULL != cg );
