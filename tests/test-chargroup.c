@@ -111,7 +111,7 @@ void chargroup_core( ) {
 }
 
 
-/* void chargroup_combination_tests() {
+void chargroup_combination_tests() {
     test_suite("Combination tests for chargroup with operators and []");
 
     chargroup_t cg = NULL;
@@ -202,7 +202,7 @@ void chargroup_core( ) {
     test_oracle_check("Print [a-zA-Z0-9]*", "One in \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\", zero or more times.");
 
     chargroup_delete(cg);
-} */ // Decommenter pour []
+}  // Decommenter pour []
 
 // Envoi des données vers un fichier texte
 /*void file_txt(void){
