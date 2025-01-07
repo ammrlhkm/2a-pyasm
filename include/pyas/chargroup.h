@@ -18,12 +18,12 @@ typedef enum {
   STAR, // zero or more
   PLUS, // one or more
   QUESTION, // zero or one
-} operator_e;
+} op_post_t;
 
 // @TODO Faire un type opaque...
 struct chargroup {
   char set[128] ; // ou char set[256] . Un tableau de booléen indexé par un caractère
-  operator_e operator; // l'opérateur associé au groupe de caractère
+  op_post_t op_post; // l'opérateur associé au groupe de caractère
 };
 
 typedef struct chargroup * chargroup_t;
