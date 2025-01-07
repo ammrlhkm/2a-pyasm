@@ -55,6 +55,14 @@ chargroup_t re_read_postfix(char* regexp_str, char** end, chargroup_t cg) {
       chargroup_set_operator_star(cg);
       *end = regexp_str+1;
       break;
+    case '+':
+      chargroup_set_operator_plus(cg);
+      *end = regexp_str+1;
+      break;
+    case '?':
+      chargroup_set_operator_question(cg);
+      *end = regexp_str+1;
+      break;
     default:
       break;
   }

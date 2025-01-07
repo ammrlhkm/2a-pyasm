@@ -46,11 +46,15 @@ void chargroup_print(chargroup_t cg) {
     }
   }
   printf("\", ");
-  if( cg->has_star_operator ) {
-    printf("zero or more times.");
-  } else {
-    printf("one time.");
-  }
+  if( cg->operator == NONE ) {
+    printf("one time.\n");
+  } else if( cg->operator == STAR ) {
+    printf("zero or more times.\n");
+  } else if( cg->operator == PLUS ) {
+    printf("one or more times.\n");
+  } else if ( cg->operator == QUESTION ) {
+    printf("zero or one time.\n");
+  } 
 }
 
 void chargroup_add_char(chargroup_t cg, char c) {
@@ -74,22 +78,44 @@ int chargroup_has_char(chargroup_t cg, char c) {
 
 void chargroup_set_operator_star(chargroup_t cg) {
   assert( NULL != cg );
-  cg->has_star_operator = 1;
+  cg->operator = STAR;
 }
 
 int chargroup_has_operator_star(chargroup_t cg) {
   assert( NULL != cg );
-  return cg->has_star_operator;
+  return cg->operator == STAR;
+}
+
+void chargroup_set_operator_plus(chargroup_t cg) {
+  assert( NULL != cg );
+  cg->operator = PLUS;
+}
+
+int chargroup_has_operator_plus(chargroup_t cg) {
+  assert( NULL != cg );
+  return cg->operator == PLUS;
+}
+
+void chargroup_set_operator_question(chargroup_t cg) {
+  assert( NULL != cg );
+  cg->operator = QUESTION;
+}
+
+int chargroup_has_operator_question(chargroup_t cg) {
+  assert( NULL != cg );
+  return cg->operator == QUESTION;
 }
 
 // @TODO  coder
 int chargroup_delete_cb(void * cg) {
   assert( NULL != cg );
-  return -1;
+  free(cg);
+  return 0;
 }
 
 // @TODO  coder
 int chargroup_print_cb(void * cg) {
   assert( NULL != cg );
-  return -1;
+  chargroup_print(cg);
+  return 0;
 }

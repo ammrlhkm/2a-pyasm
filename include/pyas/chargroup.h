@@ -13,12 +13,17 @@
 extern "C" {
 #endif
 
-typedef enum { STAR, PLUS, QUESTION} op_suf_t;
+typedef enum {
+  NONE, // no operator 
+  STAR, // zero or more
+  PLUS, // one or more
+  QUESTION, // zero or one
+} operator_e;
+
 // @TODO Faire un type opaque...
 struct chargroup {
   char set[128] ; // ou char set[256] . Un tableau de booléen indexé par un caractère
-  int  has_star_operator ; // booléen. Vrai si operateur * activé. A NOTER : à faire évoluer plus tard !
-  op_suf_t suffixe;
+  operator_e operator; // l'opérateur associé au groupe de caractère
 };
 
 typedef struct chargroup * chargroup_t;
@@ -60,7 +65,7 @@ void chargroup_set_operator_star(chargroup_t cg);
 // PRECONDITION cg != NULL
 int chargroup_has_operator_star(chargroup_t cg);
 
-// Allume l'opérateur + ("zero or more")
+// Allume l'opérateur + ("one or more")
 // PRECONDITION cg != NULL
 void chargroup_set_operator_plus(chargroup_t cg);
 
@@ -68,7 +73,7 @@ void chargroup_set_operator_plus(chargroup_t cg);
 // PRECONDITION cg != NULL
 int chargroup_has_operator_plus(chargroup_t cg);
 
-// Allume l'opérateur ? ("zero or more")
+// Allume l'opérateur ? ("zero or one")
 // PRECONDITION cg != NULL
 void chargroup_set_operator_question(chargroup_t cg);
 
