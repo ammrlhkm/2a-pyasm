@@ -108,6 +108,7 @@ void chargroup_core( ) {
   chargroup_set_operator_plus(cg);
   chargroup_print(cg);
   test_oracle_check( "Can print a chargoup with all chars - op +", "One in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", one or more times." );
+  chargroup_delete(cg);
 }
 
 
@@ -152,7 +153,7 @@ void chargroup_combination_tests() {
 
     test_oracle_start(stdout);
     chargroup_print(cg);
-    test_oracle_check("Print [A-Z]+", "One in \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\", at least one time.");
+    test_oracle_check("Print [A-Z]+", "One in \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\", one or more times.");
 
     chargroup_delete(cg);
 
@@ -199,7 +200,7 @@ void chargroup_combination_tests() {
 
     test_oracle_start(stdout);
     chargroup_print(cg);
-    test_oracle_check("Print [a-zA-Z0-9]*", "One in \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\", zero or more times.");
+    test_oracle_check("Print [a-zA-Z0-9]*", "One in \"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\", zero or more times.");
 
     chargroup_delete(cg);
 }  // Decommenter pour []
@@ -228,7 +229,7 @@ int main ( int argc, char *argv[] ) {
 
 
   chargroup_core( );
-  /* chargroup_combination_tests(); */ // Decommenter pour []
+  chargroup_combination_tests();  // Decommenter pour []
 
   //file_txt();
 }
