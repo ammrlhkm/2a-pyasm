@@ -100,6 +100,42 @@ void test_re_read_single_chargroup() {
     list_delete(regexp,chargroup_delete_cb);
 }
 
+void test_re_read_all_operators_postfix() {
+  test_suite( "Tests for function re_read with operators +, *, ?" );
+  
+   list_t regexp = re_read("b?");
+    test_assert(regexp != NULL, "Regexp 'b?' should not return NULL");
+    test_assert(list_length(regexp) == 1, "Regexp 'b?' should return a list of 1 element");
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing 'b?'", "One in \"b\", zero or one time.");
+    list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("b.?");
+    test_assert(regexp != NULL, "Regexp 'b.?' should not return NULL");
+    test_assert(list_length(regexp) == 2, "Regexp 'b.?' should return a list of 2 elements");
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing 'b.?'", "One in \"b\", one time.\nOne in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", zero or one time.");
+    list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("a+b.");
+    test_assert(regexp != NULL, "Regexp 'a+b.' should not return NULL");
+    test_assert(list_length(regexp) == 3, "Regexp 'a+b.' should return a list of 3 elements");
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing 'a+b.'", "One in \"a\", one or more times.\nOne in \"b\", one time.\nOne in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", one time.");
+    list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("a+b*c?");
+    test_assert(regexp != NULL, "Regexp 'a+b*c?' should not return NULL");
+    test_assert(list_length(regexp) == 3, "Regexp 'a+b*c?' should return a list of 3 elements");
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing 'a+b*c?", "One in \"a\", one or more times.\nOne in \"b\", zero or more times.\nOne in \"c\", zero or one time.");
+    list_delete(regexp,chargroup_delete_cb);
+}
+
 void test_re_read_invalid() {
     test_suite("Tests for invalid regular expressions");
 
@@ -111,12 +147,16 @@ void test_re_read_invalid() {
     test_assert(regexp == NULL, "Invalid regexp '*a' should return NULL");
     list_delete(regexp,chargroup_delete_cb);
 
+    regexp = re_read("+a");
+    test_assert(regexp == NULL, "Invalid regexp '+a' should return NULL");
+    list_delete(regexp,chargroup_delete_cb);
+
     regexp = re_read("b**");
     test_assert(regexp == NULL, "Invalid regexp 'b**' should return NULL");
     list_delete(regexp,chargroup_delete_cb);
 
-    regexp = re_read("abc++");
-    test_assert(regexp == NULL, "Invalid regexp 'abc++' should return NULL");
+    regexp = re_read("b?+");
+    test_assert(regexp == NULL, "Invalid regexp 'b?+' should return NULL");
     list_delete(regexp,chargroup_delete_cb);
 }
 
@@ -126,6 +166,7 @@ int main ( int argc, char *argv[] ) {
 
   test_re_read_basic(  );
   test_re_read_single_chargroup();
+  test_re_read_all_operators_postfix();
   test_re_read_invalid();
 
 
