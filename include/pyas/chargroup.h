@@ -24,6 +24,7 @@ typedef enum {
 struct chargroup {
   char set[128] ; // ou char set[256] . Un tableau de booléen indexé par un caractère
   op_post_t op_post; // l'opérateur associé au groupe de caractère
+  int brackets; // booleen qui vérifie la présence de crochets 
 };
 
 typedef struct chargroup * chargroup_t;
@@ -80,6 +81,14 @@ void chargroup_set_operator_question(chargroup_t cg);
 // Retourne True (1) si l'opérateur ? est activé dans le chargroup cg, False sinon
 // PRECONDITION cg != NULL
 int chargroup_has_operator_question(chargroup_t cg);
+
+// Allume les crochets []
+// PRECONDITION cg != NULL
+void chargroup_set_brackets(chargroup_t cg);
+
+// Retourne True (1) si les [] sont activés dans le chargroup cg, False sinon
+// PRECONDITION cg != NULL
+int chargroup_has_brackets(chargroup_t cg);
 
 // ... etc
 // autres prototypes de fonction à réfléchir
