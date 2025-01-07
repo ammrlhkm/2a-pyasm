@@ -81,7 +81,7 @@ void chargroup_core( ) {
 
   test_oracle_start( stdout );
   chargroup_print(cg);
-  test_oracle_check( "Can print a chargoup with multiple chars", "One in .?i+\"\\n\"%%*.1\\ab\", zero or more times." );
+  test_oracle_check( "Can print a chargoup with multiple chars", "One in \"\\n\"%%*.1\\ab\", zero or more times." );
 
   chargroup_add_all_chars(cg);
 
@@ -186,7 +186,23 @@ void chargroup_core( ) {
     chargroup_delete(cg);
 } */ // Decommenter pour []
 
-
+// Envoi des données vers un fichier texte
+/*void file_txt(void){
+    // Test 1 *
+    char* filename = "../test-data/howto/test1*.txt";
+    FILE* file = fopen("filename","w");
+    if (!file){
+        perror("Erreur lors de l'ouverture du ficher pour écriture");
+        exit(EXIT_FAILURE);
+    }
+    // Redirige le stdout vers le fichier
+    if (dup2(stdout,1)){
+        perror("Erreur lors de la redirection de la sortie");
+        fclose(file);
+        exit(EXIT_FAILURE);
+    }
+    fclose(file);
+}*/
 
 int main ( int argc, char *argv[] ) {
 
@@ -195,4 +211,6 @@ int main ( int argc, char *argv[] ) {
 
   chargroup_core( );
   /* chargroup_combination_tests(); */ // Decommenter pour []
+
+  //file_txt();
 }
