@@ -79,6 +79,9 @@ chargroup_t re_read_charset (char* regexp_str, char** end, chargroup_t cg) {
       chargroup_add_all_chars(cg);
       *end = regexp_str + 1;
       break;
+    case '*':
+      *end = regexp_str;
+      return NULL;
     default:
       chargroup_add_char(cg, regexp_str[0]);
       *end = regexp_str + 1;
@@ -99,6 +102,9 @@ list_t re_read (char* regexp_str){
     // On lit un caractère
     cg = re_read_charset(regexp_str, &regexp_str, cg);
     // On ajoute le chargroup à la liste
+    if(cg == NULL) {
+      return NULL;
+    }
     l = enqueue(l, cg);
   }
   // On retourne la liste
