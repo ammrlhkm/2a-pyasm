@@ -204,7 +204,7 @@ void test_re_read_with_chapeau{
     test_assert(list_length(regexp) == 1, "Regexp '^[a-g]' should return a list of 1 element");
     test_oracle_start(stdout);
     re_print(regexp);
-    test_oracle_check("Printing '^[a-g]'", "One in \"abcdefg\", one time.");
+    test_oracle_check("Printing '^[a-g]'", "One not in \"abcdefg\", one time.");
     list_delete(regexp,chargroup_delete_cb);
 
     regexp = re_read("[G-J]+^b*");
