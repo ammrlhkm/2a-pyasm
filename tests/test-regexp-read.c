@@ -188,6 +188,42 @@ void test_re_read_with_brackets() {
     list_delete(regexp,chargroup_delete_cb);
 }
 
+void test_re_read_with_chapeau{
+  test_suite( "Tests for function re_read with chapeau ^" );
+
+    list_t regexp = re_read("^a");
+    test_assert(regexp != NULL, "Regexp '^a' should not return NULL");
+    test_assert(list_length(regexp) == 1, "Regexp '^a' should return a list of 1 element");
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing '^a'", "One not in \"a\", one time.");
+    list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("^[a-g]");
+    test_assert(regexp != NULL, "Regexp '^[a-g]' should not return NULL");
+    test_assert(list_length(regexp) == 1, "Regexp '^[a-g]' should return a list of 1 element");
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing '^[a-g]'", "One in \"abcdefg\", one time.");
+    list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("[G-J]+^b*");
+    test_assert(regexp != NULL, "Regexp '[G-J]+^b*' should not return NULL");
+    test_assert(list_length(regexp) == 2, "Regexp '[G-J]+^b*' should return a list of 2 elements");
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing '[G-J]+^b*'", "One in \"GHIJ\", zero or one time.\nOne not in \"b\", zero or more times.");
+    list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("^[a-d1-5].+^b?");
+    test_assert(regexp != NULL, "Regexp '^[a-d1-5].+^b?' should not return NULL");
+    test_assert(list_length(regexp) == 3, "Regexp '^[a-d1-5].+^b?' should return a list of 3 elements");
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing '^[a-d1-5].+^b?'", "One not in \"abcd12345\", one time.\nOne in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", one or more times.\nOne not in \"b\", zero or one time.");
+    list_delete(regexp,chargroup_delete_cb);
+}
+
 void test_re_read_invalid() {
     test_suite("Tests for invalid regular expressions");
 
@@ -222,6 +258,18 @@ void test_re_read_invalid() {
     regexp = re_read("a[bc*");
     test_assert(regexp == NULL, "Invalid regexp 'a[bc*' should return NULL");
     list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("^");
+    test_assert(regexp == NULL, "Invalid regexp '^' should return NULL");
+    list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("^+");
+    test_assert(regexp == NULL, "Invalid regexp '^+' should return NULL");
+    list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("^o^");
+    test_assert(regexp == NULL, "Invalid regexp '^o^' should return NULL");
+    list_delete(regexp,chargroup_delete_cb);  
 }
 
 int main ( int argc, char *argv[] ) {
@@ -232,6 +280,7 @@ int main ( int argc, char *argv[] ) {
   test_re_read_single_chargroup();
   test_re_read_all_operators_postfix();
   test_re_read_with_brackets();
+  test_re_read_with_chapeau();
   test_re_read_invalid();
 
 
