@@ -1,0 +1,28 @@
+[1;38;5;248m[ chargroup_core ] Core tests for module chargroup[0m
+[1;3;38;5;173mPrinting a NULL chargroup aborts[0m: test-chargroup.exe: src/chargroup.c:31: chargroup_print: Assertion `NULL != cg' failed.
+[1;38;5;118mPASSED[0m.
+[1;3;38;5;173mA new hargrpoup is not null[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mA new chargrpoup has no char[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mA new chargrpoup has no char[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173madding a char is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173madding a char is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mPrinting a chargroup with one char is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mcan set a char in a chargroup #3[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mcan set a char in a chargroup #4[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mcan set a char in a chargroup #5[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mcan set a char in a chargroup #6[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mcan set a char in a chargroup #7[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mcan set a char in a chargroup #8[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mcan set a char in a chargroup #9[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mcan set a char in a chargroup #10[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mcan set a char in a chargroup #11[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mcan set a char in a chargroup #12[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mcan set a char in a chargroup #13[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mcan set a char in a chargroup #14[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mcan setup * operator[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mcan setup + operator[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mcan setup ? operator[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan print a chargoup with multiple chars[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan print a chargoup with all chars - op ?[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan print a chargoup with all chars - op *[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan print a chargoup with all chars - op +[0m: [1;38;5;118mPASSED[0m.
