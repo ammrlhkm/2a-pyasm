@@ -30,7 +30,7 @@ void chargroup_delete(chargroup_t cg) {
 void chargroup_print(chargroup_t cg) {
   assert( NULL != cg );
   if ( chargroup_has_operator_chapeau(cg)) {
-    printf("One not in \n");
+    printf("One not in \"");
   }else {
   printf("One in \"");
   }
