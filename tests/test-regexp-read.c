@@ -240,6 +240,34 @@ void test_re_read_with_chapeau () {
     list_delete(regexp,chargroup_delete_cb);
 }
 
+void test_re_read_complex_cases () {
+  test_suite( "Tests for function re_read with particular cases" );
+
+    list_t regexp = re_read("[a\\-z]\\+");
+    test_assert(regexp != NULL, "Regexp '[a\\-z]\\+' should not return NULL");
+    test_assert(list_length(regexp) == 2, "Regexp '[a\\-z]\\+' should return a list of 2 elements");
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing '[a\\-z]\\+'", "One in \"-az\", one time.\nOne in \"+\", one time.");
+    list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("[\\+\\-]?[0-9]+");
+    test_assert(regexp != NULL, "Regexp '[\\+\\-]?[0-9]+' should not return NULL");
+    test_assert(list_length(regexp) == 2, "^Regexp '[\\+\\-]?[0-9]+' should return a list of 2 elements");
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing '[\\+\\-]?[0-9]+", "One in \"+-\", zero or one time.\nOne in \"0123456789\", one or more times.");
+    list_delete(regexp,chargroup_delete_cb); 
+
+    regexp = re_read("^[a-f\\-q-w\\+]+q^t*[x]?");
+    test_assert(regexp != NULL, "Regexp '^[a-f\\-q-w\\+]+q^t*[x]?' should not return NULL");
+    test_assert(list_length(regexp) == 4, "^Regexp '[a-f\\-q-w\\+]+q^t*[x]?' should return a list of 4 elements");
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing '^[a-f\\-q-w\\+]+q^t*[x]?'", "One not in \"+-abcdefqrstuvw\", one or more times.\nOne in \"q\", one time.\nOne not in \"t\", zero or more times.\nOne in \"x\", zero or one time.");
+    list_delete(regexp,chargroup_delete_cb); 
+}
+
 void test_re_read_invalid() {
     test_suite("Tests for invalid regular expressions");
 
@@ -297,6 +325,7 @@ int main ( int argc, char *argv[] ) {
   test_re_read_all_operators_postfix();
   test_re_read_with_brackets();
   test_re_read_with_chapeau();
+  test_re_read_complex_cases();
   test_re_read_invalid();
 
 
