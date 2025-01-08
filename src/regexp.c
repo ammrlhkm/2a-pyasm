@@ -54,6 +54,21 @@ static int re_match_one_or_more_times(chargroup_t c, chargroup_t regexp, char *s
     return 0; 
 }
 
+static int re_match_neg(chargroup_t c, list_t regexp, char *source, char **end){
+assert(chargroup_has_operator_chapeau(c)); // chapeau nécessaire à la négation
+char *t=source;
+
+if('\0' != *t && (c->set[*t] == 0 )) t++; // "^." est considéré comme une erreur
+
+do {
+if( re_match( regexp, t, end ) ) return 1;
+} while ( t-- > source);
+
+if ( end ) *end = source;
+return 0;
+}
+
+
 int re_match( chargroup_t regexp, char *source, char **end ) {
 
   if ( NULL == source ) {
