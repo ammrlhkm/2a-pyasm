@@ -303,6 +303,10 @@ void test_re_read_invalid() {
     test_assert(regexp == NULL, "Invalid regexp 'a[bc*' should return NULL");
     list_delete(regexp,chargroup_delete_cb);
 
+    regexp = re_read("STORE-FAST");
+    test_assert(regexp == NULL, "Invalid regexp 'STORE-FAST' should return NULL");
+    list_delete(regexp,chargroup_delete_cb);
+
     regexp = re_read("^");
     test_assert(regexp == NULL, "Invalid regexp '^' should return NULL");
     list_delete(regexp,chargroup_delete_cb);
