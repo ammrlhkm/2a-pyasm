@@ -16,7 +16,7 @@ extern "C" {
 #endif
 
 
-  int re_match( char *regexp , char *source , char **end );
+  int re_match( list_t regexp , char *source , char **end );
   
   // retourne une liste contenant des chargroup_t représentant la regexp regexp_str
   // ou NULL si erreur (refexp invalide)
