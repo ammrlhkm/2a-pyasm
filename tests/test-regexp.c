@@ -115,6 +115,7 @@ static void re_constant( void ) {
 
 static void re_dot( void ) {
   char      *end;
+  list_t re = re_read(".");
 
   test_suite( "`.` core properties" );
 
