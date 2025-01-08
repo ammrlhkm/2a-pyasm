@@ -31,7 +31,6 @@ void chargroup_print(chargroup_t cg) {
   assert( NULL != cg );
   if (chargroup_has_operator_chapeau(cg)) {
     printf("One not in \"");
-    chargroup_negate_char(cg);
   } else {
     printf("One in \"");
   }

@@ -95,7 +95,7 @@ chargroup_t re_read_charset (char* regexp_str, char** end, chargroup_t cg) {
         *end = regexp_str;
         return NULL;
       }
-      chargroup_negate_char(cg);
+      // chargroup_negate_char(cg);
       *end = regexp_str;
       break;
     case '*':                                     // On ne peut pas commencer par un opérateur
