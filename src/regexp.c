@@ -13,9 +13,10 @@
 
 
 static int re_match_zero_or_more( chargroup_t c, list_t regexp, char *source , char **end ) {
+  assert(chargroup_has_operator_star(c));
   char *t = source;
 
-  while ( '\0' != *t && ( *t == c || '.' == c ) ) t++;
+  while ( '\0' != *t &&  c->set[*t] == 1  ) t++;
 
   do {
     if ( re_match( regexp, t, end ) ) return 1;
@@ -25,10 +26,11 @@ static int re_match_zero_or_more( chargroup_t c, list_t regexp, char *source , c
   return 0;
 }
 
-static int re_match_zero_or_one_time(chargroup_t c, chargroup_t regexp, char *source , char **end ){
+static int re_match_zero_or_one(chargroup_t c, list_t regexp, char *source , char **end ){
+  assert(chargroup_has_operator_question(c));  
   char *t = source;
 
-  if ( *t == c || '.' == c ) t++;
+  if ( c->set[*t] == 1 ) t++;
 
   if (re_match( regexp, t, end ) ) return 1;
 
@@ -36,10 +38,11 @@ static int re_match_zero_or_one_time(chargroup_t c, chargroup_t regexp, char *so
   return 0;
 }
 
-static int re_match_one_or_more_times(chargroup_t c, chargroup_t regexp, char *source , char **end){
+static int re_match_one_or_more(chargroup_t c, list_t regexp, char *source , char **end){
+  assert(chargroup_has_operator_plus(c));
   char *t = source;
 
-  if (*t != c && c!= '.' ){
+  if (c->set[*t] == 0 ){
     if ( end ) *end = source;
     return 0;
   }
@@ -50,15 +53,31 @@ static int re_match_one_or_more_times(chargroup_t c, chargroup_t regexp, char *s
     return 1;
   }
   
-    if ( end ) *end = source;
-    return 0; 
+  if ( end ) *end = source;
+  return 0; 
 }
 
 static int re_match_neg(chargroup_t c, list_t regexp, char *source, char **end){
-assert(chargroup_has_operator_chapeau(c)); // chapeau nécessaire à la négation
-char *t=source;
+  assert(chargroup_has_operator_chapeau(c)); // chapeau nécessaire à la négation
+  char *t=source;
 
-if('\0' != *t && (c->set[*t] == 0 )) t++; // "^." est considéré comme une erreur
+  if('\0' != *t ){
+    chargroup_negate_char(c);
+    if(chargroup_has_operator_star(c)){
+      re_match_one_or_more(c,regexp,source,end);
+    }
+    else if(chargroup_has_operator_plus(c)){
+      re_match_one_or_more(c,regexp,sourc,end);
+    }
+    else if(chargroup_has_operator_question(c)){
+      re_match_zero_or_one(c);
+    }
+    else{
+      if(c->set[*t] == 0){
+        t++;
+      }
+    }
+  } // "^." est considéré comme une erreur
 
 do {
 if( re_match( regexp, t, end ) ) return 1;
