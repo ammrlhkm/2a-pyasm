@@ -19,7 +19,7 @@ static int re_match_zero_or_more( chargroup_t c, list_t regexp, char *source , c
   while ( '\0' != *t && chargroup_has_char(c,*t) ) t++;
 
   do {
-    if ( re_match( list_next(regexp), t, end ) ) return 1;
+    if ( re_match( regexp, t, end ) ) return 1;
   } while ( t-- > source );
 
   if ( end ) *end = source;
@@ -32,7 +32,7 @@ static int re_match_zero_or_one(chargroup_t c, list_t regexp, char *source , cha
 
   if (chargroup_has_char(c,*t)) t++;
 
-  if (re_match( list_next(regexp), t, end ) ) return 1;
+  if (re_match( regexp, t, end ) ) return 1;
 
   if ( end ) *end = source;
   return 0;
