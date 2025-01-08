@@ -16,10 +16,10 @@ static int re_match_zero_or_more( chargroup_t c, list_t regexp, char *source , c
   assert(chargroup_has_operator_star(c));
   char *t = source;
 
-  while ( '\0' != *t &&  c->set[*t] == 1  ) t++;
+  while ( '\0' != *t && chargroup_has_char(c,*t) ) t++;
 
   do {
-    if ( re_match( regexp, t, end ) ) return 1;
+    if ( re_match( list_next(regexp), t, end ) ) return 1;
   } while ( t-- > source );
 
   if ( end ) *end = source;
@@ -30,9 +30,9 @@ static int re_match_zero_or_one(chargroup_t c, list_t regexp, char *source , cha
   assert(chargroup_has_operator_question(c));  
   char *t = source;
 
-  if ( c->set[*t] == 1 ) t++;
+  if (chargroup_has_char(c,*t)) t++;
 
-  if (re_match( regexp, t, end ) ) return 1;
+  if (re_match( list_next(regexp), t, end ) ) return 1;
 
   if ( end ) *end = source;
   return 0;
@@ -42,7 +42,7 @@ static int re_match_one_or_more(chargroup_t c, list_t regexp, char *source , cha
   assert(chargroup_has_operator_plus(c));
   char *t = source;
 
-  if (c->set[*t] == 0 ){
+  if (!chargroup_has_char(c,*t)){
     if ( end ) *end = source;
     return 0;
   }
@@ -64,16 +64,16 @@ static int re_match_neg(chargroup_t c, list_t regexp, char *source, char **end){
   if('\0' != *t ){
     chargroup_negate_char(c);
     if(chargroup_has_operator_star(c)){
-      re_match_one_or_more(c,regexp,source,end);
+      re_match_one_or_more(c,regexp,t,end);
     }
     else if(chargroup_has_operator_plus(c)){
-      re_match_one_or_more(c,regexp,source,end);
+      re_match_one_or_more(c,regexp,t,end);
     }
     else if(chargroup_has_operator_question(c)){
-      re_match_zero_or_one(c,regexp,source,end);
+      re_match_zero_or_one(c,regexp,t,end);
     }
     else{
-      if(c->set[*t] == 0){
+      if(chargroup_has_char(c,*t)){
         t++;
       }
     }
@@ -95,17 +95,29 @@ int re_match( list_t regexp, char *source, char **end ) {
     return 0;
   }
 
-  if ( NULL == regexp || '\0' == regexp[ 0 ] ) {
+  if ( list_is_empty(regexp) ) {
     if ( end ) *end = source;
     return 1;
   }
-  if ( '*' == regexp[ 1 ] ) {
-    return re_match_zero_or_more( regexp[ 0 ], regexp+2, source, end);
+  
+  if ( chargroup_has_operator_chapeau(list_first(regexp)) && *source != '\0' ) {
+    return re_match_neg( list_first(regexp), regexp, source, end);
   }
 
-  if (   '\0' != *source &&
-       ( '.'  == regexp[ 0 ] || *source == regexp[ 0 ] ) ) {
-    return re_match( regexp+1, source+1, end );
+  if ( chargroup_has_operator_star(list_first(regexp)) ) {
+    return re_match_zero_or_more(list_first(regexp),list_next(regexp),source,end);
+  }
+
+  if ( chargroup_has_operator_plus(list_first(regexp)) ) {
+    return re_match_one_or_more(list_first(regexp),list_next(regexp),source,end);
+  }
+
+  if ( chargroup_has_operator_question(list_first(regexp)) ) {
+    return re_match_zero_or_one(list_first(regexp),list_next(regexp),source,end);
+  }
+
+  if ( '\0' != *source  &&  chargroup_has_char(list_first(regexp),*source) == 1  ) {
+    return re_match( list_next(regexp), source+1, end );
   }
 
   if ( end ) *end = source;
