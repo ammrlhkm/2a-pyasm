@@ -614,6 +614,70 @@ static void re_negate (void) {
   return;
 }
 
+static void re_basic (void) {
+  char     *end;
+
+  test_suite( "basic regexp" );
+
+  list_t re = re_read("a+b?c*");
+  test_assert( !re_match( re, "aabcccccbeef", &end ),
+               "Can match several characters" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "beef" );
+  list_delete(re, chargroup_delete_cb);
+
+  re = re_read("0x[0-9a-zA-Z]*");
+  test_assert(  re_match( re, "0x1234", &end ),
+                "Can match several characters" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "" );
+  test_assert(  re_match( re, "0xmn", &end ),
+                "Can match several characters" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And suffix is OK", "mn" );
+  test_assert( re_match( re, "0xbeefui", &end ),
+                "Can match several characters" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And suffix is OK", "ui" );  
+  list_delete(re, chargroup_delete_cb);
+}
+
+static void re_complex(void) {
+  char     *end;
+
+  test_suite( "complex regexp" );
+
+  list_t re = re_read("[\\-\\+]?[0-9]+\\.?[0-9]*");
+  test_assert( !re_match( re, "1234", &end ),
+               "Can match several characters" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "" );
+  test_assert( !re_match( re, "-+1234", &end ),
+               "Can match one character" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "+1234" );  
+  test_assert( !re_match( re, "-1234.321", &end ),
+               "Can match several characters" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "" );  
+  list_delete(re, chargroup_delete_cb);
+
+  list_t re = re_read("a*^bc?^d+");
+  test_assert( !re_match( re, "accdefg", &end ),
+               "Can match several characters" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "defg" );
+  list_delete(re, chargroup_delete_cb);
+}
+
 int main ( int argc, char *argv[] ) {
 
   unit_test( argc, argv );
@@ -627,6 +691,8 @@ int main ( int argc, char *argv[] ) {
   re_question();
   re_bracket();
   re_negate();
+  re_basic();
+  re_complex();
 
   exit( EXIT_SUCCESS );
 }
