@@ -448,6 +448,172 @@ static void re_question (void) {
   return;
 }
 
+static void re_bracket (void) {
+  char     *end;
+
+  test_suite( "`[]` core properties" );
+
+  list_t re = re_read("]");
+  test_assert( !re_match( re, "aaaa", &end ),
+               "Cannot match `]` without `[`" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "aaaa" );
+  list_delete(re, chargroup_delete_cb);
+
+  re = re_read("a[");
+  test_assert( !re_match( re, "aaaabb", &end ),
+               "Cannot match `[` without `]`" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "aaaabb" );
+  list_delete(re, chargroup_delete_cb);
+
+  re = re_read("[a]");
+  test_assert( !re_match( re, "", NULL ),
+               "Cannot match the empty source" );
+  test_assert(  re_match( re, "baaaaa", &end ),
+                "Can match zero character" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "baaaaa" );
+  test_assert(  re_match( re, "abb", &end ),
+                "Can match one character" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And suffix is OK", "bb" );
+  test_assert(  re_match( re, "aaaaaaabb", &end ),
+                "Can match one character" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And suffix is OK", "aaaaaabb" );
+  list_delete(re, chargroup_delete_cb);
+
+  re = re_read("[a-f]");
+  test_assert( !re_match( re, "abcdef", &end ),
+               "Can match one character" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "bcdef" );
+  list_delete(re, chargroup_delete_cb);
+  test_assert( !re_match( re, "fabcde", &end ),
+               "Can match one character" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "abcde" );
+  list_delete(re, chargroup_delete_cb);
+  test_assert( !re_match( re, "g", &end ),
+               "Can match zero character" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "g" );
+  list_delete(re, chargroup_delete_cb);
+  test_assert( !re_match( re, "abcdef", &end ),
+               "Can match one character" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "bcdef" );
+  list_delete(re, chargroup_delete_cb);
+
+  test_suite( "`[]` continuity" );
+
+  re = re_read("[a-z]ip");
+  test_assert(  re_match( re, "zipend", &end ),
+                "Can match `[]` at start of regexp" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( " And suffix is OK", "end" );
+  list_delete(re, chargroup_delete_cb);
+
+  re = re_read("z[a-z]p");
+  test_assert(  re_match( re, "zipend", &end ),
+                "Can match `[]` inside regexp" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And suffix is OK", "end" );
+  list_delete(re, chargroup_delete_cb);
+
+  re = re_read("zi[a-z]");
+  test_assert(  re_match( re, "zipend", &end ),
+                "Can match `[]` at end of regexp" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And suffix is OK", "end" );
+  list_delete(re, chargroup_delete_cb);
+
+  return;
+}
+
+static void re_negate (void) {
+  char     *end;
+
+  test_suite( "`^` core properties" );
+
+  list_t re = re_read("^");
+  test_assert( !re_match( re, "aaaa", &end ),
+               "Cannot match `^` without succeeding char" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "aaaa" );
+  list_delete(re, chargroup_delete_cb);
+
+  re = re_read("a^");
+  test_assert( !re_match( re, "aaaabb", &end ),
+               "Cannot match `^` without succeeding char" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "aaaabb" );
+  list_delete(re, chargroup_delete_cb);
+
+  re = re_read("^abbbbb");
+  test_assert( !re_match( re, "", NULL ),
+               "Cannot match the empty source" );
+  test_assert(  re_match( re, "abbbbb", &end ),
+                "Can match zero character" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "abbbbb" );
+  test_assert(  re_match( re, "baa", &end ),
+                "Can match one character" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And suffix is OK", "aa" );
+  test_assert(  re_match( re, "bbbbbbbb", &end ),
+                "Can match several characters" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And suffix is OK", "bb" );
+  list_delete(re, chargroup_delete_cb);
+
+  test_suite( "`^` continuity" );
+
+  re = re_read("^aip");
+  test_assert(  re_match( re, "zipend", &end ),
+                "Can match `^` at start of regexp" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( " And suffix is OK", "end" );
+  list_delete(re, chargroup_delete_cb);
+
+  re = re_read("z^ap");
+  test_assert(  re_match( re, "zipend", &end ),
+                "Can match `^` inside regexp" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And suffix is OK", "end" );
+  list_delete(re, chargroup_delete_cb);
+
+  re = re_read("zi^a");
+  test_assert(  re_match( re, "zipend", &end ),
+                "Can match `[]` at end of regexp" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And suffix is OK", "end" );
+  list_delete(re, chargroup_delete_cb);
+
+  return;
+}
+
 int main ( int argc, char *argv[] ) {
 
   unit_test( argc, argv );
@@ -459,6 +625,8 @@ int main ( int argc, char *argv[] ) {
   re_dot_star();
   re_plus();
   re_question();
+  re_bracket();
+  re_negate();
 
   exit( EXIT_SUCCESS );
 }
