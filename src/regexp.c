@@ -12,7 +12,7 @@
 #include <pyas/regexp.h>
 
 
-static int re_match_zero_or_more( char c, char *regexp, char *source , char **end ) {
+static int re_match_zero_or_more( chargroup_t c, list_t regexp, char *source , char **end ) {
   char *t = source;
 
   while ( '\0' != *t && ( *t == c || '.' == c ) ) t++;
@@ -25,7 +25,36 @@ static int re_match_zero_or_more( char c, char *regexp, char *source , char **en
   return 0;
 }
 
-int re_match( char *regexp, char *source, char **end ) {
+static int re_match_zero_or_one_time(chargroup_t c, chargroup_t regexp, char *source , char **end ){
+  char *t = source;
+
+  if ( *t == c || '.' == c ) t++;
+
+  if (re_match( regexp, t, end ) ) return 1;
+
+  if ( end ) *end = source;
+  return 0;
+}
+
+static int re_match_one_or_more_times(chargroup_t c, chargroup_t regexp, char *source , char **end){
+  char *t = source;
+
+  if (*t != c && c!= '.' ){
+    if ( end ) *end = source;
+    return 0;
+  }
+
+  *t = source + 1;
+  
+  if (re_match_zero_or_more(c, regexp, t, end)){
+    return 1;
+  }
+  
+    if ( end ) *end = source;
+    return 0; 
+}
+
+int re_match( chargroup_t regexp, char *source, char **end ) {
 
   if ( NULL == source ) {
     if ( end ) *end = source;
