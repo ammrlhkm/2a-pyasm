@@ -64,7 +64,7 @@ static void re_pre_post( void ) {
   /* No relevant post-condition was identified, except return values. */
 
   char      *end;
-
+  list_t re = re_read("");
   test_suite( "Interface robustness" );
 
   test_assert( !re_match( NULL, NULL, &end ),
@@ -73,44 +73,51 @@ static void re_pre_post( void ) {
   test_assert(  re_match( NULL, "a", &end ),
                 "The NULL regexp always matches" );
 
-  test_assert(  re_match( "", "a", &end ),
+  test_assert(  re_match( re, "a", &end ),
                 "The empty regexp always matches" );
 
-  test_assert(  re_match( "", "a", NULL ),
+  test_assert(  re_match( re, "a", NULL ),
                 "Parameter `end` is optional" );
-
+  list_delete(re, chargroup_delete_cb);
+  return;
 }
 
 static void re_constant( void ) {
   char      *end;
-
+  list_t re = re_read("abc");
   test_suite( "Constant regexps" );
 
-  test_assert( !re_match( "abc", "ab", NULL ),
+  test_assert( !re_match( re, "ab", NULL ),
                "The whole regexp must match" );
+  list_delete(re, chargroup_delete_cb);
 
-
-  test_assert(  re_match( "a", "abc", &end ),
+  re = re_read("a");
+  test_assert(  re_match( re, "abc", &end ),
                 "Can match a single char" );
 
   test_oracle_start( stdout );
   printf( "%s", end );
   test_oracle_check( "  And suffix is OK", "bc" );
-
-  test_assert(  re_match( "ab", "abc", &end ),
+  list_delete(re, chargroup_delete_cb);
+  
+  re = re_read("ab");
+  test_assert(  re_match( re, "abc", &end ),
                 "Can match prefix string" );
 
   test_oracle_start( stdout );
   printf( "%s", end );
   test_oracle_check( "  And suffix is OK", "c" );
+  list_delete(re, chargroup_delete_cb);
 
-  test_assert(  re_match( "abc", "abc", &end ),
+  re = re_read("abc");
+  test_assert(  re_match( re, "abc", &end ),
                 "Can match last string" );
 
   test_oracle_start( stdout );
   printf( "%s", end );
   test_oracle_check( "  And suffix is empty", "" );
-
+  list_delete(re, chargroup_delete_cb);
+  return;
 }
 
 static void re_dot( void ) {
@@ -669,7 +676,7 @@ static void re_complex(void) {
   test_oracle_check( "  And end == source", "" );  
   list_delete(re, chargroup_delete_cb);
 
-  list_t re = re_read("a*^bc?^d+");
+  re = re_read("a*^bc?^d+");
   test_assert( !re_match( re, "accdefg", &end ),
                "Can match several characters" );
   test_oracle_start( stdout );
