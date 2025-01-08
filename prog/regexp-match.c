@@ -21,7 +21,8 @@ int main ( int argc, char *argv[] ) {
     exit( EXIT_FAILURE );
   }
 
-  is_match = re_match( argv[ 1 ], argv[ 2 ], &end );
+  list_t regexp = re_read( argv[ 1 ] );
+  is_match = re_match( regexp, argv[ 2 ], &end );
 
   if ( is_match ) {
     printf( "The start of '%s' is in %s, %s: '%s'.\n", argv[2], argv[ 1 ], *end ? "next" : "END", end );
@@ -29,6 +30,8 @@ int main ( int argc, char *argv[] ) {
   else {
     printf( "The start of '%s' is *NOT* in %s.\n", argv[2], argv[ 1 ] );
   }
+
+  list_delete( regexp, chargroup_delete_cb );
 
   exit( EXIT_SUCCESS );
 }
