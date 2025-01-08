@@ -47,7 +47,7 @@ static int re_match_one_or_more(chargroup_t c, list_t regexp, char *source , cha
     return 0;
   }
 
-  *t = source + 1;
+  t = source + 1;
   
   if (re_match_zero_or_more(c, regexp, t, end)){
     return 1;
@@ -67,10 +67,10 @@ static int re_match_neg(chargroup_t c, list_t regexp, char *source, char **end){
       re_match_one_or_more(c,regexp,source,end);
     }
     else if(chargroup_has_operator_plus(c)){
-      re_match_one_or_more(c,regexp,sourc,end);
+      re_match_one_or_more(c,regexp,source,end);
     }
     else if(chargroup_has_operator_question(c)){
-      re_match_zero_or_one(c);
+      re_match_zero_or_one(c,regexp,source,end);
     }
     else{
       if(c->set[*t] == 0){
@@ -88,7 +88,7 @@ return 0;
 }
 
 
-int re_match( chargroup_t regexp, char *source, char **end ) {
+int re_match( list_t regexp, char *source, char **end ) {
 
   if ( NULL == source ) {
     if ( end ) *end = source;
