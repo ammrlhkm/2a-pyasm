@@ -24,8 +24,6 @@ int main ( int argc, char *argv[] ) {
       printf("Invalid regexp '%s'.\n", argv[1]);
       exit( EXIT_FAILURE );
     }
-    
-    printf("\n");
     re_print(regexp);
     printf("\n");
 

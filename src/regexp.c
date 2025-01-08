@@ -121,9 +121,16 @@ chargroup_t re_read_charset (char* regexp_str, char** end, chargroup_t cg) {
       break;
     default:
       chargroup_add_char(cg, regexp_str[0]);
-      if(regexp_str[1] == '-') {                  // On ajoute tous les caractères entre les deux caractères
-        cg = re_read_bracket_intervalle(regexp_str[0], regexp_str[2], cg);
-        *end = regexp_str + 3;
+      if(regexp_str[1] == '-' ) {                  // On ajoute tous les caractères entre les deux caractères
+        if(chargroup_has_brackets(cg)) {
+          cg = re_read_bracket_intervalle(regexp_str[0], regexp_str[2], cg);
+          *end = regexp_str + 3;
+        }
+        else {
+          *end = regexp_str;
+          chargroup_delete(cg);
+          return NULL;
+        }
       } else {
         *end = regexp_str + 1;
       }
