@@ -37,6 +37,22 @@ lexem_t lexem_new( char *type, char *value, int line, int column ) {
   return lex;
 }
 
+int lexem_type_strict( lexem_t lex, char *type ) {
+  return !strcmp( lex->type, type );
+}
+
+char* lexem_get_type( lexem_t lex ) {
+  return lex->type;
+}
+
+char* lexem_get_regexp( lexem_t lex ) {
+  return lex->value;
+}
+
+int lexem_type ( lexem_t lex, char *type ) {
+  return lex->type == strstr( lex->type, type );
+}
+
 int     lexem_print( void *_lex ) {
   lexem_t lex = _lex; /* Start by casting to actual type */
 

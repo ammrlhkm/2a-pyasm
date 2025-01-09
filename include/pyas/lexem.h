@@ -35,7 +35,18 @@ extern "C" {
   */
 
   /* Constructor */
+  // lexem_new: create a new lexem
+  // @param type: <lextype>
+  // @param value: <regexp>
   lexem_t lexem_new( char *type, char *value, int line, int column );
+
+  char* lexem_get_type( lexem_t lex );
+
+  char* lexem_get_regexp( lexem_t lex );
+
+  int lexem_type_strict ( lexem_t lex, char *type );
+
+  int lexem_type ( lexem_t lex, char *type );
 
   /* Callbacks */
   int     lexem_print( void *_lex );
