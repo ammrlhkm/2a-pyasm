@@ -92,6 +92,11 @@ int chargroup_has_all_char(chargroup_t cg) {
   return 1;
 }
 
+int chargroup_has_operator_none(chargroup_t cg) {
+  assert( NULL != cg );
+  return cg->op_post == NONE;
+}
+
 void chargroup_set_operator_star(chargroup_t cg) {
   assert( NULL != cg );
   cg->op_post = STAR;

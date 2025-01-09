@@ -115,16 +115,35 @@ chargroup_t re_read_bracket_intervalle (char a, char b, chargroup_t cg) {
 
 chargroup_t re_read_charset (char* regexp_str, char** end, chargroup_t cg) {
   switch(*regexp_str) {
-    case '*':                                             // Cas erreur : (regexp invalide) 
-    case '+':                                             // Aucun caractère avant l'opérateur
-    case '?':                                             // ex. *a, +, ]ad -> erreur
+    case '*':                                               // Cas erreur : (regexp invalide) 
+    case '+':                                               // Aucun caractère avant l'opérateur
+    case '?':                                               // ex. *a, +, ]ad -> erreur
     case ']':
+    case '-':
     case '\0':
       *end = regexp_str;
       chargroup_delete(cg);
       return NULL;
     case '\\':                                              // Cas d'échappement : on ajoute le caractère suivant
-      chargroup_add_char(cg, regexp_str[1]);                // ex. \* -> *, \+ -> +, \] -> ], \\ -> '\'
+      if(regexp_str[1] == 'n') {                        // Cas exception : retour à la ligne
+        chargroup_add_char(cg, '\n');
+      } else if (regexp_str[1] == 't') {                // Cas exception : tabulation
+        chargroup_add_char(cg, '\t');
+      } else if (regexp_str[1] == '.' ||                // Cas caractère spécial
+                 regexp_str[1] == '*' || 
+                 regexp_str[1] == '+' || 
+                 regexp_str[1] == '-' ||
+                 regexp_str[1] == '?' || 
+                 regexp_str[1] == '[' || 
+                 regexp_str[1] == ']' || 
+                 regexp_str[1] == '^' || 
+                 regexp_str[1] == '\\') {
+        chargroup_add_char(cg, regexp_str[1]);
+      } else {                                          // Cas erreur : (regexp invalide)
+        *end = regexp_str;                              // ex. \z ne signifierait rien
+        chargroup_delete(cg);
+        return NULL;
+      }
       *end = regexp_str + 2;
       break;
     case '.':                                               // Cas du point : on ajoute tous les caractères
@@ -147,8 +166,13 @@ chargroup_t re_read_charset (char* regexp_str, char** end, chargroup_t cg) {
       chargroup_set_brackets(cg);
       while(*regexp_str != ']') {
         cg = re_read_charset(regexp_str, &regexp_str, cg);
-        if(cg == NULL) {          // Cas erreur : (regexp invalide)
-          *end = regexp_str;      // ex. [a, [a*, [a+ -> erreur
+        if ( cg == NULL ) {          // Cas erreur : (regexp invalide)
+          *end = regexp_str;        // ex. [a, [a*, [a+ -> erreur
+          return NULL;
+        }
+        if ( !chargroup_has_operator_none(cg) ) {   // Cas erreur : (regexp invalide)
+          *end = regexp_str;                        // ex. [a+], [a-z+] -> erreur
+          chargroup_delete(cg);
           return NULL;
         }
       }
@@ -156,8 +180,8 @@ chargroup_t re_read_charset (char* regexp_str, char** end, chargroup_t cg) {
       break;
     default:                                                // Cas général : on ajoute le caractère                    
       chargroup_add_char(cg, regexp_str[0]);
-      if(regexp_str[1] == '-' ) {                           // Cas intervalle : on ajoute les caractères entre les deux bornes
-        if(chargroup_has_brackets(cg)) {                    // à condition d'être entre crochets
+      if(regexp_str[1] == '-' ) {                   // Cas intervalle : on ajoute les caractères entre les deux bornes
+        if(chargroup_has_brackets(cg)) {            // à condition d'être entre crochets
           cg = re_read_bracket_intervalle(regexp_str[0], regexp_str[2], cg);
           *end = regexp_str + 3;
         } else {                  // Cas erreur : (regexp invalide)
@@ -165,7 +189,7 @@ chargroup_t re_read_charset (char* regexp_str, char** end, chargroup_t cg) {
           chargroup_delete(cg);
           return NULL;
         }
-      } else *end = regexp_str + 1;                         // Cas général
+      } else *end = regexp_str + 1;       // Cas général
     }
   cg = re_read_postfix(*end, end, cg);                      // On regarde si il y a un opérateur après le caractère
   return cg;

@@ -74,6 +74,14 @@ void test_re_read_single_chargroup() {
     test_oracle_check("Printing 'b*'", "One in \"b\", zero or more times.");
     list_delete(regexp,chargroup_delete_cb);
 
+    regexp = re_read("\\n");
+   test_assert(regexp != NULL, "Regexp '\\n' should not return NULL");
+    test_assert(list_length(regexp) == 1, "Regexp '\\n' should return a list of 1 element");
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing '\\n'", "One in \"\\n\", one time.");
+    list_delete(regexp,chargroup_delete_cb);
+
     regexp = re_read("b.");
     test_assert(regexp != NULL, "Regexp 'b.' should not return NULL");
     test_assert(list_length(regexp) == 2, "Regexp 'b.' should return a list of 2 elements");
@@ -250,6 +258,14 @@ void test_re_read_complex_cases () {
     test_oracle_check("Printing '[a\\-z]\\+'", "One in \"-az\", one time.\nOne in \"+\", one time.");
     list_delete(regexp,chargroup_delete_cb);
 
+    regexp = re_read("[a-z0-9\\-\\n]");
+    test_assert(regexp != NULL, "Regexp '[a-z0-9\\-\\n]' should not return NULL");
+    test_assert(list_length(regexp) == 1, "Regexp '[a-z0-9\\-\\n]' should return a list of 1 elements");
+    test_oracle_start(stdout);
+    re_print(regexp);
+    test_oracle_check("Printing '[a-z0-9\\-\\n]'", "One in \"\\n-0123456789abcdefghijklmnopqrstuvwxyz\", one time.");
+    list_delete(regexp,chargroup_delete_cb);
+
     regexp = re_read("[\\+\\-]?[0-9]+");
     test_assert(regexp != NULL, "Regexp '[\\+\\-]?[0-9]+' should not return NULL");
     test_assert(list_length(regexp) == 2, "^Regexp '[\\+\\-]?[0-9]+' should return a list of 2 elements");
@@ -320,7 +336,15 @@ void test_re_read_invalid() {
 
     regexp = re_read("^o^");
     test_assert(regexp == NULL, "Invalid regexp '^o^' should return NULL");
-    list_delete(regexp,chargroup_delete_cb);  
+    list_delete(regexp,chargroup_delete_cb); 
+
+    regexp = re_read("\\z");
+    test_assert(regexp == NULL, "Invalid regexp '\\z' should return NULL");
+    list_delete(regexp,chargroup_delete_cb); 
+
+    regexp = re_read("[a-z+]");
+    test_assert(regexp == NULL, "Invalid regexp '[a-z+]' should return NULL");
+    list_delete(regexp,chargroup_delete_cb); 
 }
 
 int main ( int argc, char *argv[] ) {

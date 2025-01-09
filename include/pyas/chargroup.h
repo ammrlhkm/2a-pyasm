@@ -63,6 +63,10 @@ int chargroup_has_char(chargroup_t cg, char c);
 // PRECONDITION cg != NULL
 int chargroup_has_all_char(chargroup_t cg);
 
+// Allume l'opérateur NONE (pas d'opérateur)
+// PRECONDITION cg != NULL
+int chargroup_has_operator_none(chargroup_t cg);
+
 // Allume l'opérateur * ("zero or more")
 // PRECONDITION cg != NULL
 void chargroup_set_operator_star(chargroup_t cg);
