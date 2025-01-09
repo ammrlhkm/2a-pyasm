@@ -8,45 +8,38 @@ comment              \#^\n*
 colon                :
 semicolon            ;
 
-/*# Place keywords before identifiers !
-keyword :: if        if
-keyword :: else      else
-
-
-
-identifier           [a-zA-Z_][a-zA-Z_0-9]*
-*/
 
 # Numbers
 # Match floats by longest regexp first !
-number :: float      [0-9]+\.?[0-9]*[eE][-\+]?[0-9]+
-number :: float      [0-9]+\.[0-9]*
-number :: uint       [0-9]+
+number::float      [0-9]+\.?[0-9]*[eE][-\+]?[0-9]+
+number::float      [0-9]+\.[0-9]*
+number::uint       [0-9]+
 
 
 # Constantes de differents types
-paren   :: left        (
-paren   :: right       )
-brack   :: left        [
-brack   :: right       ]
-integer :: dec         [\+\-]?[0-9]+
-integer :: hex         0x[a-fA-F0-9]+
-string                 \".*\"
-symbol                 ^[0-9].*
-pycst   :: None        None
-pycst   :: True        True
-pyscst  :: False       False
+paren::left        (
+paren::right       )
+brack::left        \[
+brack::right       \]
+integer::dec       [\+\-]?[0-9]+
+integer::hex       0x[a-fA-F0-9]+
+string             \".*\"
+symbol             [a-zA-Z_][0-9a-zA-Z_]*
+pycst::None        [Nn][Oo][Nn][Ee]
+pycst::True        [Tt][Rr][Uu][Ee]
+pyscst::False      [Ff][Aa][Ll][Ss][Ee]
 
 # Mnemoniques jeu instruction du bytecode
-insn :: nparms         nparms
+insn::0
+insn::1
 
 # Directives
-dir :: set
-dir :: interned
-dir :: consts
-dir :: names
-dir :: text
-dir :: line
+dir::set         .set
+dir::interned    .interned
+dir::consts      .consts
+dir::names       .names
+dir::text        .text
+dir::line        .line
 
 
 
