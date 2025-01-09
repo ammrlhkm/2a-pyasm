@@ -1,7 +1,7 @@
 /**
- * @file lexer.c
+ * @file lex.c
  * @author Muhammad Ammar Lukman Hakim <muhammad-ammar.lukman-hakim@grenoble-inp.org>
- * @brief Lexer.
+ * @brief Lex.
  *
  * Lexer.
  */
@@ -11,7 +11,7 @@
 #include <string.h>
 #include <assert.h>
 
-#include <pyas/lexer.h>
+#include <pyas/lex.h>
 
 list_t lex( char *lex_defs, char *source ) {
 

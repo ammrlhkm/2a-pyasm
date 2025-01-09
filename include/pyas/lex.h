@@ -1,13 +1,13 @@
 /**
- * @file lexer.h
+ * @file lex.h
  * @author Muhammad Ammar Lukman Hakim <muhammad-ammar.lukman-hakim@grenoble-inp.org>
- * @brief Lexer.
+ * @brief Lex.
  *
- * Lexer.
+ * Lex.
  */
 
-#ifndef _LEXER_H_
-#define _LEXER_H_
+#ifndef _LEX_H_
+#define _LEX_H_
 
 #include <pyas/all.h>
 
@@ -21,4 +21,4 @@ list_t lex ( char *lex_defs, char *source );
 }
 #endif
 
-#endif /* _LEXER_H_ */
+#endif /* _LEX_H_ */

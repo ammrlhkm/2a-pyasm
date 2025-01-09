@@ -49,6 +49,14 @@ char* lexem_get_regexp( lexem_t lex ) {
   return lex->value;
 }
 
+int lexem_get_line( lexem_t lex ) {
+  return lex->line;
+}
+
+int lexem_get_column( lexem_t lex ) {
+  return lex->column;
+}
+
 int lexem_type ( lexem_t lex, char *type ) {
   return lex->type == strstr( lex->type, type );
 }

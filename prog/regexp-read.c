@@ -1,6 +1,6 @@
 /**
  * @file regexp-read.c
- * @author Muhammad AMmar <muhammad-ammar.lukman-hakim@grenoble-inp.org>
+ * @author Muhammad Ammar <muhammad-ammar.lukman-hakim@grenoble-inp.org>
  * @date Tue Jan 07 20:34:13 2025
  * @brief Regexp parsing and reading. 
  *

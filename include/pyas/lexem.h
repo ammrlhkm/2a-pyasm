@@ -44,6 +44,10 @@ extern "C" {
 
   char* lexem_get_regexp( lexem_t lex );
 
+  int lexem_get_line( lexem_t lex );
+
+  int lexem_get_column( lexem_t lex );
+
   int lexem_type_strict ( lexem_t lex, char *type );
 
   int lexem_type ( lexem_t lex, char *type );
