@@ -98,7 +98,7 @@ static void re_constant( void ) {
   list_t re = re_read("abc");
   test_suite( "Constant regexps" );
 
-  list_t re = re_read("abc");
+  re = re_read("abc");
   test_assert( !re_match( re, "ab", NULL ),
 
 
