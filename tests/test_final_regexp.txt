@@ -1,0 +1,153 @@
+[1;38;5;248m[  re_pre_post ] Pre-conditions[0m
+[1;38;5;248m[  re_pre_post ] Interface robustness[0m
+[1;3;38;5;173mMatching fails when source is NULL[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mThe NULL regexp always matches[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mThe empty regexp always matches[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mParameter `end` is optional[0m: [1;38;5;118mPASSED[0m.
+[1;38;5;248m[  re_constant ] Constant regexps[0m
+[1;3;38;5;173mThe whole regexp must not match[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match a single char[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match prefix string[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match last string[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is empty[0m: [1;38;5;118mPASSED[0m.
+[1;38;5;248m[       re_dot ] `.` core properties[0m
+[1;3;38;5;173mThe empty source does *not* match `.`[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mAny character matches `.`[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;38;5;248m[       re_dot ] `.` continuity[0m
+[1;3;38;5;173mCan match `.` at start of regexp[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match `.` inside regexp[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match `.` at end of regexp[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;38;5;248m[      re_star ] `*` core properties[0m
+[1;3;38;5;173mCannot match `*` at start of regexp[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCannot match `*` without preceding char[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match the empty source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match zero character[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match one character[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match several characters[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;38;5;248m[      re_star ] `*` continuity[0m
+[1;3;38;5;173mCan match `*` at start of regexp[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match `*` inside regexp[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match `*` at end of regexp[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;38;5;248m[  re_dot_star ] `.*` properties[0m
+[1;3;38;5;173m`.*` matches the empty string[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m[Theorem] `.*` is the set of finite strings[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m`prefix.*` can match any prefix[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m`.*suffix` can match any suffix[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m[Corollary] `.*` is absorbant[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;38;5;248m[      re_plus ] `+` core properties[0m
+[1;3;38;5;173mCannot match `+` at start of regexp[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCannot match `+` without preceding char[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCannot match the empty source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match zero character[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match zero character[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match one character[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match several characters[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;38;5;248m[      re_plus ] `+` continuity[0m
+[1;3;38;5;173mCan match `+` at start of regexp[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match `+` inside regexp[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match `+` at end of regexp[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;38;5;248m[  re_question ] `?` core properties[0m
+[1;3;38;5;173mCannot match `?` at start of regexp[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCannot match `?` without preceding char[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match the empty source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match zero character[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match one character[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match one character[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;38;5;248m[  re_question ] `?` continuity[0m
+[1;3;38;5;173mCan match `?` at start of regexp[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match `?` inside regexp[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match `?` at end of regexp[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;38;5;248m[   re_bracket ] `[]` core properties[0m
+[1;3;38;5;173mCannot match `]` without `[`[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCannot match `[` without `]`[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCannot match the empty source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match zero character[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match one character[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match one character[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match one character[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match one character[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match zero character[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;38;5;248m[   re_bracket ] `[]` continuity[0m
+[1;3;38;5;173mCan match `[]` at start of regexp[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match `[]` inside regexp[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match `[]` at end of regexp[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;38;5;248m[    re_negate ] `^` core properties[0m
+[1;3;38;5;173mCannot match `^` without succeeding char[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCannot match `^` without succeeding char[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match the empty source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match zero character[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match one character[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match several characters[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;38;5;248m[    re_negate ] `^` continuity[0m
+[1;3;38;5;173mCan match `^` at start of regexp[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match `^` inside regexp[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match `[]` at end of regexp[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;38;5;248m[     re_basic ] basic regexp[0m
+[1;3;38;5;173mCan match several characters[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match several characters[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match several characters[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match several characters[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And suffix is OK[0m: [1;38;5;118mPASSED[0m.
+[1;38;5;248m[   re_complex ] complex regexp[0m
+[1;3;38;5;173mCan match several characters[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match one character[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match several characters[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173mCan match several characters[0m: [1;38;5;118mPASSED[0m.
+[1;3;38;5;173m  And end == source[0m: [1;38;5;118mPASSED[0m.
