@@ -15,8 +15,11 @@
 extern "C" {
 #endif
 
-
-  int re_match( list_t regexp , char *source , char **end );
+  // retourne 1 si la chaine source matche la regexp regexp, 0 sinon
+  // si end non NULL, *end pointe sur la fin de la chaine source
+  //  - len est la longueur de la chaine source, essentiel pour
+  //    différencier la fin de regexp et de regexp invalide
+  int re_match( list_t regexp , char *source , char **end, int len);
   
   // retourne une liste contenant des chargroup_t représentant la regexp regexp_str
   // ou NULL si erreur (refexp invalide)

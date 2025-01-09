@@ -12,112 +12,74 @@
 #include <pyas/regexp.h>
 
 
-static int re_match_zero_or_more( chargroup_t c, list_t regexp, char *source , char **end ) {
-  assert(chargroup_has_operator_star(c));
+static int re_match_zero_or_more( chargroup_t cg, list_t regexp, char *source , char **end, int len) {
   char *t = source;
 
-  while ( '\0' != *t && chargroup_has_char(c,*t) ) t++;
+  while ( '\0' != *t && chargroup_has_char(cg,*t) ) t++;
 
   do {
-    if ( re_match( regexp, t, end ) ) return 1;
+    if ( re_match( regexp, t, end, len) ) return 1;
   } while ( t-- > source );
 
   if ( end ) *end = source;
   return 0;
 }
 
-static int re_match_zero_or_one(chargroup_t c, list_t regexp, char *source , char **end ){
-  assert(chargroup_has_operator_question(c));  
+static int re_match_zero_or_one(chargroup_t cg, list_t regexp, char *source , char **end, int len){
   char *t = source;
 
-  if (chargroup_has_char(c,*t)) t++;
+  if ('\0' != *source && chargroup_has_char(cg,*t)) t++;
 
-  if (re_match( regexp, t, end ) ) return 1;
-
-  if ( end ) *end = source;
-  return 0;
+  return re_match( regexp, t, end, len);
 }
 
-static int re_match_one_or_more(chargroup_t c, list_t regexp, char *source , char **end){
-  assert(chargroup_has_operator_plus(c));
+static int re_match_one_or_more(chargroup_t cg, list_t regexp, char *source , char **end, int len){
   char *t = source;
 
-  if (!chargroup_has_char(c,*t)){
+  if (!chargroup_has_char(cg, *t)){
     if ( end ) *end = source;
     return 0;
   }
 
   t = source + 1;
   
-  if (re_match_zero_or_more(c, regexp, t, end)){
-    return 1;
-  }
+  if (re_match_zero_or_more(cg, regexp, t, end, len)) return 1;
   
   if ( end ) *end = source;
   return 0; 
 }
 
-static int re_match_neg(chargroup_t c, list_t regexp, char *source, char **end){
-  assert(chargroup_has_operator_chapeau(c)); // chapeau nécessaire à la négation
-  char *t=source;
+int re_match( list_t regexp, char *source, char **end, int len ) {
 
-  if('\0' != *t ){
-    chargroup_negate_char(c);
-    if(chargroup_has_operator_star(c)){
-      re_match_one_or_more(c,regexp,t,end);
-    }
-    else if(chargroup_has_operator_plus(c)){
-      re_match_one_or_more(c,regexp,t,end);
-    }
-    else if(chargroup_has_operator_question(c)){
-      re_match_zero_or_one(c,regexp,t,end);
-    }
-    else{
-      if(chargroup_has_char(c,*t)){
-        t++;
-      }
-    }
-  } // "^." est considéré comme une erreur
-
-do {
-if( re_match( regexp, t, end ) ) return 1;
-} while ( t-- > source);
-
-if ( end ) *end = source;
-return 0;
-}
-
-
-int re_match( list_t regexp, char *source, char **end ) {
-
-  if ( NULL == source ) {
+  if ( ( NULL == regexp && len == 0 ) || NULL == source ) {                     // Case : invalid regexp and empty source
     if ( end ) *end = source;
     return 0;
   }
 
-  if ( list_is_empty(regexp) ) {
+  if ( list_is_empty(regexp) ||                                                 // Case : empty regexp                
+       ( chargroup_has_char(list_first(regexp), '\0') && 
+       !chargroup_has_all_char(list_first(regexp)) && 
+       !chargroup_has_operator_chapeau(list_first(regexp)) ) ) {
     if ( end ) *end = source;
     return 1;
   }
-  
-  if ( chargroup_has_operator_chapeau(list_first(regexp)) && *source != '\0' ) {
-    return re_match_neg( list_first(regexp), regexp, source, end);
+
+  chargroup_t cg = list_first(regexp);
+
+  if ( chargroup_has_operator_star(cg) ) {                                      // Case : * operator    
+    return re_match_zero_or_more(cg, list_next(regexp), source, end, len);
   }
 
-  if ( chargroup_has_operator_star(list_first(regexp)) ) {
-    return re_match_zero_or_more(list_first(regexp),list_next(regexp),source,end);
+  if ( chargroup_has_operator_plus(cg) ) {                                      // Case : + operator                  
+    return re_match_one_or_more(cg, list_next(regexp), source, end, len);
   }
 
-  if ( chargroup_has_operator_plus(list_first(regexp)) ) {
-    return re_match_one_or_more(list_first(regexp),list_next(regexp),source,end);
+  if ( chargroup_has_operator_question(cg) ) {                                  // Case : ? operator
+    return re_match_zero_or_one(cg, list_next(regexp), source, end, len);
   }
 
-  if ( chargroup_has_operator_question(list_first(regexp)) ) {
-    return re_match_zero_or_one(list_first(regexp),list_next(regexp),source,end);
-  }
-
-  if ( '\0' != *source  &&  chargroup_has_char(list_first(regexp),*source) == 1  ) {
-    return re_match( list_next(regexp), source+1, end );
+  if ( '\0' != *source  &&  chargroup_has_char(cg, *source) ) {                 // Case : normal character
+    return re_match( list_next(regexp), source+1, end, len);
   }
 
   if ( end ) *end = source;
@@ -152,7 +114,6 @@ chargroup_t re_read_bracket_intervalle (char a, char b, chargroup_t cg) {
 }
 
 chargroup_t re_read_charset (char* regexp_str, char** end, chargroup_t cg) {
-  printf("[%s] %c\n", __func__, *regexp_str);
   switch(*regexp_str) {
     case '*':                                             // Cas erreur : (regexp invalide) 
     case '+':                                             // Aucun caractère avant l'opérateur
@@ -160,7 +121,6 @@ chargroup_t re_read_charset (char* regexp_str, char** end, chargroup_t cg) {
     case ']':
     case '\0':
       *end = regexp_str;
-      printf("[%s] invalid regexp in case operators\n", __func__);
       chargroup_delete(cg);
       return NULL;
     case '\\':                                              // Cas d'échappement : on ajoute le caractère suivant
