@@ -22,7 +22,7 @@ int main ( int argc, char *argv[] ) {
   }
 
   list_t regexp = re_read( argv[ 1 ] );
-  is_match = re_match( regexp, argv[ 2 ], &end );
+  is_match = re_match( regexp, argv[ 2 ], &end, list_length( regexp ) );
 
   if ( is_match ) {
     printf( "The start of '%s' is in %s, %s: '%s'.\n", argv[2], argv[ 1 ], *end ? "next" : "END", end );
