@@ -31,6 +31,7 @@ void chargroup_print(chargroup_t cg) {
   assert( NULL != cg );
   if (chargroup_has_operator_chapeau(cg)) {
     printf("One not in \"");
+    chargroup_negate_char(cg);
   } else {
     printf("One in \"");
   }
@@ -70,7 +71,7 @@ void chargroup_add_char(chargroup_t cg, char c) {
 
 void chargroup_add_all_chars(chargroup_t cg) {
   assert( NULL != cg );
-  for(int i = 0 ; i < 128 ; i++) {
+  for(int i = 0; i < 128 ; i++) {
     cg->set[i] = 1;
   }
 }
@@ -79,6 +80,16 @@ int chargroup_has_char(chargroup_t cg, char c) {
   assert( NULL != cg );
   assert( c >= 0 );
   return cg->set[ (int)c ];
+}
+
+int chargroup_has_all_char(chargroup_t cg) {
+  assert( NULL != cg );
+  for(int i = 0 ; i < 128 ; i++) {
+    if( !cg->set[i] ) {
+      return 0;
+    }
+  }
+  return 1;
 }
 
 void chargroup_set_operator_star(chargroup_t cg) {
@@ -121,14 +132,11 @@ int chargroup_has_brackets(chargroup_t cg){
   return cg->brackets;
 }
 
-
-// Définir l'opérateur CHAPEAU sur un groupe de caractères
 void chargroup_set_operator_chapeau(chargroup_t cg) {
     assert(cg != NULL);
     cg->chapeau = 1;
 }
 
-// Vérifier si l'opérateur CHAPEAU est présent
 int chargroup_has_operator_chapeau(chargroup_t cg) {
     assert(cg != NULL);
     return cg->chapeau;

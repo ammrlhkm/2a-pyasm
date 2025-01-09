@@ -61,7 +61,6 @@ void test_re_read_basic( ) {
   re_print(regexp);
   test_oracle_check("Printing 'a*b\\.c\\*def'","One in \"a\", zero or more times.\nOne in \"b\", one time.\nOne in \".\", one time.\nOne in \"c\", one time.\nOne in \"*\", one time.\nOne in \"d\", one time.\nOne in \"e\", one time.\nOne in \"f\", one time.");
   list_delete(regexp,chargroup_delete_cb);
-
 }
 
 void test_re_read_single_chargroup() {
@@ -297,6 +296,10 @@ void test_re_read_invalid() {
 
     regexp = re_read("abc]");
     test_assert(regexp == NULL, "Invalid regexp 'abc]' should return NULL");
+    list_delete(regexp,chargroup_delete_cb);
+
+    regexp = re_read("a[");
+    test_assert(regexp == NULL, "Invalid regexp 'a[' should return NULL");
     list_delete(regexp,chargroup_delete_cb);
 
     regexp = re_read("a[bc*");

@@ -216,10 +216,11 @@ void chargroup_negation_tests() {
 
     chargroup_set_operator_chapeau(cg);
     chargroup_add_char(cg,'b');
+    chargroup_negate_char(cg);
     chargroup_set_operator_star(cg);
 
     test_assert(chargroup_has_operator_chapeau(cg), " ^b* should have operator '^'");
-    test_assert(chargroup_has_char(cg, 'b'), " ^b* should contain 'b'");
+    test_assert(!chargroup_has_char(cg, 'b'), " ^b* should not contain 'b'");
     test_assert(chargroup_has_operator_star(cg), " ^b* should have operator '*'");
 
     test_oracle_start(stdout);
@@ -236,11 +237,12 @@ void chargroup_negation_tests() {
     for (char c = 'a'; c <= 'f'; c++) {
         chargroup_add_char(cg, c);
     }
+    chargroup_negate_char(cg);
     chargroup_set_operator_plus(cg);
 
     test_assert(chargroup_has_operator_chapeau(cg), " ^[a-f]+ should have operator '^'");
-    test_assert(chargroup_has_char(cg, 'a'), " ^[a-f]+ should contain 'a'");
-    test_assert(chargroup_has_char(cg, 'f'), " ^[a-f]+ should contain 'f'");
+    test_assert(!chargroup_has_char(cg, 'a'), " ^[a-f]+ should not contain 'a'");
+    test_assert(!chargroup_has_char(cg, 'f'), " ^[a-f]+ should not contain 'f'");
     test_assert(chargroup_has_operator_plus(cg), " ^[a-f]+ should have operator '+'");
 
     test_oracle_start(stdout);
