@@ -59,6 +59,10 @@ void chargroup_add_all_chars(chargroup_t cg);
 // PRECONDITION : 0<=c
 int chargroup_has_char(chargroup_t cg, char c);
 
+// Retourne "vrai" (1) si tous les caractères sont dans le chargroup, "faux" (0) sinon
+// PRECONDITION cg != NULL
+int chargroup_has_all_char(chargroup_t cg);
+
 // Allume l'opérateur * ("zero or more")
 // PRECONDITION cg != NULL
 void chargroup_set_operator_star(chargroup_t cg);
