@@ -1,0 +1,42 @@
+
+
+# Start pyc-objdump output
+
+.set version_pyvm	 62211
+.set flags		 0x00000040
+.set filename		 "sample_code_assembly_3.py"
+.set name		 "<module>"
+.set stack_size		 2
+.set arg_count		 0
+
+.interned
+	"a"
+	"t"
+	"<module>"
+
+.consts
+	3.140000
+	100.000000
+	None
+
+.names
+	"a"
+	"t"
+
+.text
+.line 1
+	LOAD_CONST            0	# 3.140000
+	STORE_NAME            0	# "a"
+.line 2
+	LOAD_CONST            1	# 100.000000
+	STORE_NAME            1	# "t"
+.line 3
+	LOAD_NAME             0	# "a"
+	LOAD_NAME             1	# "t"
+	BINARY_MULTIPLY       
+	STORE_NAME            0	# "a"
+	LOAD_CONST            2	# None
+	RETURN_VALUE          
+
+# Disassembled Fri Jan 10 11:53:15 2025
+
