@@ -35,7 +35,7 @@ static void test_basic_lex_load(char* lex_defs) {
 
 
 // Test de la fonction lex_verify_source
-static void testbasic__lex_verify_source(char* source_file, char* lex_defs) {
+static void test_basic_lex_verify_source(char* source_file, char* lex_defs) {
     test_suite("Test for lex_verify_source");
 
     // Chargement des lexèmes depuis le fichier de définitions
