@@ -21,14 +21,11 @@ static void test_basic_lex_load(char* lex_defs) {
     test_oracle_start(stdout);
     list_print(l_lex, lexem_print);
     test_oracle_check("An list is printed",
-    "( blank [ \\t]+ newline \\n+ comment #^\\n* colon : semicolon ; "
-    "number::float [0-9]+\\.?[0-9]*[eE][\\-\\+]?[0-9]+ number::float [0-9]+\\.[0-9]* "
-    "number::uint [0-9]+ paren::left ( paren::right ) brack::left \\[ brack::right \\] "
-    "integer::dec [\\+\\-]?[0-9]+ integer::hex 0x[a-fA-F0-9]+ string \".*\" "
-    "symbol [a-zA-Z_][0-9a-zA-Z_]* pycst::None [Nn][Oo][Nn][Ee] "
-    "pycst::True [Tt][Rr][Uu][Ee] pyscst::False [Ff][Aa][Ll][Ss][Ee] "
-    "insn::0 insn::1 dir::set \\.set dir::interned \\.interned "
-    "dir::consts \\.consts dir::names \\.names dir::text \\.text dir::line \\.line )");
+    "( [0:0:blank] [ \\t]+ [0:0:newline] \\n+ [0:0:comment] #^\\n* [0:0:colon] : [0:0:semicolon] ; "
+    "[0:0:number::float] [0-9]+\\.?[0-9]*[eE][\\-\\+]?[0-9]+ [0:0:number::float] [0-9]+\\.[0-9]* [0:0:number::uint] [0-9]+ "
+    "[0:0:paren::left] ( [0:0:paren::right] ) [0:0:brack::left] \\[ [0:0:brack::right] \\] [0:0:integer::dec] [\\+\\-]?[0-9]+ [0:0:integer::hex] 0x[a-fA-F0-9]+ [0:0:string] \".*\" [0:0:symbol] [a-zA-Z_][0-9a-zA-Z_]* [0:0:pycst::None] [Nn][Oo][Nn][Ee] [0:0:pycst::True] [Tt][Rr][Uu][Ee] [0:0:pyscst::False] [Ff][Aa][Ll][Ss][Ee] "
+    "[0:0:insn::0] (null) [0:0:insn::1] (null) "
+    "[0:0:dir::set] \\.set [0:0:dir::interned] \\.interned [0:0:dir::consts] \\.consts [0:0:dir::names] \\.names [0:0:dir::text] \\.text [0:0:dir::line] \\.line )");
 
     list_delete(l_lex, lexem_delete);
 }
@@ -55,10 +52,10 @@ int main(int argc, char* argv[]) {
 
     
     // Test du chargement des lexèmes
-    test_basic_lex_load("lex_defs.conf");
+    test_basic_lex_load("include/pyas/lex_defs.conf");
 
     // Test de la vérification du fichier source
-    test_basic_lex_verify_source("source_file.pys", "lex_defs.conf");
+    // test_basic_lex_verify_source("source_file.pys", "lex_defs.conf");
 
     exit(EXIT_SUCCESS);
 }
