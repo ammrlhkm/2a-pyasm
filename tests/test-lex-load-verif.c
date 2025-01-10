@@ -55,7 +55,7 @@ int main(int argc, char* argv[]) {
     test_basic_lex_load("include/pyas/lex_defs.conf");
 
     // Test de la vérification du fichier source
-    // test_basic_lex_verify_source("source_file.pys", "lex_defs.conf");
+    test_basic_lex_verify_source("test-data/sample_code_assembly_1.pys", "include/pyas/lex_defs.conf");
 
     exit(EXIT_SUCCESS);
 }
