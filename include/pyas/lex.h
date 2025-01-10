@@ -15,6 +15,21 @@
 extern "C" {
 #endif
 
+// load lexdefs file into a list of lexems
+// @ lex_defs : lex_defs file name
+// @ return : list of lexems lexem_t
+// PRECONDITION : lex_defs is not NULL  
+list_t lex_load_lexdefs ( char const* lex_defs );
+
+// verify if source file match with lexems
+// @ source : source file name
+// @ lexems : list of lexems lexem_t defined in lex_defs
+// @ return : boolean
+int lex_verify_source ( char const* source, list_t lexems );
+
+// return list of lexems matched from source file
+// @ lex_defs : lex_defs file name
+// @ source : source file name
 list_t lex ( char *lex_defs, char *source );
 
 #ifdef __cplusplus
