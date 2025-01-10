@@ -40,7 +40,7 @@ label_0:
         LOAD_NAME           1 # "b"
         PRINT_ITEM
         PRINT_NEWLINE
-label1:
+label_1:
 coucou :
         LOAD_CONST          2 # None
         RETURN_VALUE
