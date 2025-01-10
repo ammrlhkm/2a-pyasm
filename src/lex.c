@@ -13,75 +13,113 @@
 
 #include <pyas/lex.h>
 
-list_t lex( char *lex_defs, char *source ) {
+static char* read_file(char const* filename) {
+    FILE* fh = fopen(filename, "r");
+    if(fh == NULL) {
+        return NULL;
+    }
+    char* result = NULL;
+
+    if (fh != NULL) {
+        size_t size = 1;
+
+        while (getc(fh) != EOF) {
+            size++;
+        }
+
+        result  = (char*) malloc(sizeof(char) * size);
+        fseek(fh, 0, SEEK_SET); //Reset file pointer to begin
+
+        for (size_t i = 0; i < size - 1; i++) {
+            result[i] = (char) getc(fh);
+        }
+
+        result[size - 1] = '\0';
+        fclose(fh);
+    }
+
+    return result;
+}
+
+list_t lex_load_lexdefs( char const* lex_defs ) {
+    char* content = read_file(lex_defs);
+    if(content == NULL) {
+        fprintf(stderr, "Error: could not read file %s\n", lex_defs);
+        return NULL;
+    }
+    char* cp = content;
+    
+    lexem_t lex_def = NULL;
+    list_t lexems = list_new();
+    if (content == NULL) {
+        return NULL;
+    }
 
     int i = 0;
     char *type = malloc( 100 * sizeof( char ) );
     char *value = malloc( 100 * sizeof( char ) );
-    lexem_t lex_def = NULL;
-    queue_t list_lex_defs = list_new( );
+    
+    while( *content != '\0') {
+        if( *content == '\n' ) {            // case 1 : empty line
 
-    // analyse de lex_defs
-    while( *lex_defs != '\0') {
-        if( *lex_defs == '\n' ) {                   // cas 1 : une ligne vide
-            lex_defs++;
-        } else if( *lex_defs == '#') {              // cas 2 : un commentaire
-            while( *lex_defs != '\n' && *lex_defs != '\0') {
-                lex_defs++;
-            }
-        } else {                                    // cas 3 : un couple de chaînes de caractères séparées par des blancs
+        } else if ( *content == '#' ) {     // case 2 : comment
+            while( *content != '\n' && *content != '\0' )
+                content++;
+        } else {                            // case 3 : a couple of strings separated by whitespaces
             i = 0;
-            while( *lex_defs != ' ' && *lex_defs != '\t' ) {
-                type[i] = *lex_defs;
-                i++; lex_defs++;
+            while( *content != ' ' && *content != '\t' && *content != '\n' ) {
+                type[i] = *content;
+                i++; content++;
             }
             type[i] = '\0';
             i = 0;
-            while( *lex_defs == ' ' || *lex_defs == '\t' ) lex_defs++;
+
+            if(  *content == '\n' ) {
+                lex_def = lexem_new( type, NULL, 0, 0 );
+                lexems = enqueue( lexems, lex_def );
+                content++;
+                continue;
+            }
+
+            while( *content == ' ' || *content == '\t' ) content++;
             
-            while( *lex_defs != ' ' && *lex_defs != '\n' && *lex_defs != '\0' && *lex_defs != '\t' ) {
-                value[i] = *lex_defs;
-                i++;
-                lex_defs++;
+            while( *content != '\n' && *content != '\0' ) {
+                value[i] = *content;
+                i++, content++;
             }
             value[i] = '\0';
             lex_def = lexem_new( type, value, 0, 0 );
-            list_lex_defs = enqueue( list_lex_defs, lex_def );
+            lexems = enqueue( lexems, lex_def );
         }
-        lex_defs++;
+        content++;
     }
-    list_lex_defs = queue_to_list( list_lex_defs );
-    free( type );
-    free( value );
 
-    // analyse de source
-    int line = 1, column = 0;
-    char *end = NULL;
-    queue_t lexems = list_new( );
-
-    while( *source != '\0' ) {
-
-        while ( *source != '\n' ) {
-            lex_def = list_first( list_lex_defs );
-            list_t regexp = re_read( lexem_get_regexp( lex_def ) );
-            
-            while( !re_match( regexp, source, &end, list_length( regexp ) ) ) {
-                list_lex_defs = list_next( list_lex_defs );
-                if( list_lex_defs == NULL ) {
-                    lexem_t lex = lexem_new(NULL, NULL, line, column);
-                    list_delete( lexems, lexem_delete );
-                    return enqueue( lexems, lex );
-                }
-                lex_def = list_first( list_lex_defs );
-                regexp = re_read( lexem_get_regexp( lex_def ) );
-            }
-
-            lexem_t lex = lexem_new( lexem_get_type( lex_def ), lexem_get_regexp( lex_def ) , line, column );
-            lexems = enqueue( lexems, lex );
-            column += strlen( source );
-            source = end;
-        }
-        line++, column = 0;
-    }
+    free(type);
+    free(value);
+    free(cp);
     return queue_to_list( lexems );
+}
+
+int lex_verify_source ( char const* source, list_t lexems ) {
+    if ( source == NULL ) {
+        fprintf(stderr, "Error: source is NULL\n");
+        return 0;
+    }
+    if( list_is_empty( lexems ) ) {
+        fprintf(stderr, "Error: lexems is empty\n");
+        return 0;
+    }
+    return 1;
+}
+
+list_t lex( char *lex_defs, char *source ) {
+    if ( lex_defs == NULL ) {
+        fprintf(stderr, "Error: lex_defs is NULL\n");
+        return NULL;
+    }
+    if ( source == NULL ) {
+        fprintf(stderr, "Error: source is NULL\n");
+        return NULL;
+    }
+    return NULL;
 }
