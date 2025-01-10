@@ -109,6 +109,38 @@ int lex_verify_source ( char const* source, list_t lexems ) {
         fprintf(stderr, "Error: lexems is empty\n");
         return 0;
     }
+
+    char* content = read_file(source);
+    if(content == NULL) {
+        fprintf(stderr, "Error: could not read file %s\n", source);
+        return 0;
+    }
+
+    char* cp = content;
+    char* end = NULL;
+    list_t cp_lexems = lexems;
+    list_t regexp = NULL;
+    while ( *content != '\0') {
+        lexems = list_first( cp_lexems );
+        while( !list_is_empty( lexems ) ) {
+            regexp = re_read( lexem_get_regexp( lexems ) );
+            if( !re_match( regexp, content, &end, list_length( regexp ) ) ) {
+                list_delete( regexp, chargroup_delete_cb);
+                lexems = list_next( lexems );
+            } else {
+                list_delete( regexp, chargroup_delete_cb );
+                break;
+            }
+        }
+        if( list_is_empty( lexems ) ) {
+            fprintf(stderr, "Error: no lexem found for %s\n", content);
+            free(cp);
+            return 0;
+        }
+        content = end;
+    }
+    
+    free(cp);
     return 1;
 }
 
@@ -121,5 +153,6 @@ list_t lex( char *lex_defs, char *source ) {
         fprintf(stderr, "Error: source is NULL\n");
         return NULL;
     }
+    
     return NULL;
 }
