@@ -35,7 +35,7 @@ static void test_basic_lex_load(char* lex_defs) {
 
 
 // Test de la fonction lex_verify_source
-static void test_lex_verify_source(char* source_file, char* lex_defs) {
+static void testbasic__lex_verify_source(char* source_file, char* lex_defs) {
     test_suite("Test for lex_verify_source");
 
     // Chargement des lexèmes depuis le fichier de définitions
@@ -43,7 +43,7 @@ static void test_lex_verify_source(char* source_file, char* lex_defs) {
     test_assert(l_lex != NULL, "lexems list should not be NULL");
 
     // Vérifier si le fichier source correspond aux lexèmes
-    int result = read_file(source_file, l_lex);
+    int result = lex_verify_source(source_file, l_lex);
     test_assert(result == 1, "Source file should match lexems");
 
     // Nettoyage de la mémoire
@@ -58,7 +58,7 @@ int main(int argc, char* argv[]) {
     test_basic_lex_load("lex_defs.conf");
 
     // Test de la vérification du fichier source
-    test_lex_verify_source("source_file.pys", "lex_defs.conf");
+    test_basic_lex_verify_source("source_file.pys", "lex_defs.conf");
 
     exit(EXIT_SUCCESS);
 }
