@@ -1,0 +1,37 @@
+
+
+# Start pyc-objdump output
+
+.set version_pyvm	 62211
+.set flags		 0x00000040
+.set filename		 "sample_code_assembly_1.py"
+.set name		 "<module>"
+.set stack_size		 1
+.set arg_count		 0
+
+.interned
+	"a"
+	"b"
+	"<module>"
+
+.consts
+	2
+	4
+	None
+
+.names
+	"a"
+	"b"
+
+.text
+.line 1
+	LOAD_CONST            0	# 2
+	STORE_NAME            0	# "a"
+.line 2
+	LOAD_CONST            1	# 4
+	STORE_NAME            1	# "b"
+	LOAD_CONST            2	# None
+	RETURN_VALUE          
+
+# Disassembled Fri Jan 10 11:21:41 2025
+
