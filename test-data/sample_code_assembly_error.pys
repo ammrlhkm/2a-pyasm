@@ -1,0 +1,60 @@
+
+
+# Start pyc-objdump output
+
+.set version_pyvm	 62211
+.set flags		 0x00000040
+.set filename		 "sample_code_assembly_error.py"
+.set name		 "<module>"
+.set stack_size		 2
+.set arg_count		 0
+
+.interned
+	"Fin"
+	"x"
+	"<module>"
+
+.consts
+	1
+	10
+	"Faire l'opération"
+	2
+	"Fin"
+	None
+
+.names
+	"x"
+
+.text
+.line 1
+	LOAD_CONST            0	# 1
+	STORE_NAME            0	# "x"
+.line 2
+	SETUP_LOOP            label_2
+label_0:
+	LOAD_NAME             0	# "x"
+	LOAD_CONST            1	# 10
+	COMPARE_OP            0	# "<"
+	POP_JUMP_IF_FALSE     label_1
+.line 3
+	LOAD_CONST            2	# "Faire l'opération"
+	PRINT_ITEM            
+	PRINT_NEWLINE         
+.line 4
+	LOAD_NAME             0	# "x"
+	LOAD_CONST            3	# 2
+	BINARY_MULTIPLY       
+	STORE_NAME            0	# "x"
+	JUMP_ABSOLUTE         label_0
+label_1:
+	POP_BLOCK             
+.line 5
+label_2:
+	LOAD_CONST            4	# "Fin"
+	PRINT_ITEM            
+	PRINT_NEWLINE         
+	LOAD_CONST            \5 # None
+	RETURN_VALUE          
+
+# Disassembled Fri Jan 10 15:53:06 2025
+
