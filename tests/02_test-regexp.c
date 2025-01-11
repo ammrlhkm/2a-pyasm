@@ -696,26 +696,26 @@ static void re_basic (void) {
   test_oracle_check( "  And end == source", "beef" );
   list_delete(re, chargroup_delete_cb);
 
-  // re = re_read("0x[0-9a-fA-f]*");
-  // test_assert(  re_match( re, "0x1234", &end, list_length(re) ),
+  re = re_read("0x[0-9a-fA-f]*");
+  test_assert(  re_match( re, "0x1234", &end, list_length(re) ),
 
-  //               "Can match several characters" );
-  // test_oracle_start( stdout );
-  // printf( "%s", end );
-  // test_oracle_check( "  And end == source", "" );
-  // test_assert(  re_match( re, "0xmn", &end, list_length(re) ),
+                "Can match several characters" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "" );
+  test_assert(  re_match( re, "0xmn", &end, list_length(re) ),
 
-  //               "Can match several characters" );
-  // test_oracle_start( stdout );
-  // printf( "%s", end );
-  // test_oracle_check( "  And suffix is OK", "mn" );
-  // test_assert( re_match( re, "0xbeefui", &end, list_length(re) ),
+                "Can match several characters" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And suffix is OK", "mn" );
+  test_assert( re_match( re, "0xbeefui", &end, list_length(re) ),
 
-  //               "Can match several characters" );
-  // test_oracle_start( stdout );
-  // printf( "%s", end );
-  // test_oracle_check( "  And suffix is OK", "ui" );  
-  // list_delete(re, chargroup_delete_cb);
+                "Can match several characters" );
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And suffix is OK", "ui" );  
+  list_delete(re, chargroup_delete_cb);
 
   re = re_read("#^\n*");
   test_assert(  re_match( re, "# This is a comment\\nThis is not a comment\\n", &end, list_length(re) ),
@@ -767,17 +767,17 @@ int main ( int argc, char *argv[] ) {
 
   unit_test( argc, argv );
 
-  // re_pre_post();
-  // re_constant();
-  // re_dot();
-  // re_star();
-  // re_dot_star();
-  // re_plus();
-  // re_question();
-  // re_bracket();
-  // re_negate();
+  re_pre_post();
+  re_constant();
+  re_dot();
+  re_star();
+  re_dot_star();
+  re_plus();
+  re_question();
+  re_bracket();
+  re_negate();
   re_basic();
-  // re_complex();
+  re_complex();
 
   exit( EXIT_SUCCESS );
 }
