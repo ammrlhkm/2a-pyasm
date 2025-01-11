@@ -17,7 +17,7 @@
 .consts
 	1
 	10
-	"Faire l'opération"
+	"Faire l'operation"
 	2
 	"Fin"
 	None
@@ -37,7 +37,7 @@ label_0:
 	COMPARE_OP            0	# "<"
 	POP_JUMP_IF_FALSE     label_1
 .line 3
-	LOAD_CONST            2	# "Faire l'opération"
+	LOAD_CONST            2	# "Faire l'operation"
 	PRINT_ITEM            
 	PRINT_NEWLINE         
 .line 4
