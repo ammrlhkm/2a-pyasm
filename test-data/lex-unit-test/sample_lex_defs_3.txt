@@ -1,0 +1,161 @@
+# Lexems as simple regexps ( first match gives lexem type !)
+
+blank                [ \t]+
+newline              \n+
+comment              #^\n*
+
+# Etiquettes
+colon                :
+semicolon            ;
+
+# Numbers
+number::float      [0-9]+\.?[0-9]*[eE][\-\+]?[0-9]+
+number::float      [0-9]+\.[0-9]*
+number::uint       [0-9]+
+
+# Constantes de differents types
+paren::left        (
+paren::right       )
+brack::left        \[
+brack::right       \]
+string             ""?^"*"
+integer::hex       0x[a-fA-F0-9]+
+integer::dec       [\+\-]?[0-9]+
+symbol             [a-zA-Z_][0-9a-zA-Z_]*
+pycst::None        [Nn][Oo][Nn][Ee]
+pycst::True        [Tt][Rr][Uu][Ee]
+pyscst::False      [Ff][Aa][Ll][Ss][Ee]
+
+# Mnemoniques jeu instruction du bytecode avec 0 ou 1 paramètre
+insn::0            STOP_CODE
+insn::0            POP_TOP
+insn::0            ROT_TWO
+insn::0            ROT_THREE
+insn::0            DUP_TOP
+insn::0            ROT_FOUR
+insn::0            NOP
+insn::0            UNARY_POSITIVE
+insn::0            UNARY_NEGATIVE
+insn::0            UNARY_NOT
+insn::0            UNARY_CONVERT
+insn::0            UNARY_INVERT
+insn::0            BINARY_POWER
+insn::0            BINARY_MULTIPLY
+insn::0            BINARY_DIVIDE
+insn::0            BINARY_MODULO
+insn::0            BINARY_ADD
+insn::0            BINARY_SUBSTRACT
+insn::0            BINARY_SUBSCR
+insn::0            BINARY_FLOOR_DIVIDE
+insn::0            BINARY_TRUE_DIVIDE
+insn::0            INPLACE_FLOOR_DIVIDE
+insn::0            INPLACE_TRUE_DIVIDE
+insn::0            SLICE
+insn::0            SLICE_PLUS_1
+insn::0            SLICE_PLUS_2
+insn::0            SLICE_PLUS_3
+insn::0            STORE_SLICE
+insn::0            STORE_SLICE_PLUS_1
+insn::0            STORE_SLICE_PLUS_2
+insn::0            STORE_SLICE_PLUS_3
+insn::0            DELETE_SLICE
+insn::0            DELETE_SLICE_PLUS_1
+insn::0            DELETE_SLICE_PLUS_2
+insn::0            DELETE_SLICE_PLUS_3
+insn::0            STORE_MAP
+insn::0            INPLACE_ADD
+insn::0            INPLACE_SUBSTRACT
+insn::0            INPLACE_MULTIPLY
+insn::0            INPLACE_DIVIDE
+insn::0            INPLACE_MODULO
+insn::0            STORE_SUBSCR
+insn::0            DELETE_SUBSCR
+insn::0            BINARY_LSHIFT
+insn::0            BINARY_RSHIFT
+insn::0            BINARY_AND
+insn::0            BINARY_XOR
+insn::0            BINARY_OR
+insn::0            INPLACE_POWER
+insn::0            GET_ITER
+insn::0            PRINT_EXPR
+insn::0            PRINT_ITEM
+insn::0            PRINT_NEWLINE
+insn::0            PRINT_ITEM_TO
+insn::0            PRINT_NEWLINE_TO
+insn::0            INPLACE_LSHIFT
+insn::0            INPLACE_RSHIFT
+insn::0            INPLACE_AND
+insn::0            INPLACE_XOR
+insn::0            INPLACE_OR
+insn::0            BREAK_LOOP
+insn::0            WITH_CLEANUP
+insn::0            LOAD_LOCALS
+insn::0            RETURN_VALUE
+insn::0            IMPORT_STAR
+insn::0            EXEC_STMT
+insn::0            YIELD_VALUE
+insn::0            POP_BLOCK
+insn::0            END_FINALLY
+insn::0            BUILD_CLASS
+insn::1            STORE_NAME
+insn::1            DELETE_NAME
+insn::1            UNPACK_SEQUENCE
+insn::1            FOR_ITER
+insn::1            LIST_APPEND
+insn::1            STORE_ATTR
+insn::1            DELETE_ATTR
+insn::1            STORE_GLOBAL
+insn::1            DELETE_GLOBAL
+insn::1            DUP_TOPX
+insn::1            LOAD_CONST
+insn::1            LOAD_NAME
+insn::1            BUILD_TUPLE
+insn::1            BUILD_LIST
+insn::1            BUILD_SET
+insn::1            BUILD_MAP
+insn::1            LOAD_ATTR
+insn::1            COMPARE_OP
+insn::1            IMPORT_NAME
+insn::1            IMPORT_FROM
+insn::1            JUMP_FORWARD
+insn::1            JUMP_IF_FALSE_OR_POP
+insn::1            JUMP_IF_TRUE_OR_POP
+insn::1            JUMP_ABSOLUTE
+insn::1            POP_JUMP_IF_FALSE
+insn::1            POP_JUMP_IF_TRUE
+insn::1            LOAD_GLOBAL
+insn::1            CONTINUE_LOOP
+insn::1            SETUP_LOOP
+insn::1            SETUP_EXCEPT
+insn::1            SETUP_FINALLY
+insn::1            LOAD_FAST
+insn::1            STORE_FAST
+insn::1            DELETE_FAST
+insn::1            RAISE_VARARGS
+insn::1            CALL_FUNCTION
+insn::1            MAKE_FUNCTION
+insn::1            BUILD_SLICE
+insn::1            MAKE_CLOSURE
+insn::1            LOAD_CLOSURE
+insn::1            LOAD_DEREF
+insn::1            STORE_DEREF
+insn::1            CALL_FUNCTION_CAR
+insn::1            CALL_FUNCTION_KW
+insn::1            CALL_FUNCTION_VAR_KW
+insn::1            SETUP_WITH
+insn::1            EXTENDED_ARG
+insn::1            SET_ADD
+insn::1            MAP_ADD
+
+# Directives
+dir::set         \.set
+dir::interned    \.interned
+dir::consts      \.consts
+dir::names       \.names
+dir::text        \.text
+dir::line        \.line
+
+
+
+
+

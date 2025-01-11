@@ -1,0 +1,16 @@
+# Lexems as simple regexps ( first match gives lexem type !)
+
+blank                [ \t]+
+newline              \n+
+comment              #^\n*
+
+# Etiquettes
+colon                :
+semicolon            ;
+
+# Numbers
+# Match floats by longest regexp first !
+number::float      [0-9]+\.?[0-9]*[eE][\-\+]?[0-9]+
+number::float      [0-9]+\.[0-9]*
+number::uint       [0-9]+
+
