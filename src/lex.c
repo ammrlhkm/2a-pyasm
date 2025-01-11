@@ -128,6 +128,24 @@ list_t lex_analyse_source( char const* source, list_t lexdefs ) {
     list_t regexp = NULL;
     queue_t lexems = NULL;
 
+    while( *content != '\0'){
+        if( *content < 0){
+            fprintf(stderr, "Error: %d is not a correct ASCII code (Ln %d,Col %d)\n",*content,line,column);
+            free(cp_content);
+            return NULL;
+        }
+        if(*content == '\n'){
+            column = 0;
+            line++;
+            content++;
+        }
+        else {column ++; content ++;}
+    }
+
+    content = cp_content;
+    line = 1;
+    column = 0;
+
     while ( *content != '\0') {                                                     // for each character                                    
         lexdefs = cp_lexdefs; 
         while( !list_is_empty( lexdefs ) ) {                                        // for each lexem
@@ -141,13 +159,11 @@ list_t lex_analyse_source( char const* source, list_t lexdefs ) {
             }
         }
         if( list_is_empty( lexdefs ) ) {                                            // case : no lexem matched with content
-            list_delete( cp_lexdefs, lexem_delete );                                // eg. assembly code corrupted
+                               // eg. assembly code corrupted
             list_delete( queue_to_list( lexems ), lexem_delete );
             free(cp_content);
-            queue_t lexem_err = queue_new();
-            lexem_err = enqueue( lexem_err, lexem_new( NULL, NULL, line, column ) );
             fprintf(stderr,"Error: invalid lexem at (Ln %d,Col %d)\n",line,column);    // informs the user about where is the invalid lexem
-            return queue_to_list( lexem_err );
+            return NULL;
         }
         char buffer [1024] = {0};
         strncpy(buffer, content, end - content);
