@@ -146,6 +146,7 @@ list_t lex_analyse_source( char const* source, list_t lexdefs ) {
             free(cp_content);
             queue_t lexem_err = queue_new();
             lexem_err = enqueue( lexem_err, lexem_new( NULL, NULL, line, column ) );
+            fprintf(stderr,"Error: invalid lexem at (Ln %d,Col %d)\n",line,column);    // informs the user about where is the invalid lexem
             return queue_to_list( lexem_err );
         }
         char buffer [1024] = {0};
