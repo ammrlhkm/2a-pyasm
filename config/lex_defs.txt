@@ -4,7 +4,7 @@ blank                [ \t]+
 newline              \n+
 comment              #^\n*
 
-#Etiquettes
+# Etiquettes
 colon                :
 semicolon            ;
 
@@ -13,6 +13,10 @@ semicolon            ;
 # Match floats by longest regexp first !
 number::float      [0-9]+\.?[0-9]*[eE][\-\+]?[0-9]+
 number::float      [0-9]+\.[0-9]*
+
+integer::hex       0x[a-fA-F0-9]+
+integer::dec       [\+\-]?[0-9]+
+
 number::uint       [0-9]+
 
 
@@ -21,13 +25,12 @@ paren::left        (
 paren::right       )
 brack::left        \[
 brack::right       \]
-integer::dec       [\+\-]?[0-9]+
-integer::hex       0x[a-fA-F0-9]+
-string             ".*"
-symbol             [a-zA-Z_][0-9a-zA-Z_]*
+string             ""?^"*"
 pycst::None        [Nn][Oo][Nn][Ee]
 pycst::True        [Tt][Rr][Uu][Ee]
 pyscst::False      [Ff][Aa][Ll][Ss][Ee]
+symbol             [a-zA-Z_][0-9a-zA-Z_]*
+
 
 # Mnemoniques jeu instruction du bytecode avec 0 ou 1 paramètre
 insn::0            STOP_CODE
@@ -149,7 +152,6 @@ insn::1            SETUP_WITH
 insn::1            EXTENDED_ARG
 insn::1            SET_ADD
 insn::1            MAP_ADD
-
 
 # Directives
 dir::set         \.set
