@@ -50,7 +50,6 @@ static int re_match_one_or_more(chargroup_t cg, list_t regexp, char *source , ch
 }
 
 int re_match( list_t regexp, char *source, char **end, int len ) {
-
   if ( ( NULL == regexp && len == 0 ) || NULL == source ) {                     // Case : invalid regexp and empty source
     if ( end ) *end = source;
     return 0;
@@ -76,6 +75,15 @@ int re_match( list_t regexp, char *source, char **end, int len ) {
 
   if ( chargroup_has_operator_question(cg) ) {                                  // Case : ? operator
     return re_match_zero_or_one(cg, list_next(regexp), source, end, len);
+  }
+
+  if ( source[0] == '\\' ) {
+    if ( source[1] == 'n' && chargroup_has_char(cg, '\n') ) {                   // Case : special character
+      return re_match( list_next(regexp), source+2, end, len);
+    }
+    if ( source[1] == 't' && chargroup_has_char(cg, '\t') ) {                   // Case : special character
+      return re_match( list_next(regexp), source+2, end, len);
+    }
   }
 
   if ( '\0' != *source  &&  chargroup_has_char(cg, *source) ) {                 // Case : normal character
