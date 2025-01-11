@@ -26,11 +26,11 @@ int main ( int argc, char *argv[] ) {
     list_t lexems = lex( argv[ 1 ], argv[ 2 ] );
     list_t cp_lexems = lexems;
 
-    lexem_t lexem = list_first(lexems);
-    if ( lexem_get_type( lexem ) == NULL ) {
-        printf("Assembly code file error at line : %d, column : %d\n", lexem_get_line( lexem ), lexem_get_column( lexem ));
+    if ( lexems == NULL ) {
+        fprintf( stderr, "%s: corrupted lexems in %s file,\n", argv[ 0 ], argv[ 2 ] );
         exit( EXIT_FAILURE );
     }
+    lexem_t lexem = list_first(lexems);
 
    for ( ; !list_is_empty( lexems ) ; lexems = list_next( lexems ) ) {
         lexem = list_first( lexems );
