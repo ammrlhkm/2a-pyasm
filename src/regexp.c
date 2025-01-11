@@ -77,15 +77,6 @@ int re_match( list_t regexp, char *source, char **end, int len ) {
     return re_match_zero_or_one(cg, list_next(regexp), source, end, len);
   }
 
-  if ( source[0] == '\\' ) {
-    if ( source[1] == 'n' && chargroup_has_char(cg, '\n') ) {                   // Case : special character
-      return re_match( list_next(regexp), source+2, end, len);
-    }
-    if ( source[1] == 't' && chargroup_has_char(cg, '\t') ) {                   // Case : special character
-      return re_match( list_next(regexp), source+2, end, len);
-    }
-  }
-
   if ( '\0' != *source  &&  chargroup_has_char(cg, *source) ) {                 // Case : normal character
     return re_match( list_next(regexp), source+1, end, len);
   }

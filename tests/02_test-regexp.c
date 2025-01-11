@@ -718,12 +718,12 @@ static void re_basic (void) {
   list_delete(re, chargroup_delete_cb);
 
   re = re_read("#^\n*");
-  test_assert(  re_match( re, "# This is a comment\\nThis is not a comment\\n", &end, list_length(re) ),
+  test_assert(  re_match( re, "# This is a comment\nThis is not a comment\n", &end, list_length(re) ),
 
                 "Can match several characters" );
   test_oracle_start( stdout );
   printf( "%s", end );
-  test_oracle_check( "  And end == source", "This is not a comment\\n" );
+  test_oracle_check( "  And end == source", "\nThis is not a comment\n" );
   list_delete(re, chargroup_delete_cb);
 }
 
