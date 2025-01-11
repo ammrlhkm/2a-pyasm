@@ -50,7 +50,7 @@ label_1:
 	POP_BLOCK             
 .line 5
 label_2:
-	LOAD_CONST            4	# "Fin"^
+	LOAD_CONST            4	^# "Fin"
 	PRINT_ITEM            
 	PRINT_NEWLINE         
 	LOAD_CONST            5 # None
