@@ -71,27 +71,27 @@ list_t lex_load_lexdefs( char const* lex_defs ) {
                 type[i] = *content;
                 i++; content++;
             }
-            type[i] = '\0';
+            type[i] = '\0';                 // type is read
             i = 0;
 
-            if(  *content == '\n' ) {
+            if(  *content == '\n' ) {       // case 3.1 : no regexp after type
                 lex_def = lexem_new( type, NULL, 0, 0 );
                 lexems = enqueue( lexems, lex_def );
                 content++;
                 continue;
             }
 
-            while( *content == ' ' || *content == '\t' ) content++;
+            while( *content == ' ' || *content == '\t' ) content++;     // skip whitespaces : "type  regexp"
             
             while( *content != '\n' && *content != '\0' ) {
                 value[i] = *content;
                 i++, content++;
             }
-            value[i] = '\0';
+            value[i] = '\0';                // regexp is read
             lex_def = lexem_new( type, value, 0, 0 );
             lexems = enqueue( lexems, lex_def );
         }
-        content++;
+        content++;              // continue to next character ( '\n' or '\0' )
     }
 
     free(type);
@@ -100,48 +100,70 @@ list_t lex_load_lexdefs( char const* lex_defs ) {
     return queue_to_list( lexems );
 }
 
-int lex_verify_source ( char const* source, list_t lexems ) {
+list_t lex_analyse_source( char const* source, list_t lexdefs ) {
+   if ( lexdefs == NULL ) {
+        fprintf(stderr, "Error: lexdefs is NULL\n");
+        return NULL;
+    }
     if ( source == NULL ) {
         fprintf(stderr, "Error: source is NULL\n");
-        return 0;
-    }
-    if( list_is_empty( lexems ) ) {
-        fprintf(stderr, "Error: lexems is empty\n");
-        return 0;
+        return NULL;
     }
 
-    char* content = read_file(source);
+    if( lexdefs == NULL ) {
+        fprintf(stderr, "Error: could not load lexems\n");
+        return NULL;
+    }
+    list_t cp_lexdefs = lexdefs;
+
+    char* content = read_file(source);      // read source file
     if(content == NULL) {
         fprintf(stderr, "Error: could not read file %s\n", source);
         return 0;
     }
-
-    char* cp = content;
+    char* cp_content = content;
+    
     char* end = NULL;
-    list_t cp_lexems = lexems;
+    int line = 1, column = 0;
     list_t regexp = NULL;
-    while ( *content != '\0') {
-        lexems = list_first( cp_lexems );
-        while( !list_is_empty( lexems ) ) {
-            regexp = re_read( lexem_get_regexp( lexems ) );
-            if( !re_match( regexp, content, &end, list_length( regexp ) ) ) {
+    queue_t lexems = NULL;
+
+    while ( *content != '\0') {                                                     // for each character                                    
+        lexdefs = cp_lexdefs; 
+        while( !list_is_empty( lexdefs ) ) {                                        // for each lexem
+            regexp = re_read( lexem_get_regexp( list_first ( lexdefs ) ) );             // read regexp from lexem
+            if( !re_match( regexp, content, &end, list_length( regexp ) ) ) {           // match regexp with content
                 list_delete( regexp, chargroup_delete_cb);
-                lexems = list_next( lexems );
+                lexdefs = list_next( lexdefs );                                         // if not matched, try next lexem until all lexems are tried
             } else {
-                list_delete( regexp, chargroup_delete_cb );
+                list_delete( regexp, chargroup_delete_cb );                            
                 break;
             }
         }
-        if( list_is_empty( lexems ) ) {
-            fprintf(stderr, "Error: no lexem found for %s\n", content);
-            free(cp);
-            return 0;
+        if( list_is_empty( lexdefs ) ) {                                            // case : no lexem matched with content
+            list_delete( cp_lexdefs, lexem_delete );                                // eg. assembly code corrupted
+            list_delete( queue_to_list( lexems ), lexem_delete );
+            free(cp_content);
+            queue_t lexem_err = queue_new();
+            lexem_err = enqueue( lexem_err, lexem_new( NULL, NULL, line, column ) );
+            return queue_to_list( lexem_err );
         }
+        char buffer [1024] = {0};
+        strncpy(buffer, content, end - content);
+        lexem_t new = lexem_new( lexem_get_type( list_first( lexdefs ) ), buffer, line, column );
+        lexems = enqueue( lexems, new );                                            // general case : lexem matched with content
+        column += end - content;                                                    // update column and line
+        if( *content == '\n' ) {
+            column = 0;
+            char* temp = content;
+            while( *temp == '\n' ) {
+                temp++, line++;
+           }
+        } 
         content = end;
     }
-    
-    free(cp);
-    return 1;
+    free( cp_content );
+    return queue_to_list( lexems );
 }
 
 list_t lex( char *lex_defs, char *source ) {
@@ -153,6 +175,15 @@ list_t lex( char *lex_defs, char *source ) {
         fprintf(stderr, "Error: source is NULL\n");
         return NULL;
     }
-    
-    return NULL;
+
+    list_t lexdefs = lex_load_lexdefs( lex_defs );
+    if( lexdefs == NULL ) {
+        fprintf(stderr, "Error: could not load lexems\n");
+        return NULL;
+    }
+
+    list_t lexems_matched = lex_analyse_source( source, lexdefs );
+    list_delete( lexdefs, lexem_delete );
+
+    return lexems_matched;
 }
