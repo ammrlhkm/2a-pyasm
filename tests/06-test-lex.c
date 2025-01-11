@@ -37,13 +37,15 @@ int main ( int argc, char *argv[] ) {
     test_oracle_check_file("Basic assembly code is OK","test-data/lex-unit-test/lex_assembly_3.orc"); // A completer avec le fichier oracle
     list_delete(l,lexem_delete);
     
-    test_assert(lex("config/lex_defs.txt","test-data/lex-unit-test/sample_code_assembly_error.pys"),"Incorrect lexem detected");
-    fprintf(stderr,"Shows the place of the error");
-    list_delete(l,lexem_delete);
+    test_assert(!lex("config/lex_defs.txt","test-data/lex-unit-test/sample_code_assembly_error.pys"),"Incorrect character detected");
+    test_oracle_start(stderr);
+    l=lex("config/lex_defs.txt","test-data/lex-unit-test/sample_code_assembly_error.pys");
+    test_oracle_check("Invalid ASCII character with the place of the error","Error: -61 is not a correct ASCII code (Ln 20,Col 12)\n");
 
-    test_assert(lex("config/lex_defs.txt","test-data/lex-unit-test/sample_code_assembly_error.pys"),"Incorrect lexem detected");
-    fprintf(stderr,"Shows the place of the error");    
-    list_delete(l,lexem_delete);
+    test_assert(!lex("config/lex_defs.txt","test-data/lex-unit-test/sample_code_assembly_error2.pys"),"Incorrect lexem detected");
+    test_oracle_start(stderr);
+    l=lex("config/lex_defs.txt","test-data/lex-unit-test/sample_code_assembly_error2.pys");
+    test_oracle_check("Invalid lexem with the place of the error","Error: invalid lexem at (Ln 53,Col 25)");
 
     exit(EXIT_SUCCESS);
 }
