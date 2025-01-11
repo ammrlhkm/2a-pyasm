@@ -19,6 +19,7 @@ extern "C" {
 #include <pyas/chargroup.h>
 #include <pyas/lexem.h>
 #include <pyas/regexp.h>
+#include <pyas/lexem.h>
 #include <pyas/lex.h>
 #include <assert.h>
 
