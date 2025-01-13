@@ -108,6 +108,21 @@ int parse_cellvars (list_t *lexems) {
 }
 
 int parse_code (list_t *lexems) {
+
+  printf( " Parsing code \n " );
+  
+  if ( next_lexem_is(lexems, "dir::text")){
+    lexem_advance(lexems);
+  }
+  if (parse_eol(lexems)){
+    lexem_advance (lexems);
+  } 
+  while(-1 == parse_assembly_line(lexems)) {
+    lexem_advance(lexems);
+    if(-1 == parse_eol(lexems)){
+      return -1;
+    }    
+  }
   return 0;
 }
 
