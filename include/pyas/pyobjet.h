@@ -90,7 +90,7 @@ typedef struct {
 
 
 // Définition de la structure pyobj
-typedef struct pyobj {
+struct pyobj {
     pyobj_type type;        // Type de l'objet Python
     unsigned int refcount;  // Compteur de références
 
