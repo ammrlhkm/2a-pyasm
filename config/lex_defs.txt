@@ -1,8 +1,8 @@
 # Lexems as simple regexps ( first match gives lexem type !)
 
-blank                [ \t]+
+blank::skip          [ \t]+
 newline              \n+
-comment              #^\n*
+comment::skip        #^\n*
 
 # Etiquettes
 colon                :
