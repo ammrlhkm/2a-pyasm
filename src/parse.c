@@ -33,6 +33,10 @@ int parse_set_flags (list_t *lexems) {
   return 0;
 }
 
+int parse_set_filename (list_t *lexems) {
+  return 0;
+}
+
 int parse_set_name (list_t *lexems) {
   return 0;
 }
@@ -110,6 +114,7 @@ int parse_insn (list_t *lexems) {
 }
 
 int parse_eol (list_t *lexems) {
+
   return 0;
 }
 
