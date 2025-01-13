@@ -137,8 +137,25 @@ return -1;
 }
 
 int parse_source_line_no (list_t *lexems) {
-	return 0;
+    printf (" Parsing source-line-no \n " ) ;
+
+    if ( next_lexem_is ( lexems , "dir::line" ) ) {
+        lexem_advance ( lexems );
+
+        if ( next_lexem_is ( lexems , "blank" ) ) {
+            lexem_advance ( lexems );
+
+            if ( next_lexem_is ( lexems , "integer::dec" ) ) {
+                lexem_advance ( lexems );
+                return 0;
+            }
+        }
+      
+    }
+    print_parse_error( " Unexpected input ",lexems ) ;
+return -1;
 }
+
 
 int parse_insn (list_t *lexems) {
   return 0;
