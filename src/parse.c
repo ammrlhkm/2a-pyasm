@@ -158,7 +158,18 @@ return -1;
 
 
 int parse_insn (list_t *lexems) {
-  return 0;
+
+    printf ( " Parsing insn \n " ) ;
+
+    if ( next_lexem_is ( lexems , "insn::0" )||next_lexem_is ( lexems , "insn::1" ) ) {
+        lexem_advance ( lexems );
+    }
+    
+    if (  next_lexem_is ( lexems , "integer::dec" )||next_lexem_is ( lexems , "symbol" )) {
+        lexem_advance ( lexems );
+    }    
+return 0;
+     
 }
 
 int parse_eol (list_t *lexems) {
