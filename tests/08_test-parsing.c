@@ -148,7 +148,7 @@ int main (int argc, char* argv[]) {
     unit_test(argc,argv);
 
     test_parse_eol();
-    // test_parse_insn();
+    test_parse_insn();
     // test_parse_source_lineno();
     // test_parse_label();
     // test_parse_assembly_line();

@@ -21,6 +21,8 @@ extern "C" {
 #include <pyas/regexp.h>
 #include <pyas/lexem.h>
 #include <pyas/lex.h>
+#include <pyas/pyobjet.h>
+#include <pyas/parse.h>
 #include <assert.h>
 
 #ifdef __cplusplus
