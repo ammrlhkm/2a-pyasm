@@ -146,6 +146,27 @@ int parse_insn (list_t *lexems) {
 }
 
 int parse_eol (list_t *lexems) {
+	printf( "Parsing eol\n" );
+
+	while( next_lexem_is( lexems, "blank::skip" ) || next_lexem_is( lexems, "comment::skip" ) || next_lexem_is( lexems, "newline" ) ) {
+		if( next_lexem_is( lexems, "blank::skip" ) ) {
+			lexem_advance( lexems );
+		}
+
+		if( next_lexem_is( lexems, "comment::skip" ) ) {
+			lexem_advance( lexems );
+		}
+
+		if( next_lexem_is( lexems, "newline" ) ) {
+			lexem_advance( lexems );
+		} else {
+			return -1;
+		}
+
+		if( next_lexem_is( lexems, "blank::skip" ) ) {
+			lexem_advance( lexems );
+		}
+	}
 
   return 0;
 }
