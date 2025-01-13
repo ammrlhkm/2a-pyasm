@@ -6,6 +6,8 @@
  * Lexems.
  */
 
+#include <pyas/all.h>
+
 #ifndef _LEXEM_H_
 #define _LEXEM_H_
 
@@ -55,6 +57,21 @@ extern "C" {
   /* Callbacks */
   int     lexem_print( void *_lex );
   int     lexem_delete( void *_lex );
+
+  /* Grammaire: lex-parsing*/
+
+  // renvoi le prochain lexem utile dans la liste de lexemes sans l'enlever de la liste
+  lexem_t lexem_peek(list_t *lexems);
+
+  // retourne le premier lexeme utile de la liste
+  lexem_t lexem_advance(list_t *lexems);
+
+  // détermine si le prochain lexeme utile est bien du type demandé
+  // utilisation de lexem_type_strict ou lexem_type
+  int next_lexem_is(list_t *lexems, char *type);
+
+  // affiche le message d'erreur en le situant grâce aux coordonnées du lexeme en tête de la liste
+  void print_parse_error(char *msg, list_t *lexems);
 
 #ifdef __cplusplus
 }
