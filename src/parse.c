@@ -101,12 +101,44 @@ int parse_assembly_line (list_t *lexems) {
   return 0;
 }
 
-int parse_label (list_t *lexems) {
+int parse_interned_strings (list_t *lexems) {
+
+    printf ( " Parsing interned-strings \n " ) ;
+
+    if ( next_lexem_is ( lexems , "dir::interned" ) ) {
+        lexem_advance ( lexems );
+        if ( -1 == parse_eol ( lexems ) ) {
+                return -1;
+        }
+    }
+    while (next_lexem_is(lexems,"string")){
+        lexem_advance ( lexems ) ;
+        if ( 1 == parse_eol ( lexems ) ) {
+                return -1;
+        }
+    }
   return 0;
 }
 
-int parse_source_line_no (list_t *lexems) {
-  return 0;
+int parse_label (list_t *lexems);{
+
+    printf ( " Parsing label \n " ) ;
+
+    if ( next_lexem_is ( lexems , "symbol" ) ) {
+        lexem_advance ( lexems );
+
+        if ( next_lexem_is ( lexems , "blank" ) ) {
+            lexem_advance ( lexems );
+
+            if ( next_lexem_is ( lexems , "colon" ) ) {
+                lexem_advance ( lexems );
+                return 0;
+            }
+        }
+      
+    }
+    print_parse_error( " Unexpected input ",lexems ) ;
+return -1;
 }
 
 int parse_insn (list_t *lexems) {
