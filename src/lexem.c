@@ -83,3 +83,66 @@ int     lexem_delete( void *_lex ) {
 
   return 0;
 }
+
+lexem_t lexem_peek(list_t *lexems){
+  assert(!list_is_empty(*lexems));
+  lexem_t current = list_first(*lexems); //Début de la liste des lexems
+
+  while(current){
+    //Si blanc ou commentaire on filtre = ignorés
+    if(strcmp(lexem_get_regexp(current)," ") || strcmp(lexem_get_regexp(current),"\t")){
+      // Donner son type blank::skip
+      current->type = "blank::skip";
+    }else if(strcmp(lexem_get_regexp(current),"#")){
+      // Donner son type comment::skip
+      current->type = "comment::skip";
+    }
+    else{
+      return current; // Si le lexeme est utile on le retourne
+    }
+    current = list_first(list_next(*lexems));//passe au lexeme suivant
+  }
+  
+  return NULL; // Si aucun lexeme utile trouvé
+}
+
+lexem_t lexem_advance(list_t *lexems){
+  assert(!list_is_empty(*lexems));
+  // Trouver le prochain lexeme utile
+  lexem_t current = lexem_peek(lexems);
+
+  if(current == NULL){
+    return NULL; //Aucun lexeme utile trouvé
+  }
+
+  // Supprime le lexeme utile de la liste
+  *lexems = list_del_first(*lexems,lexem_delete);
+
+  return current; // Retourne de lexeme utile
+}
+
+ int next_lexem_is(list_t *lexems, char *type){
+  assert(!list_is_empty(*lexems));
+  // Trouver le prochain lexeme utile
+  lexem_t current = lexem_peek(lexems);
+  if (current == NULL){
+    return 0; // Pas de lexeme utile
+  }
+  // Vérificatin du type de lexeme
+  return lexem_type_strict(current,type);
+ }
+
+void print_parse_error(char *msg, list_t *lexems){
+  assert(!list_is_empty(*lexems));
+  // Trouver le prochain lexeme utile
+  lexem_t current = lexem_peek(lexems);
+
+  if(current){
+    //Affiche message d'erreur ainsi que les coordonnées du lexeme
+    fprintf(stderr, "%s à la ligne %d et à la colonne %d. \n",msg,current->line,current->column);
+  }else{
+    // Si aucun lexeme trouvé
+    fprintf(stderr, "%s : Aucun lexème trouvé. \n",msg);
+  }
+
+}
