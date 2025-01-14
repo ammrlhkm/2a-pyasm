@@ -134,7 +134,7 @@ lexem_t lexem_advance(list_t *lexems){
     return 0; // Pas de lexeme utile
   }
   // Vérificatin du type de lexeme
-  return lexem_type_strict(current,type);
+  return lexem_type(current,type);
  }
 
 void print_parse_error(char *msg, list_t *lexems){
