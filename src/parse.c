@@ -21,24 +21,186 @@ int parse_prologue (list_t *lexems) {
   return 0;
 }
 
-int parse_set_directives (list_t *lexems) {
-  return 0;
+// ⟨set-directives⟩ : := ⟨set-version-pyvm⟩ ⟨set-flags⟩ ⟨set-filename⟩ ⟨set-name⟩ [⟨set-source-size⟩] ⟨set-stack-size⟩ ⟨set-arg-count⟩ [set-kwonly-arg-count] [set-posonly-arg-count]
+int parse_set_directives (list_t *lexems){
+     printf (" Parsing set-directives\n " ) ;
+
+    if ( -1 == parse_set_version_pyvm(lexems) ) {
+        return -1;
+    }
+
+    if ( -1 == parse_set_flags(lexems) ) {
+        return -1;
+    }
+
+    if ( -1 == parse_set_filename(lexems) ) {
+        return -1;
+    }
+
+    if ( -1 == parse_set_name(lexems) ) {
+        return -1;
+    }
+
+    if ( -1 == parse_set_stack_size(lexems) ) {
+        return -1;
+    }
+    if ( -1 == parse_set_arg_count(lexems) ) {
+        return -1;
+    }
+    return 0;
 }
 
 int parse_set_version_pyvm (list_t *lexems) {
   return 0;
 }  
 
-int parse_set_flags (list_t *lexems) {
-  return 0;
+// ⟨set-flags⟩ : := {‘dir::set’} {‘blank’} {‘flags’} {‘blank’} {‘integer::hex’} ⟨eol⟩
+int parse_set_flags (list_t *lexems){
+printf (" Parsing set-flags \n " ) ;
+
+    if ( next_lexem_is ( lexems , "dir::set" ) ) {
+        lexem_advance ( lexems );
+
+        if ( next_lexem_is ( lexems , "flags" ) ) {
+            lexem_advance ( lexems );
+
+            if ( next_lexem_is ( lexems , "integer::hex" ) ) {
+                printf ( " * Found set-flags " );
+                lexem_print ( lexem_peek ( lexems ) );
+                printf("\n");
+                lexem_advance ( lexems );
+                    if(-1 == parse_eol(lexems)){
+                          return -1;
+                    }
+                return 0;
+            }
+            print_parse_error( "Missing string", lexems );
+            return -1;
+        }
+        print_parse_error( "Missing filename", lexems );
+        return -1;
+    }
+    print_parse_error( "Unexpected input", lexems );
+    return -1;   
 }
 
-int parse_set_filename (list_t *lexems) {
-  return 0;
+// ⟨set-filename⟩ : := {‘dir::set’} {‘blank’} {‘filename’} {‘blank’} {‘string’} ⟨eol⟩
+int parse_set_filename (list_t *lexems){
+    printf (" Parsing set-filename \n " ) ;
+
+    if ( next_lexem_is ( lexems , "dir::set" ) ) {
+        lexem_advance ( lexems );
+
+        if ( next_lexem_is ( lexems , "filename" ) ) {
+            lexem_advance ( lexems );
+
+            if ( next_lexem_is ( lexems , "string" ) ) {
+                printf ( " * Found set-filename " );
+                lexem_print ( lexem_peek ( lexems ) );
+                printf("\n");
+                lexem_advance ( lexems );
+                    if(-1 == parse_eol(lexems)){
+                          return -1;
+                    }
+                return 0;
+            }
+            print_parse_error( "Missing string", lexems );
+            return -1;
+        }
+        print_parse_error( "Missing filename", lexems );
+        return -1;
+    }
+    print_parse_error( "Unexpected input", lexems );
+    return -1;   
+
+}
+// ⟨set-name⟩ : := {‘dir::set’} {‘blank’} {‘name’} {‘blank’} {‘string’} ⟨eol⟩
+int parse_set_name (list_t *lexems){
+    printf (" Parsing set-name \n " ) ;
+
+    if ( next_lexem_is ( lexems , "dir::set" ) ) {
+        lexem_advance ( lexems );
+
+        if ( next_lexem_is ( lexems , "name" ) ) {
+            lexem_advance ( lexems );
+
+            if ( next_lexem_is ( lexems , "string" ) ) {
+                printf ( " * Found set-name " );
+                lexem_print ( lexem_peek ( lexems ) );
+                printf("\n");
+                lexem_advance ( lexems );
+                    if(-1 == parse_eol(lexems)){
+                          return -1;
+                    }
+                return 0;
+            }
+            print_parse_error( "Missing string", lexems );
+            return -1;
+        }
+        print_parse_error( "Missing name", lexems );
+        return -1;
+    }
+    print_parse_error( "Unexpected input", lexems );
+    return -1;   
+}
+// ⟨set-source-size⟩ : := {‘dir::set’} {‘blank’} {‘source_size’} {‘blank’} {‘integer::dec’} ⟨eol⟩
+int parse_set_source_size (list_t *lexems){
+    printf (" Parsing set-source-size \n " ) ;
+    if ( next_lexem_is ( lexems , "dir::set" ) ) {
+        lexem_advance ( lexems );
+
+        if ( next_lexem_is ( lexems , "source_size" ) ) {
+            lexem_advance ( lexems );
+
+            if ( next_lexem_is ( lexems , "integer::dec" ) ) {
+                printf ( " * Found set-source-size " );
+                lexem_print ( lexem_peek ( lexems ) );
+                printf("\n");
+                lexem_advance ( lexems );
+                    if(-1 == parse_eol(lexems)){
+                          return -1;
+                    }
+                return 0;
+            }
+            print_parse_error( "Missing decimal integer", lexems );
+            return -1;
+        }
+        print_parse_error( "Missing source_size", lexems );
+        return -1;
+    }
+    print_parse_error( "Unexpected input", lexems );
+    return -1;   
+
 }
 
-int parse_set_name (list_t *lexems) {
-  return 0;
+// ⟨set-stack-size⟩ : := {‘dir::set’} {‘blank’} {‘stack_size’} {‘blank’} {‘integer::dec’} ⟨eol⟩
+int parse_set_stack_size (list_t *lexems){
+printf (" Parsing set-stack-size \n " ) ;
+
+    if ( next_lexem_is ( lexems , "dir::set" ) ) {
+        lexem_advance ( lexems );
+
+        if ( next_lexem_is ( lexems , "stack_size" ) ) {
+            lexem_advance ( lexems );
+
+            if ( next_lexem_is ( lexems , "integer::dec" ) ) {
+                printf ( " * Found set-stack-size " );
+                lexem_print ( lexem_peek ( lexems ) );
+                printf("\n");
+                lexem_advance ( lexems );
+                    if(-1 == parse_eol(lexems)){
+                          return -1;
+                    }
+                return 0;
+            }
+            print_parse_error( "Missing decimal integer", lexems );
+            return -1;
+        }
+        print_parse_error( "Missing stack_size", lexems );
+        return -1;
+    }
+    print_parse_error( "Unexpected input", lexems );
+    return -1;   
 }
 
 /* Directive specific to Python 3.x
@@ -46,9 +208,6 @@ int parse_set_source_size (list_t *lexems) {
   return 0;
 } */
 
-int parse_set_stack_size (list_t *lexems) {
-  return 0;
-}
 
 int parse_set_arg_count (list_t *lexems) {
   printf ( " Parsing set_arg_count \n " ) ;
