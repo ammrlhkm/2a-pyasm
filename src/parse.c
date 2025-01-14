@@ -86,7 +86,7 @@ int parse_set_kwonly_arg_count (list_t *lexems){
             lexem_advance ( lexems );
 
             if ( next_lexem_is ( lexems , "integer::dec" ) ) {
-                printf ( " * Found source-line-no " );
+                printf ( " * Found set-kwonly-arg-count " );
                 lexem_print ( lexem_peek ( lexems ) );
                 printf("\n");
                 lexem_advance ( lexems );
@@ -98,7 +98,7 @@ int parse_set_kwonly_arg_count (list_t *lexems){
             print_parse_error( "Missing decimal integer", lexems );
             return -1;
         }
-        print_parse_error( "Missing kwonly arg count", lexems );
+        print_parse_error( "Missing kwonly_arg_count", lexems );
         return -1;
     }
     print_parse_error( "Unexpected input", lexems );
@@ -114,6 +114,9 @@ int parse_set_posonly_arg_count (list_t *lexems) {
     if ( next_lexem_is(lexems, "posonly_arg_count")){
       lexem_advance(lexems);
       if ( next_lexem_is(lexems, "integer::dec")){
+         printf ( " * Found set-posonly-arg-count " );
+        lexem_print ( lexem_peek ( lexems ) );
+        printf("\n");
         lexem_advance(lexems);
         if(-1 == parse_eol(lexems)){
           return -1;
