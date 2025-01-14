@@ -108,22 +108,27 @@ int parse_cellvars (list_t *lexems) {
 }
 
 int parse_code (list_t *lexems) {
-
   printf( " Parsing code \n " );
   
-  if ( next_lexem_is(lexems, "dir::text")){
+  if ( next_lexem_is(lexems, "dir::text")) {
     lexem_advance(lexems);
-  }
-  if (parse_eol(lexems)){
-    lexem_advance (lexems);
-  } 
-  while(-1 == parse_assembly_line(lexems)) {
-    lexem_advance(lexems);
-    if(-1 == parse_eol(lexems)){
+    if (-1 == parse_eol(lexems)) {
+      print_parse_error("Missing eol", lexems);
       return -1;
-    }    
+    }
+
+    while(0 == parse_assembly_line(lexems)) {
+      lexem_advance(lexems);
+      if(-1 == parse_eol(lexems)){
+        print_parse_error("Missing eol", lexems);
+        return -1;
+      }
+      lexem_advance(lexems);
+      return 0;
+    }
   }
-  return 0;
+  print_parse_error("Unexpected input", lexems);
+  return -1;
 }
 
 int parse_assembly_line (list_t *lexems) {
@@ -131,85 +136,77 @@ int parse_assembly_line (list_t *lexems) {
 }
 
 int parse_label (list_t *lexems) {
+  printf ( " Parsing label \n " ) ;
 
-    printf ( " Parsing label \n " ) ;
+  if ( next_lexem_is ( lexems , "symbol" ) ) {
+    lexem_advance ( lexems );
 
-    if ( next_lexem_is ( lexems , "symbol" ) ) {
-        lexem_advance ( lexems );
-
-        if ( next_lexem_is ( lexems , "blank" ) ) {
-            lexem_advance ( lexems );
-
-            if ( next_lexem_is ( lexems , "colon" ) ) {
-                lexem_advance ( lexems );
-                return 0;
-            }
-        }
-      
-    }
-    print_parse_error( " Unexpected input ",lexems ) ;
-return -1;
+      if ( next_lexem_is ( lexems , "colon" ) ) {
+          printf ( " * Found label \n " );
+          lexem_print( lexem_peek( lexems ) );
+          printf("\n");
+          lexem_advance ( lexems );
+          return 0;
+      }
+      print_parse_error( " Missing colon ", lexems );
+      return -1;
+  }
+  print_parse_error( " Unexpected input ",lexems ) ;
+  return -1;
 }
 
 int parse_source_line_no (list_t *lexems) {
-    printf (" Parsing source-line-no \n " ) ;
+  printf (" Parsing source-line-no \n " ) ;
 
-    if ( next_lexem_is ( lexems , "dir::line" ) ) {
-        lexem_advance ( lexems );
+  if ( next_lexem_is ( lexems , "dir::line" ) ) {
+    lexem_advance ( lexems );
 
-        if ( next_lexem_is ( lexems , "blank" ) ) {
-            lexem_advance ( lexems );
-
-            if ( next_lexem_is ( lexems , "integer::dec" ) ) {
-                lexem_advance ( lexems );
-                return 0;
-            }
-        }
-      
+    if ( next_lexem_is ( lexems , "integer::dec" ) ) {
+      printf ( " * Found source-line-no \n " );
+      lexem_print ( lexem_peek ( lexems ) );
+      printf("\n");
+      lexem_advance ( lexems );
+      return 0;
     }
-    print_parse_error( " Unexpected input ",lexems ) ;
-return -1;
+    print_parse_error( " Missing decimal integer ", lexems );
+    return -1;
+  }
+  print_parse_error( " Unexpected input ", lexems );
+  return -1;
 }
 
-
 int parse_insn (list_t *lexems) {
+  printf ( " Parsing insn \n " );
 
-    printf ( " Parsing insn \n " ) ;
-
-    if ( next_lexem_is ( lexems , "insn::0" )||next_lexem_is ( lexems , "insn::1" ) ) {
-        lexem_advance ( lexems );
+  if( next_lexem_is( lexems , "insn::0" ) ) {
+    printf( " * Found insn::0 \n " );
+    lexem_advance ( lexems );
+    return 0;
+  }
+  
+  if( next_lexem_is( lexems , "insn::1" ) ) {
+    lexem_advance ( lexems );
+    if ( next_lexem_is( lexems , "integer::dec" ) || next_lexem_is ( lexems , "symbol" ) ) {
+      printf(" * Found insn::1 ");
+      lexem_print( lexem_peek( lexems ) );
+      printf("\n");
+      lexem_advance( lexems );
+      return 0;
     }
-    
-    if (  next_lexem_is ( lexems , "integer::dec" )||next_lexem_is ( lexems , "symbol" )) {
-        lexem_advance ( lexems );
-    }    
-return 0;
-     
+    print_parse_error( " Missing one argument", lexems );
+    return -1;
+  }
+  print_parse_error( " Unexpected input", lexems );
+  return -1;   
 }
 
 int parse_eol (list_t *lexems) {
 	printf( "Parsing eol\n" );
 
-	while( next_lexem_is( lexems, "blank::skip" ) || next_lexem_is( lexems, "comment::skip" ) || next_lexem_is( lexems, "newline" ) ) {
-		if( next_lexem_is( lexems, "blank::skip" ) ) {
-			lexem_advance( lexems );
-		}
-
-		if( next_lexem_is( lexems, "comment::skip" ) ) {
-			lexem_advance( lexems );
-		}
-
-		if( next_lexem_is( lexems, "newline" ) ) {
-			lexem_advance( lexems );
-		} else {
-			return -1;
-		}
-
-		if( next_lexem_is( lexems, "blank::skip" ) ) {
-			lexem_advance( lexems );
-		}
+	while( next_lexem_is( lexems, "newline" ) ) {
+    printf( " * Found eol \n " );
+    lexem_advance( lexems );
 	}
-
   return 0;
 }
 
