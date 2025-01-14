@@ -47,13 +47,13 @@ int parse_set_name (list_t *lexems);
 int parse_set_stack_size (list_t *lexems);
 
 // ⟨set-arg-count⟩ : := {‘dir::set’} {‘blank’} {‘arg_count’} {‘blank’} {‘integer::dec’} ⟨eol⟩
-// int parse_set_arg_count (list_t *lexems);    // Directive specific to Python 3.x
+int parse_set_arg_count (list_t *lexems);    // Directive specific to Python 3.x
 
 // ⟨set-kwonly-arg-count⟩ : := {‘dir::set’} {‘blank’} {‘kwonly_arg_count’} {‘blank’} {‘integer::dec’} ⟨eol⟩
 // int parse_set_kwonly_arg_count (list_t *lexems); // Directive specific to Python 3.x
 
 // ⟨set-posonly-arg-count⟩ : := {‘dir::set’} {‘blank’} {‘posonly_arg_count’} {‘blank’} {‘integer::dec’} ⟨eol⟩
-int parse_set_posonly_arg_count (list_t *lexems);
+// int parse_set_posonly_arg_count (list_t *lexems);
 
 // ⟨interned-strings⟩ : := {‘dir::interned’} ⟨eol⟩ ( {‘string’} ⟨eol⟩ )*
 int parse_interned_strings (list_t *lexems);
