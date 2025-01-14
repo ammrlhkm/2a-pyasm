@@ -85,29 +85,28 @@ int     lexem_delete( void *_lex ) {
 }
 
 lexem_t lexem_peek(list_t *lexems){
-  assert(!list_is_empty(*lexems));
-  lexem_t current = list_first(*lexems); //Début de la liste des lexems
+  if(list_is_empty(*lexems)){
+    return NULL;
+  }
+  list_t current = *lexems; //Début de la liste des lexems
 
   while(current){
     //Si blanc ou commentaire on filtre = ignorés
-    if(strcmp(lexem_get_regexp(current)," ") || strcmp(lexem_get_regexp(current),"\t")){
-      // Donner son type blank
-      current->type = "blank";
-    }else if(strcmp(lexem_get_regexp(current),"#")){
-      // Donner son type comment
-      current->type = "comment";
+    if(strcmp(lexem_get_type(list_first(current)),"blank")==0 || strcmp(lexem_get_type(list_first(current)),"comment")==0){
+      current = list_next(current); // passe au lexeme suivant, car l'actuel est inutile
     }
     else{
-      return current; // Si le lexeme est utile on le retourne
+      return list_first(current); // Si le lexeme est utile on le retourne
     }
-    current = list_first(list_next(*lexems));//passe au lexeme suivant
   }
-  
+
   return NULL; // Si aucun lexeme utile trouvé
 }
 
 lexem_t lexem_advance(list_t *lexems){
-  assert(!list_is_empty(*lexems));
+  if(list_is_empty(*lexems)){
+    return NULL;
+  }
   // Trouver le prochain lexeme utile
   lexem_t current = lexem_peek(lexems);
 
@@ -116,13 +115,21 @@ lexem_t lexem_advance(list_t *lexems){
   }
 
   // Supprime le lexeme utile de la liste
-  *lexems = list_del_first(*lexems,lexem_delete);
+  else{  
+    while(strcmp(lexem_get_type(list_first(*lexems)),lexem_get_type(current))!=0){
+      *lexems = list_del_first(*lexems,lexem_delete);
+    }
+    *lexems = list_del_first(*lexems,lexem_delete);
 
-  return current; // Retourne de lexeme utile
+
+    return current; // Retourne de lexeme utile
+  }
 }
 
  int next_lexem_is(list_t *lexems, char *type){
-  assert(!list_is_empty(*lexems));
+  if(list_is_empty(*lexems)){
+    return 0;
+  }
   // Trouver le prochain lexeme utile
   lexem_t current = lexem_peek(lexems);
   if (current == NULL){
@@ -133,7 +140,6 @@ lexem_t lexem_advance(list_t *lexems){
  }
 
 void print_parse_error(char *msg, list_t *lexems){
-  assert(!list_is_empty(*lexems));
   // Trouver le prochain lexeme utile
   lexem_t current = lexem_peek(lexems);
 
