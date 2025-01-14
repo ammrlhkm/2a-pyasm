@@ -1,5 +1,4 @@
 # Lexems as simple regexps ( first match gives lexem type !)
-
 blank                [ \t]+
 newline              \n+
 comment              #^\n*
@@ -25,10 +24,10 @@ paren::left        (
 paren::right       )
 brack::left        \[
 brack::right       \]
-string             ""?^"*"
+string             "^[\n]*"
 pycst::None        None
 pycst::True        True
-pyscst::False      False
+pycst::False       False
 
 
 # Mnemoniques jeu instruction du bytecode avec 0 ou 1 paramètre
