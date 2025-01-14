@@ -104,7 +104,26 @@ int parse_freevars (list_t *lexems) {
 }
 
 int parse_cellvars (list_t *lexems) {
-  return 0;
+  printf( " Parsing cellvars \n " );
+  
+  if ( next_lexem_is(lexems, "dir::cellvars")) {
+    lexem_advance(lexems);
+    if (-1 == parse_eol(lexems)) {
+      print_parse_error("Missing eol", lexems);
+      return -1;
+    }
+    while(next_lexem_is(lexems, "string")) {
+      lexem_advance(lexems);
+      if(-1 == parse_eol(lexems)){
+        print_parse_error("Missing eol", lexems);
+        return -1;
+      }
+      lexem_advance(lexems);
+      return 0;
+    }
+  }
+  print_parse_error("Unexpected input", lexems);
+  return -1;
 }
 
 int parse_code (list_t *lexems) {
