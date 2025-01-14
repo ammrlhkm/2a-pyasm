@@ -57,7 +57,30 @@ int parse_set_kwonly_arg_count (list_t *lexems) {
   return 0;
 }
 
+/*⟨set-posonly-arg-count⟩ : := {‘dir::set’} {‘blank’} {‘posonly_arg_count’}
+{‘blank’} {‘integer::dec’} ⟨eol⟩*/
+
 int parse_set_posonly_arg_count (list_t *lexems) {
+  printf ( " Parsing set_posonly_arg_count \n " ) ;
+    
+  if ( next_lexem_is(lexems, "dir::set")) {
+    lexem_advance(lexems);
+    if ( next_lexem_is(lexems,"blank")){
+      lexem_advance(lexems);
+      if ( next_lexem_is(lexems, "posonly_arg_count")){
+        lexem_advance(lexems);
+        if( next_lexem_is(lexems, "blank")){
+          lexem_advance(lexems);
+          if ( next_lexem_is(lexems, "integer::dec")){
+            lexem_advance(lexems);
+            if(-1 == parse_eol(lexems)){
+              return -1;
+      	    }
+      	  }
+      	}
+      }
+    }
+  }
   return 0;
 }
 
