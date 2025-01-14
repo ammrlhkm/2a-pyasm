@@ -20,30 +20,6 @@ extern "C" {
 #include <stdlib.h>
 #include <stdint.h>
 
-typedef enum {
-    PAREN_LEFT,   // '('
-    PAREN_RIGHT   // ')'
-} paren_type;
-
-typedef enum {
-    BRACK_LEFT,   // '['
-    BRACK_RIGHT   // ']'
-} brack_type;
-
-typedef enum {
-    PYCST_None ,   // None
-    PYCST_TRUE   // True
-} pycst_type;
-
-
-typedef enum {
-    DIRECTIVES_SET,
-    DIRECTIVES_INTERNED,
-    DIRECTIVES_CONST,
-    DIRECTIVES_NAMES,
-    DIRECTIVES_TEXT,
-    DIRECTIVES_LINE,
-} directives_type;
 
 typedef unsigned int pyobj_type;
 
@@ -106,64 +82,6 @@ struct pyobj {
             int length;    // Longueur de la chaîne
         } string;
 
-        struct {
-            char *content;// Contenu du commentaire
-        }comment;
-
-        struct {
-            char *content;// Suite d'espaces et/ou de tabulations
-        }blank;
-
-        struct {
-            int count;  // Nombre de retours à la ligne
-        } newline;
-
-        // ** Parenthèses et crochets**
-
-        struct {
-            char symbol;      // '(' ou ')'
-            paren_type type;  // PAREN_LEFT ou PAREN_RIGHT
-        } paren;
-
-        struct {
-            char symbol;      // '[' ou ']'
-            brack_type type;  // BRACK_LEFT ou BRACK_RIGHT
-        } brack;
-
-        // **Symboles et constantes Python**
-        struct {
-            char *name;  // Nom du symbole
-        } symbol;
-
-        struct {
-            char *name;  // Constantes Python:
-            pycst_type type; //  None,True
-        } pycst;
-
-        struct {
-            char *name;  // Constante Python:False
-        } pyscst;
-
-        // ** Mnémoniques du bytecode**   
-        struct {
-            char *mnemonic; //Noms de l'intruction
-            int nparams; //noms du parametres requis
-        }insn;
-        
-        struct {
-            char symbol; // symbole :
-        }colon;
-        
-        // ** Point-virgule**
-        struct {
-            char symbol; // symbole :
-        }semicolon;
-
-        struct {
-            char *names;      // 
-            directives_type type;  // 
-        } directives;
-        
         // ** Bloc de code**
         py_codeblock *codeblock;
 
