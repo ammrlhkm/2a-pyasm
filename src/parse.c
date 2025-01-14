@@ -51,8 +51,28 @@ int parse_set_directives (list_t *lexems){
 }
 
 int parse_set_version_pyvm (list_t *lexems) {
-  return 0;
-}  
+  printf ( " Parsing set_version-pyvm \n " ) ;
+  
+  if ( next_lexem_is(lexems, "dir::set")) {
+    lexem_advance(lexems);
+    if ( next_lexem_is(lexems, "symbol") && !strcmp( lexem_get_regexp( lexem_peek(lexems)), "version_pyvm")){
+      lexem_advance(lexems);
+      if ( next_lexem_is(lexems, "integer::dec")){
+        lexem_advance(lexems);
+        if(-1 == parse_eol(lexems)){
+          return -1;
+      	}
+      	return 0;
+      }
+      print_parse_error("Missing decimal integer", lexems);
+      return -1;
+    }
+     print_parse_error("Missing version_pyvm", lexems);
+    return -1;
+  }
+  print_parse_error("Unexpected input", lexems);
+  return -1;
+}   
 
 // ⟨set-flags⟩ : := {‘dir::set’} {‘blank’} {‘flags’} {‘blank’} {‘integer::hex’} ⟨eol⟩
 int parse_set_flags (list_t *lexems){
