@@ -49,8 +49,29 @@ int parse_set_stack_size (list_t *lexems) {
   return 0;
 }
 
+//⟨set-arg-count⟩ : := {‘dir::set’} {‘blank’} {‘arg_count’} {‘blank’} {‘integer::dec’} ⟨eol⟩
 int parse_set_arg_count (list_t *lexems) {
-  return 0;
+  printf ( " Parsing set_arg_count \n " ) ;
+  
+  if ( next_lexem_is(lexems, "dir::set")) {
+    lexem_advance(lexems);
+    if ( next_lexem_is(lexems, "arg_count")){
+      lexem_advance(lexems);
+      if ( next_lexem_is(lexems, "integer::dec")){
+        lexem_advance(lexems);
+        if(-1 == parse_eol(lexems)){
+          return -1;
+      	}
+      	return 0;
+      }
+      print_parse_error("Missing decimal integer", lexems);
+      return -1;
+    }
+     print_parse_error("Missing arg_count", lexems);
+    return -1;
+  }
+  print_parse_error("Unexpected input", lexems);
+  return -1;
 }
 
 // ⟨set-kwonly-arg-count⟩ : := {‘dir::set’} {‘blank’} {‘kwonly_arg_count’} {‘blank’} {‘integer::dec’} ⟨eol⟩
