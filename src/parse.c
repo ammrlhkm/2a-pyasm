@@ -79,9 +79,44 @@ int parse_interned_strings (list_t *lexems) {
   return 0;
 }
 
-int parse_constant (list_t *lexems) {
-  return 0;
+// ⟨constants⟩ : := {‘dir::consts’} ⟨eol⟩ ( ⟨constant⟩ ⟨eol⟩ )*
+int parse_constants (list_t *lexems){
+    printf( " Parsing constants \n " );
+
+    if ( next_lexem_is(lexems, "dir::consts")) {
+    lexem_advance(lexems);
+    if (-1 == parse_eol(lexems)) {
+      return -1;
+    }
+
+    while(0 == parse_constant(lexems)) {
+      if(-1 == parse_eol(lexems)){
+        return -1;
+      }
+    }
+    return 0;
+  }
+  print_parse_error("Unexpected input", lexems);
+  return -1;
 }
+// ⟨constant⟩ : := {‘integer’} | {‘float’} | {‘string’} | {‘pycst’} | ⟨tuple⟩
+int parse_constant (list_t *lexems){
+    printf( " Parsing constant \n " );
+
+    if ( next_lexem_is(lexems, "integer") ) {
+        return 0;
+    } else if ( next_lexem_is(lexems, "float") ) {
+        return 0;
+    } else if ( next_lexem_is(lexems, "string") ) {
+        return 0;
+    } else if ( next_lexem_is(lexems, "pycst") ) {
+        return 0;
+    } else  if ( 0 == parse_tuple(lexems) ) {
+        return 0;
+    }
+    return -1;
+}
+
 
 int parse_list (list_t *lexems){
   printf( " Parsing list \n " );
