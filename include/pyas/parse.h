@@ -62,7 +62,7 @@ int parse_interned_strings (list_t *lexems);
 int parse_constants (list_t *lexems);
 
 // ⟨constant⟩ : := {‘integer’} | {‘float’} | {‘string’} | {‘pycst’} | ⟨tuple⟩
-int parse_constants (list_t *lexems);
+int parse_constant (list_t *lexems);
 
 // ⟨list⟩ : := {‘brack::left’} ({’blank’} ⟨constant⟩)* [{’blank’}] {‘brack::right’}
 int parse_list (list_t *lexems);

@@ -208,21 +208,121 @@ static void test_parse_code() {
     list_delete(l, lexem_delete);
 }
 
-// static void test_parse_cellvars() {
-    
-// }
+static void test_parse_cellvars() {
+    test_suite("Test of cellvars parsing");
 
-// static void test_parse_freevars() {
-    
-// }
+    queue_t lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::cellvars", ".cellvars", 1, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 10));
+    lexems=enqueue(lexems, lexem_new("string", "asd", 1, 10));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
+    lexems=enqueue(lexems, lexem_new("number::uint", "123", 3, 0));
+    list_t l = queue_to_list(lexems);
+    test_assert(parse_cellvars(&l)==0,
+                "Renvoie 0 pour une liste contenant cellvars complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "number::uint"),
+                "Le lexeme suivant est bien un nombre");
+    list_delete(l, lexem_delete);
 
-// static void test_parse_varnames() {
-    
-// }
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::cellvars", ".cellvars", 1, 0));
+    lexems=enqueue(lexems, lexem_new("symbol", "asd", 1, 10));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
+    lexems=enqueue(lexems, lexem_new("number::uint", "123", 3, 0));
+    l = queue_to_list(lexems);
+    test_assert(parse_cellvars(&l)==-1,
+                "Renvoie -1 pour une liste contenant cellvars sans eol");
+    test_assert(lexem_type_strict(lexem_peek(&l), "symbol"),
+                "Le lexeme suivant est bien un symbole");
+    list_delete(l, lexem_delete);
+}
 
-// static void test_parse_names() {
-    
-// }
+static void test_parse_freevars() {
+    test_suite("Test of freevars parsing");
+
+    queue_t lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::freevars", ".freevars", 1, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 10));
+    lexems=enqueue(lexems, lexem_new("string", "asd", 1, 10));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
+    lexems=enqueue(lexems, lexem_new("number::uint", "123", 3, 0));
+    list_t l = queue_to_list(lexems);
+    test_assert(parse_freevars(&l)==0,
+                "Renvoie 0 pour une liste contenant freevars complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "number::uint"),
+                "Le lexeme suivant est bien un nombre");
+    list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::freevars", ".freevars", 1, 0));
+    lexems=enqueue(lexems, lexem_new("symbol", "asd", 1, 10));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
+    lexems=enqueue(lexems, lexem_new("number::uint", "123", 3, 0));
+    l = queue_to_list(lexems);
+    test_assert(parse_freevars(&l)==-1,
+                "Renvoie -1 pour une liste contenant freevars sans eol");
+    test_assert(lexem_type_strict(lexem_peek(&l), "symbol"),
+                "Le lexeme suivant est bien un symbole");
+    list_delete(l, lexem_delete);    
+}
+
+static void test_parse_varnames() {
+    test_suite("Test of varnames parsing");
+
+    queue_t lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::varnames", ".varnames", 1, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 10));
+    lexems=enqueue(lexems, lexem_new("string", "asd", 1, 10));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
+    lexems=enqueue(lexems, lexem_new("number::uint", "123", 3, 0));
+    list_t l = queue_to_list(lexems);
+    test_assert(parse_varnames(&l)==0,
+                "Renvoie 0 pour une liste contenant varnames complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "number::uint"),
+                "Le lexeme suivant est bien un nombre");
+    list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::varnames", ".varnames", 1, 0));
+    lexems=enqueue(lexems, lexem_new("symbol", "asd", 1, 10));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
+    lexems=enqueue(lexems, lexem_new("number::uint", "123", 3, 0));
+    l = queue_to_list(lexems);
+    test_assert(parse_varnames(&l)==-1,
+                "Renvoie -1 pour une liste contenant varnames sans eol");
+    test_assert(lexem_type_strict(lexem_peek(&l), "symbol"),
+                "Le lexeme suivant est bien un symbole");
+    list_delete(l, lexem_delete);
+}
+
+static void test_parse_names() {
+    test_suite("Test of names parsing");
+
+    queue_t lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::names", ".names", 1, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 10));
+    lexems=enqueue(lexems, lexem_new("string", "asd", 1, 10));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
+    lexems=enqueue(lexems, lexem_new("number::uint", "123", 3, 0));
+    list_t l = queue_to_list(lexems);
+    test_assert(parse_names(&l)==0,
+                "Renvoie 0 pour une liste contenant names complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "number::uint"),
+                "Le lexeme suivant est bien un nombre");
+    list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::names", ".names", 1, 0));
+    lexems=enqueue(lexems, lexem_new("symbol", "asd", 1, 10));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
+    lexems=enqueue(lexems, lexem_new("number::uint", "123", 3, 0));
+    l = queue_to_list(lexems);
+    test_assert(parse_names(&l)==-1,
+                "Renvoie -1 pour une liste contenant names sans eol");
+    test_assert(lexem_type_strict(lexem_peek(&l), "symbol"),
+                "Le lexeme suivant est bien un symbole");
+    list_delete(l, lexem_delete);
+}
 
 // static void test_parse_tuple() {
     
@@ -301,10 +401,10 @@ int main (int argc, char* argv[]) {
     test_parse_label();
     test_parse_assembly_line();
     test_parse_code();
-    // test_parse_cellvars();
-    // test_parse_freevars();
-    // test_parse_varnames();
-    // test_parse_names();
+    test_parse_cellvars();
+    test_parse_freevars();
+    test_parse_varnames();
+    test_parse_names();
     // test_parse_tuple();
     // test_parse_list();
     // test_parse_constant();
