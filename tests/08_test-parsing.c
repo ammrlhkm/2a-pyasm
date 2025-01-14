@@ -24,6 +24,14 @@ static void test_parse_eol() {
     test_assert(lexem_type_strict(lexem_peek(&l), "number::uint"),
                 "Le lexeme suivant est bien un nombre");
     list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    l = queue_to_list(lexems);
+    test_assert(parse_eol(&l)==-1,
+                "Renvoie -1 pour une liste contenant eol sans newline");
+    test_assert(list_is_empty(l),
+                "La liste est vide après ne pas avoir trouvé eol");
+    list_delete(l, lexem_delete);
 }
 
 static void test_parse_insn() {
@@ -41,19 +49,16 @@ static void test_parse_insn() {
     lexems = list_new();
     lexems=enqueue(lexems, lexem_new("insn::1", "STORE_NAME", 1, 0));
     lexems=enqueue(lexems, lexem_new("symbol", "asd", 1, 10));
-    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
-    lexems=enqueue(lexems, lexem_new("number::uint", "123", 3, 0));
     l = queue_to_list(lexems);
     test_assert(parse_insn(&l)==0,
                 "Renvoie 0 pour une liste contenant insn::2 complet");
-    test_assert(lexem_type_strict(lexem_peek(&l), "newline"),
-                "Le lexeme suivant est bien un newline");
+    test_assert(list_is_empty(l),
+                "Le lexeme suivant est bien vide");
     list_delete(l, lexem_delete);
 
     lexems = list_new();
     lexems=enqueue(lexems, lexem_new("insn::1", "STORE_NAME", 1, 0));
     lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 10));
-    lexems=enqueue(lexems, lexem_new("number::uint", "123", 2, 0));
     l = queue_to_list(lexems);
     test_assert(parse_insn(&l)==-1,
                 "Renvoie -1 pour une liste contenant insn::1 sans argument");
@@ -68,19 +73,16 @@ static void test_parse_source_lineno() {
     queue_t lexems = list_new();
     lexems=enqueue(lexems, lexem_new("dir::line", ".line", 1, 0));
     lexems=enqueue(lexems, lexem_new("integer::dec", "123", 1, 10));
-    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
     list_t l = queue_to_list(lexems);
     test_assert(parse_source_line_no(&l)==0,
                 "Renvoie 0 pour une liste contenant dir::line complet");
-    test_assert(lexem_type_strict(lexem_peek(&l), "newline"),
-                "Le lexeme suivant est bien un newline");
+    test_assert(list_is_empty(l),
+                "Le lexeme suivant est bien vide");
     list_delete(l, lexem_delete);
 
     lexems = list_new();
     lexems=enqueue(lexems, lexem_new("dir::line", ".line", 1, 0));
     lexems=enqueue(lexems, lexem_new("symbol", "asd", 1, 10));
-    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
-    lexems=enqueue(lexems, lexem_new("number::uint", "123", 3, 0));
     l = queue_to_list(lexems);
     test_assert(parse_source_line_no(&l)==-1,
                 "Renvoie -1 pour une liste contenant dir::line sans argument");
@@ -147,7 +149,7 @@ static void test_parse_assembly_line() {
     lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 6));
     l = queue_to_list(lexems);
     test_assert(parse_assembly_line(&l)==0,
-                "Renvoie 0 pour une liste contenant label complet");
+                "Renvoie 0 pour une liste contenant assembly line complet");
     test_assert(lexem_type_strict(lexem_peek(&l), "newline"),
                 "Le lexeme suivant est bien un newline");
     list_delete(l, lexem_delete);
@@ -235,6 +237,20 @@ static void test_parse_cellvars() {
     test_assert(lexem_type_strict(lexem_peek(&l), "symbol"),
                 "Le lexeme suivant est bien un symbole");
     list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::cellvars", ".cellvars", 1, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 10));
+    lexems=enqueue(lexems, lexem_new("string", "\"asd\"", 2, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 2, 5));
+    lexems=enqueue(lexems, lexem_new("string", "\"asd\"", 4, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 4, 5));
+    l = queue_to_list(lexems);
+    test_assert(parse_cellvars(&l)==0,
+                "Renvoie 0 pour une liste contenant cellvars complet");
+    test_assert(list_is_empty(l),
+                "Le lexeme suivant est bien vide");
+    list_delete(l, lexem_delete);
 }
 
 static void test_parse_freevars() {
@@ -263,7 +279,21 @@ static void test_parse_freevars() {
                 "Renvoie -1 pour une liste contenant freevars sans eol");
     test_assert(lexem_type_strict(lexem_peek(&l), "symbol"),
                 "Le lexeme suivant est bien un symbole");
-    list_delete(l, lexem_delete);    
+    list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::freevars", ".freevars", 1, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 10));
+    lexems=enqueue(lexems, lexem_new("string", "\"asd\"", 2, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 2, 5));
+    lexems=enqueue(lexems, lexem_new("string", "\"asd\"", 4, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 4, 5));
+    l = queue_to_list(lexems);
+    test_assert(parse_freevars(&l)==0,
+                "Renvoie 0 pour une liste contenant freevars complet");
+    test_assert(list_is_empty(l),
+                "Le lexeme suivant est bien vide");
+    list_delete(l, lexem_delete);
 }
 
 static void test_parse_varnames() {
@@ -292,6 +322,20 @@ static void test_parse_varnames() {
                 "Renvoie -1 pour une liste contenant varnames sans eol");
     test_assert(lexem_type_strict(lexem_peek(&l), "symbol"),
                 "Le lexeme suivant est bien un symbole");
+    list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::varnames", ".varnames", 1, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 9));
+    lexems=enqueue(lexems, lexem_new("string", "\"asd\"", 2, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 2, 5));
+    lexems=enqueue(lexems, lexem_new("string", "\"asd\"", 4, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 4, 5));
+    l = queue_to_list(lexems);
+    test_assert(parse_varnames(&l)==0,
+                "Renvoie 0 pour une liste contenant varnames complet");
+    test_assert(list_is_empty(l),
+                "Le lexeme suivant est bien vide");
     list_delete(l, lexem_delete);
 }
 
@@ -342,12 +386,11 @@ static void test_parse_tuple() {
     lexems = list_new();
     lexems=enqueue(lexems, lexem_new("paren::left", "(", 1, 0));
     lexems=enqueue(lexems, lexem_new("integer::dec", "123", 1, 1));
-    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 4));
     l = queue_to_list(lexems);
     test_assert(parse_tuple(&l)==-1,
                 "Renvoie -1 pour une liste contenant tuple sans paren::right");
-    test_assert(lexem_type_strict(lexem_peek(&l), "newline"),
-                "Le lexeme suivant est bien un newline");
+    test_assert(list_is_empty(l),
+                "Le lexeme suivant est bien vide");
     list_delete(l, lexem_delete);
 }
 
@@ -369,12 +412,11 @@ static void test_parse_list() {
     lexems = list_new();
     lexems=enqueue(lexems, lexem_new("brack::left", "[", 1, 0));
     lexems=enqueue(lexems, lexem_new("integer::dec", "123", 1, 1));
-    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 4));
     l = queue_to_list(lexems);
     test_assert(parse_list(&l)==-1,
                 "Renvoie -1 pour une liste contenant tuple sans brack::right");
-    test_assert(lexem_type_strict(lexem_peek(&l), "newline"),
-                "Le lexeme suivant est bien un newline");
+    test_assert(list_is_empty(l),
+                "Le lexeme suivant est bien vide");
     list_delete(l, lexem_delete);
 }
 
@@ -427,6 +469,26 @@ static void test_parse_constant() {
     test_assert(list_is_empty(l),
                 "La liste est vide après avoir trouvé tuple");
     list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("brack::left", "[", 1, 0));
+    lexems=enqueue(lexems, lexem_new("integer::dec", "123", 1, 1));
+    lexems=enqueue(lexems, lexem_new("brack::right", "]", 1, 4));
+    l = queue_to_list(lexems);
+    test_assert(parse_constant(&l)==0,
+                "Renvoie 0 pour une liste contenant list complet");
+    test_assert(list_is_empty(l),
+                "La liste est vide après avoir trouvé list");
+    list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("symbol", "asd", 1, 0));
+    l = queue_to_list(lexems);
+    test_assert(parse_constant(&l)==-1,
+                "Renvoie -1 pour une liste contenant symbol");
+    test_assert(lexem_type_strict(lexem_peek(&l), "symbol"),
+                "Le lexeme suivant est bien un symbole");
+    list_delete(l, lexem_delete);
 }
 
 static void test_parse_constants() {
@@ -435,21 +497,21 @@ static void test_parse_constants() {
     queue_t lexems = list_new();
     lexems=enqueue(lexems, lexem_new("dir::consts", ".constants", 1, 0));
     lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 10));
-    lexems=enqueue(lexems, lexem_new("integer", "123", 1, 10));
-    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
-    lexems=enqueue(lexems, lexem_new("symbol", "abc", 3, 0));
+    lexems=enqueue(lexems, lexem_new("integer", "123", 2, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 2, 3));
+    lexems=enqueue(lexems, lexem_new("float", "12.3", 4, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 4, 3));
     list_t l = queue_to_list(lexems);
     test_assert(parse_constants(&l)==0,
                 "Renvoie 0 pour une liste contenant constants complet");
-    test_assert(lexem_type_strict(lexem_peek(&l), "symbol"),
-                "Le lexeme suivant est bien un symbol");
+    test_assert(list_is_empty(l),
+                "Le lexeme suivant est bien vide");
     list_delete(l, lexem_delete);
 
     lexems = list_new();
     lexems=enqueue(lexems, lexem_new("dir::consts", ".constants", 1, 0));
     lexems=enqueue(lexems, lexem_new("float", "123.456", 1, 10));
-    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
-    lexems=enqueue(lexems, lexem_new("symbol", "asd", 3, 0));
+
     l = queue_to_list(lexems);
     test_assert(parse_constants(&l)==-1,
                 "Renvoie -1 pour une liste contenant constants sans eol");
@@ -464,14 +526,15 @@ static void test_parse_interned_strings() {
     queue_t lexems = list_new();
     lexems=enqueue(lexems, lexem_new("dir::interned", ".interned", 1, 0));
     lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 10));
-    lexems=enqueue(lexems, lexem_new("string", "\"asd\"", 1, 10));
-    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
-    lexems=enqueue(lexems, lexem_new("number::uint", "123", 3, 0));
+    lexems=enqueue(lexems, lexem_new("string", "\"asd\"", 2, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 2, 5));
+    lexems=enqueue(lexems, lexem_new("string", "\"asd\"", 4, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 4, 5));
     list_t l = queue_to_list(lexems);
     test_assert(parse_interned_strings(&l)==0,
                 "Renvoie 0 pour une liste contenant interned-strings complet");
-    test_assert(lexem_type_strict(lexem_peek(&l), "number::uint"),
-                "Le lexeme suivant est bien un nombre");
+    test_assert(list_is_empty(l),
+                "Le lexeme suivant est bien vide");
     list_delete(l, lexem_delete);
 
     lexems = list_new();
@@ -721,12 +784,11 @@ static void test_parse_set_directives() {
     lexems=enqueue(lexems, lexem_new("blank", " ", 6, 13));
     lexems=enqueue(lexems, lexem_new("integer::dec", "0", 6, 14));
     lexems=enqueue(lexems, lexem_new("newline", "\n", 6, 15));
-    lexems=enqueue(lexems, lexem_new("dir::set", "set", 7, 0));
     list_t l = queue_to_list(lexems);
     test_assert(parse_set_directives(&l)==0,
                 "Renvoie 0 pour une liste contenant set-directives complet");
-    test_assert(lexem_type_strict(lexem_peek(&l), "dir::set"),
-                "Le lexeme suivant est bien un directive .set");
+    test_assert(list_is_empty(l),
+                "Le lexeme suivant est bien vide");
     list_delete(l, lexem_delete);
 }
 
@@ -778,17 +840,74 @@ static void test_parse_prologue() {
     lexems=enqueue(lexems, lexem_new("newline", "\n", 9, 8));
     lexems=enqueue(lexems, lexem_new("integer", "123", 10, 0));
     lexems=enqueue(lexems, lexem_new("newline", "\n", 10, 3));
-    lexems=enqueue(lexems, lexem_new("symbol", "absc", 11, 0));
     list_t l = queue_to_list(lexems);
     test_assert(parse_prologue(&l)==0,
                 "Renvoie 0 pour une liste contenant prologue complet");
-    test_assert(lexem_type_strict(lexem_peek(&l), "symbol"),
-                "Le lexeme suivant est bien un symbol");
+    test_assert(list_is_empty(l),
+                "Le lexeme suivant est bien vide");
     list_delete(l, lexem_delete);
 }
 
 static void test_parse_pys() {
-    
+    test_suite("Test of pys parsing");
+
+    queue_t lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::set", "set", 1, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 3));
+    lexems=enqueue(lexems, lexem_new("symbol", "version_pyvm", 1, 4));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 16));
+    lexems=enqueue(lexems, lexem_new("integer::dec", "661204", 1, 17));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 23));
+    lexems=enqueue(lexems, lexem_new("dir::set", "set", 2, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 2, 3));
+    lexems=enqueue(lexems, lexem_new("symbol", "flags", 2, 4));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 2, 9));
+    lexems=enqueue(lexems, lexem_new("integer::hex", "0xaf", 2, 10));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 2, 14));
+    lexems=enqueue(lexems, lexem_new("dir::set", "set", 3, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 3, 3));
+    lexems=enqueue(lexems, lexem_new("symbol", "filename", 3, 4));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 3, 12));
+    lexems=enqueue(lexems, lexem_new("string", "\"test.py\"", 3, 13));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 3, 20));
+    lexems=enqueue(lexems, lexem_new("dir::set", "set", 4, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 4, 3));
+    lexems=enqueue(lexems, lexem_new("symbol", "name", 4, 4));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 4, 8));
+    lexems=enqueue(lexems, lexem_new("string", "\"test\"", 4, 9));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 4, 13));
+    lexems=enqueue(lexems, lexem_new("dir::set", "set", 5, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 5, 3));
+    lexems=enqueue(lexems, lexem_new("symbol", "stack_size", 5, 4));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 5, 14));
+    lexems=enqueue(lexems, lexem_new("integer::dec", "123", 5, 15));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 5, 18));
+    lexems=enqueue(lexems, lexem_new("dir::set", "set", 6, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 6, 3));
+    lexems=enqueue(lexems, lexem_new("symbol", "arg_count", 6, 4));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 6, 13));
+    lexems=enqueue(lexems, lexem_new("integer::dec", "0", 6, 14));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 6, 15));
+    lexems=enqueue(lexems, lexem_new("dir::interned", ".interned", 7, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 7, 10));
+    lexems=enqueue(lexems, lexem_new("string", "\"test\"", 8, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 8, 6));
+    lexems=enqueue(lexems, lexem_new("dir::consts", ".consts", 9, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 9, 8));
+    lexems=enqueue(lexems, lexem_new("integer", "123", 10, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 10, 3));
+    lexems=enqueue(lexems, lexem_new("dir::text", ".text", 11, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 11, 5));
+    lexems=enqueue(lexems, lexem_new("symbol", "LOAD_CONST", 12, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 12, 10));
+    lexems=enqueue(lexems, lexem_new("colon", ":", 12, 11));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 12, 12));
+    list_t l = queue_to_list(lexems);
+    test_assert(parse_pys(&l)==0,
+                "Renvoie 0 pour une liste contenant pys complet");
+    test_assert(list_is_empty(l),
+                "Le lexeme suivant est bien vide");
+    list_delete(l, lexem_delete);
 }
 
 int main (int argc, char* argv[]) {
