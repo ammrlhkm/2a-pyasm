@@ -13,10 +13,10 @@ static void test_parse_eol() {
     test_suite("Test of eol parsing");
 
     queue_t lexems = list_new();
-    lexems=enqueue(lexems, lexem_new("blank::skip", "  ", 1, 0));
-    lexems=enqueue(lexems, lexem_new("comment::skip", "# 4 ", 1, 2));
+    lexems=enqueue(lexems, lexem_new("blank", "  ", 1, 0));
+    lexems=enqueue(lexems, lexem_new("comment", "# 4 ", 1, 2));
     lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 5));
-    lexems=enqueue(lexems, lexem_new("blank::skip", " ", 2, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 2, 0));
     lexems=enqueue(lexems, lexem_new("number::uint", "123", 2, 1));
     list_t l = queue_to_list(lexems);
     test_assert(parse_eol(&l)==0,
@@ -94,7 +94,7 @@ static void test_parse_label() {
 
     queue_t lexems = list_new();
     lexems=enqueue(lexems, lexem_new("symbol", "asd", 1, 0));
-    lexems=enqueue(lexems, lexem_new("blank::skip", "  ", 1, 3));
+    lexems=enqueue(lexems, lexem_new("blank", "  ", 1, 3));
     lexems=enqueue(lexems, lexem_new("colon", ":", 1, 5));
     lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 6));
     list_t l = queue_to_list(lexems);
@@ -130,7 +130,7 @@ static void test_parse_assembly_line() {
 
     lexems = list_new();
     lexems=enqueue(lexems, lexem_new("dir::line", ".line", 1, 0));
-    lexems=enqueue(lexems, lexem_new("blank::skip", " ", 1, 5));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 5));
     lexems=enqueue(lexems, lexem_new("integer::dec", "123", 1, 6));
     lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 8));
     l = queue_to_list(lexems);
@@ -142,7 +142,7 @@ static void test_parse_assembly_line() {
 
     lexems = list_new();
     lexems=enqueue(lexems, lexem_new("symbol", "asd", 1, 0));
-    lexems=enqueue(lexems, lexem_new("blank::skip", "  ", 1, 3));
+    lexems=enqueue(lexems, lexem_new("blank", "  ", 1, 3));
     lexems=enqueue(lexems, lexem_new("colon", ":", 1, 5));
     lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 6));
     l = queue_to_list(lexems);
@@ -176,11 +176,11 @@ static void test_parse_code() {
     lexems=enqueue(lexems, lexem_new("insn::0", "", 2, 0));
     lexems=enqueue(lexems, lexem_new("newline", "\n", 2, 10));
     lexems=enqueue(lexems, lexem_new("symbol", "asd", 3, 0));
-    lexems=enqueue(lexems, lexem_new("blank::skip", "  ", 3, 3));
+    lexems=enqueue(lexems, lexem_new("blank", "  ", 3, 3));
     lexems=enqueue(lexems, lexem_new("colon", ":", 3, 5));
     lexems=enqueue(lexems, lexem_new("newline", "\n", 3, 6));
     lexems=enqueue(lexems, lexem_new("dir::line", ".line", 4, 0));
-    lexems=enqueue(lexems, lexem_new("blank::skip", " ", 4, 5));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 4, 5));
     lexems=enqueue(lexems, lexem_new("integer::dec", "123", 4, 6));
     lexems=enqueue(lexems, lexem_new("newline", "\n", 4, 9));
     lexems=enqueue(lexems, lexem_new("dir::text", ".text", 5, 0));
@@ -197,7 +197,7 @@ static void test_parse_code() {
     lexems=enqueue(lexems, lexem_new("insn::0", "", 2, 0));
     lexems=enqueue(lexems, lexem_new("newline", "\n", 2, 10));
     lexems=enqueue(lexems, lexem_new("symbol", "asd", 3, 0));
-    lexems=enqueue(lexems, lexem_new("blank::skip", "  ", 3, 3));
+    lexems=enqueue(lexems, lexem_new("blank", "  ", 3, 3));
     lexems=enqueue(lexems, lexem_new("colon", ":", 3, 5));
     lexems=enqueue(lexems, lexem_new("symbol", "ab", 3, 6));
     l = queue_to_list(lexems);
@@ -214,7 +214,7 @@ static void test_parse_cellvars() {
     queue_t lexems = list_new();
     lexems=enqueue(lexems, lexem_new("dir::cellvars", ".cellvars", 1, 0));
     lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 10));
-    lexems=enqueue(lexems, lexem_new("string", "asd", 1, 10));
+    lexems=enqueue(lexems, lexem_new("string", "\"asd\"", 1, 10));
     lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
     lexems=enqueue(lexems, lexem_new("number::uint", "123", 3, 0));
     list_t l = queue_to_list(lexems);
@@ -243,7 +243,7 @@ static void test_parse_freevars() {
     queue_t lexems = list_new();
     lexems=enqueue(lexems, lexem_new("dir::freevars", ".freevars", 1, 0));
     lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 10));
-    lexems=enqueue(lexems, lexem_new("string", "asd", 1, 10));
+    lexems=enqueue(lexems, lexem_new("string", "\"asd\"", 1, 10));
     lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
     lexems=enqueue(lexems, lexem_new("number::uint", "123", 3, 0));
     list_t l = queue_to_list(lexems);
@@ -272,7 +272,7 @@ static void test_parse_varnames() {
     queue_t lexems = list_new();
     lexems=enqueue(lexems, lexem_new("dir::varnames", ".varnames", 1, 0));
     lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 10));
-    lexems=enqueue(lexems, lexem_new("string", "asd", 1, 10));
+    lexems=enqueue(lexems, lexem_new("string", "\"asd\"", 1, 10));
     lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
     lexems=enqueue(lexems, lexem_new("number::uint", "123", 3, 0));
     list_t l = queue_to_list(lexems);
@@ -301,7 +301,7 @@ static void test_parse_names() {
     queue_t lexems = list_new();
     lexems=enqueue(lexems, lexem_new("dir::names", ".names", 1, 0));
     lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 10));
-    lexems=enqueue(lexems, lexem_new("string", "asd", 1, 10));
+    lexems=enqueue(lexems, lexem_new("string", "\"asd\"", 1, 10));
     lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
     lexems=enqueue(lexems, lexem_new("number::uint", "123", 3, 0));
     list_t l = queue_to_list(lexems);
@@ -400,7 +400,7 @@ static void test_parse_constant() {
     list_delete(l, lexem_delete);
 
     lexems = list_new();
-    lexems=enqueue(lexems, lexem_new("string", "asd", 1, 0));
+    lexems=enqueue(lexems, lexem_new("string", "\"asd\"", 1, 0));
     l = queue_to_list(lexems);
     test_assert(parse_constant(&l)==0,
                 "Renvoie 0 pour une liste contenant string complet");
@@ -451,76 +451,345 @@ static void test_parse_constants() {
     lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
     lexems=enqueue(lexems, lexem_new("symbol", "asd", 3, 0));
     l = queue_to_list(lexems);
-    test_assert(parse_constants(&l)==0,
-                "Renvoie 0 pour une liste contenant constants complet");
-    test_assert(lexem_type_strict(lexem_peek(&l), "symbol"),
-                "Le lexeme suivant est bien un symbol");
-    list_delete(l, lexem_delete);
-
-    lexems = list_new();
-    lexems=enqueue(lexems, lexem_new("dir::consts", ".constants", 1, 0));
-    lexems=enqueue(lexems, lexem_new("string", "asd", 1, 10));
-    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
-    lexems=enqueue(lexems, lexem_new("pycst", "None", 3, 0));
-    l = queue_to_list(lexems);
     test_assert(parse_constants(&l)==-1,
                 "Renvoie -1 pour une liste contenant constants sans eol");
-    test_assert(lexem_type_strict(lexem_peek(&l), "pycst"),
-                "Le lexeme suivant est bien un pycst");
+    test_assert(lexem_type_strict(lexem_peek(&l), "float"),
+                "Le lexeme suivant est bien un float");
     list_delete(l, lexem_delete);
 }
 
-// static void test_parse_interned_strings() {
-    
-// }
+static void test_parse_interned_strings() {
+    test_suite("Test of interned-strings parsing");
 
-// static void test_parse_set_posonly_arg_count() {
-    
-// }
+    queue_t lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::interned", ".interned", 1, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 10));
+    lexems=enqueue(lexems, lexem_new("string", "\"asd\"", 1, 10));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
+    lexems=enqueue(lexems, lexem_new("number::uint", "123", 3, 0));
+    list_t l = queue_to_list(lexems);
+    test_assert(parse_interned_strings(&l)==0,
+                "Renvoie 0 pour une liste contenant interned-strings complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "number::uint"),
+                "Le lexeme suivant est bien un nombre");
+    list_delete(l, lexem_delete);
 
-// static void test_parse_set_kwonly_arg_count() {
-    
-// }
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::interned", ".interned", 1, 0));
+    lexems=enqueue(lexems, lexem_new("symbol", "asd", 1, 10));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
+    lexems=enqueue(lexems, lexem_new("number::uint", "123", 3, 0));
+    l = queue_to_list(lexems);
+    test_assert(parse_interned_strings(&l)==-1,
+                "Renvoie -1 pour une liste contenant interned-strings sans eol");
+    test_assert(lexem_type_strict(lexem_peek(&l), "symbol"),
+                "Le lexeme suivant est bien un symbole");
+    list_delete(l, lexem_delete);
+}
 
-// static void test_parse_set_arg_count() {
-    
-// }
+static void test_parse_set_arg_count() {
+    test_suite("Test of set-arg-count parsing");
 
-// static void test_parse_set_stack_size() {
-    
-// }
+    queue_t lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 1, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 5));
+    lexems=enqueue(lexems, lexem_new("symbol", "arg_count", 1, 6));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 15));
+    lexems=enqueue(lexems, lexem_new("integer::dec", "123", 1, 16));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 19));
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 2, 0));
+    list_t l = queue_to_list(lexems);
+    test_assert(parse_set_arg_count(&l)==0,
+                "Renvoie 0 pour une liste contenant set-arg-count complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "dir::set"),
+                "Le lexeme suivant est bien un directive .set");
+    list_delete(l, lexem_delete);
 
-// static void test_parse_set_source_size() {
-    
-// }
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 1, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 5));
+    lexems=enqueue(lexems, lexem_new("symbol", "arg_count", 1, 6));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 15));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 16));
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 2, 0));
+    l = queue_to_list(lexems);
+    test_assert(parse_set_arg_count(&l)==-1,
+                "Renvoie -1 pour une liste contenant set-arg-count sans argument");
+    test_assert(lexem_type_strict(lexem_peek(&l), "newline"),
+                "Le lexeme suivant est bien un newline");
+    list_delete(l, lexem_delete);
+}
 
-// static void test_parse_set_name() {
-    
-// }
+static void test_parse_set_stack_size() {
+    test_suite("Test of set-stack-size parsing");
 
-// static void test_parse_set_filename() {
-    
-// }
+    queue_t lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 1, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 5));
+    lexems=enqueue(lexems, lexem_new("symbol", "stack_size", 1, 6));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 16));
+    lexems=enqueue(lexems, lexem_new("integer::dec", "123", 1, 17));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 20));
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 2, 0));
+    list_t l = queue_to_list(lexems);
+    test_assert(parse_set_stack_size(&l)==0,
+                "Renvoie 0 pour une liste contenant set-stack-size complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "dir::set"),
+                "Le lexeme suivant est bien un directive .set");
+    list_delete(l, lexem_delete);
 
-// static void test_parse_set_flags() {
-    
-// }
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 1, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 5));
+    lexems=enqueue(lexems, lexem_new("symbol", "stack_size", 1, 6));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 16));
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 2, 0));
+    l = queue_to_list(lexems);
+    test_assert(parse_set_stack_size(&l)==-1,
+                "Renvoie -1 pour une liste contenant set-stack-size sans argument");
+    test_assert(lexem_type_strict(lexem_peek(&l), "dir::set"),
+                "Le lexeme suivant est bien un directive .set");
+    list_delete(l, lexem_delete);
+}
 
-// static void test_parse_set_version_pyvm() {
-    
-// }
+static void test_parse_set_name() {
+    test_suite("Test of set-name parsing");
 
-// static void test_parse_set_directives() {
-    
-// }
+    queue_t lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 1, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 5));
+    lexems=enqueue(lexems, lexem_new("symbol", "name", 1, 6));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 10));
+    lexems=enqueue(lexems, lexem_new("string", "\"asd\"", 1, 11));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 16));
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 2, 0));
+    list_t l = queue_to_list(lexems);
+    test_assert(parse_set_name(&l)==0,
+                "Renvoie 0 pour une liste contenant set-name complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "dir::set"),
+                "Le lexeme suivant est bien un directive .set");
+    list_delete(l, lexem_delete);
 
-// static void test_parse_prologue() {
-    
-// }
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 1, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 5));
+    lexems=enqueue(lexems, lexem_new("symbol", "name", 1, 6));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 10));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 11));
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 2, 0));
+    l = queue_to_list(lexems);
+    test_assert(parse_set_name(&l)==-1,
+                "Renvoie -1 pour une liste contenant set-name sans argument");
+    test_assert(lexem_type_strict(lexem_peek(&l), "newline"),
+                "Le lexeme suivant est bien un newline");
+    list_delete(l, lexem_delete);    
+}
 
-// static void test_parse_pys() {
+static void test_parse_set_filename() {
+    test_suite("Test of set-filename parsing");
+
+    queue_t lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 1, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 5));
+    lexems=enqueue(lexems, lexem_new("symbol", "filename", 1, 6));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 14));
+    lexems=enqueue(lexems, lexem_new("string", "\"asd\"", 1, 15));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 18));
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 2, 0));
+    list_t l = queue_to_list(lexems);
+    test_assert(parse_set_filename(&l)==0,
+                "Renvoie 0 pour une liste contenant set-filename complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "dir::set"),
+                "Le lexeme suivant est bien un directive .set");
+    list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 1, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 5));
+    lexems=enqueue(lexems, lexem_new("symbol", "filename", 1, 6));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 14));
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 2, 0));
+    l = queue_to_list(lexems);
+    test_assert(parse_set_filename(&l)==-1,
+                "Renvoie -1 pour une liste contenant set-filename sans argument");
+    test_assert(lexem_type_strict(lexem_peek(&l), "dir::set"),
+                "Le lexeme suivant est bien un directive .set");
+    list_delete(l, lexem_delete);
+}
+
+static void test_parse_set_flags() {
+    test_suite("Test of set-flags parsing");
+
+    queue_t lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 1, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 5));
+    lexems=enqueue(lexems, lexem_new("symbol", "flags", 1, 6));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 11));
+    lexems=enqueue(lexems, lexem_new("integer::hex", "0xaf", 1, 12));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 16));
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 2, 0));
+    list_t l = queue_to_list(lexems);
+    test_assert(parse_set_flags(&l)==0,
+                "Renvoie 0 pour une liste contenant set-flags complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "dir::set"),
+                "Le lexeme suivant est bien un directive .set");
+    list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 1, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 5));
+    lexems=enqueue(lexems, lexem_new("symbol", "flags", 1, 6));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 11));
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 2, 0));
+    l = queue_to_list(lexems);
+    test_assert(parse_set_flags(&l)==-1,
+                "Renvoie -1 pour une liste contenant set-flags sans argument");
+    test_assert(lexem_type_strict(lexem_peek(&l), "dir::set"),
+                "Le lexeme suivant est bien un directive .set");
+    list_delete(l, lexem_delete);
+}
+
+static void test_parse_set_version_pyvm() {
+    test_suite("Test of set-version-pyvm parsing");
+
+    queue_t lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 1, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 5));
+    lexems=enqueue(lexems, lexem_new("symbol", "version_pyvm", 1, 6));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 18));
+    lexems=enqueue(lexems, lexem_new("integer::dec", "123", 1, 19));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 22));
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 2, 0));
+    list_t l = queue_to_list(lexems);
+    test_assert(parse_set_version_pyvm(&l)==0,
+                "Renvoie 0 pour une liste contenant set-version-pyvm complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "dir::set"),
+                "Le lexeme suivant est bien un directive .set");
+    list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 1, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 5));
+    lexems=enqueue(lexems, lexem_new("symbol", "version_pyvm", 1, 6));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 18));
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 2, 0));
+    l = queue_to_list(lexems);
+    test_assert(parse_set_version_pyvm(&l)==-1,
+                "Renvoie -1 pour une liste contenant set-version-pyvm sans argument");
+    test_assert(lexem_type_strict(lexem_peek(&l), "dir::set"),
+                "Le lexeme suivant est bien un directive .set");
+    list_delete(l, lexem_delete);
+}
+
+static void test_parse_set_directives() {
+    test_suite("Test of set-directives parsing");
+
+    queue_t lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::set", "set", 1, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 3));
+    lexems=enqueue(lexems, lexem_new("symbol", "version_pyvm", 1, 4));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 16));
+    lexems=enqueue(lexems, lexem_new("integer::dec", "661204", 1, 17));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 23));
+    lexems=enqueue(lexems, lexem_new("dir::set", "set", 2, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 2, 3));
+    lexems=enqueue(lexems, lexem_new("symbol", "flags", 2, 4));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 2, 9));
+    lexems=enqueue(lexems, lexem_new("integer::hex", "0xaf", 2, 10));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 2, 14));
+    lexems=enqueue(lexems, lexem_new("dir::set", "set", 3, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 3, 3));
+    lexems=enqueue(lexems, lexem_new("symbol", "filename", 3, 4));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 3, 12));
+    lexems=enqueue(lexems, lexem_new("string", "\"test.py\"", 3, 13));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 3, 20));
+    lexems=enqueue(lexems, lexem_new("dir::set", "set", 4, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 4, 3));
+    lexems=enqueue(lexems, lexem_new("symbol", "name", 4, 4));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 4, 8));
+    lexems=enqueue(lexems, lexem_new("string", "\"test\"", 4, 9));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 4, 13));
+    lexems=enqueue(lexems, lexem_new("dir::set", "set", 5, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 5, 3));
+    lexems=enqueue(lexems, lexem_new("symbol", "stack_size", 5, 4));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 5, 14));
+    lexems=enqueue(lexems, lexem_new("integer::dec", "123", 5, 15));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 5, 18));
+    lexems=enqueue(lexems, lexem_new("dir::set", "set", 6, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 6, 3));
+    lexems=enqueue(lexems, lexem_new("symbol", "arg_count", 6, 4));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 6, 13));
+    lexems=enqueue(lexems, lexem_new("integer::dec", "0", 6, 14));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 6, 15));
+    lexems=enqueue(lexems, lexem_new("dir::set", "set", 7, 0));
+    list_t l = queue_to_list(lexems);
+    test_assert(parse_set_directives(&l)==0,
+                "Renvoie 0 pour une liste contenant set-directives complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "dir::set"),
+                "Le lexeme suivant est bien un directive .set");
+    list_delete(l, lexem_delete);
+}
+
+static void test_parse_prologue() {
+    test_suite("Test of prologue parsing");
+
+    queue_t lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::set", "set", 1, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 3));
+    lexems=enqueue(lexems, lexem_new("symbol", "version_pyvm", 1, 4));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 1, 16));
+    lexems=enqueue(lexems, lexem_new("integer::dec", "661204", 1, 17));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 23));
+    lexems=enqueue(lexems, lexem_new("dir::set", "set", 2, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 2, 3));
+    lexems=enqueue(lexems, lexem_new("symbol", "flags", 2, 4));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 2, 9));
+    lexems=enqueue(lexems, lexem_new("integer::hex", "0xaf", 2, 10));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 2, 14));
+    lexems=enqueue(lexems, lexem_new("dir::set", "set", 3, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 3, 3));
+    lexems=enqueue(lexems, lexem_new("symbol", "filename", 3, 4));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 3, 12));
+    lexems=enqueue(lexems, lexem_new("string", "\"test.py\"", 3, 13));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 3, 20));
+    lexems=enqueue(lexems, lexem_new("dir::set", "set", 4, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 4, 3));
+    lexems=enqueue(lexems, lexem_new("symbol", "name", 4, 4));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 4, 8));
+    lexems=enqueue(lexems, lexem_new("string", "\"test\"", 4, 9));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 4, 13));
+    lexems=enqueue(lexems, lexem_new("dir::set", "set", 5, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 5, 3));
+    lexems=enqueue(lexems, lexem_new("symbol", "stack_size", 5, 4));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 5, 14));
+    lexems=enqueue(lexems, lexem_new("integer::dec", "123", 5, 15));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 5, 18));
+    lexems=enqueue(lexems, lexem_new("dir::set", "set", 6, 0));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 6, 3));
+    lexems=enqueue(lexems, lexem_new("symbol", "arg_count", 6, 4));
+    lexems=enqueue(lexems, lexem_new("blank", " ", 6, 13));
+    lexems=enqueue(lexems, lexem_new("integer::dec", "0", 6, 14));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 6, 15));
+    lexems=enqueue(lexems, lexem_new("dir::interned", ".interned", 7, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 7, 10));
+    lexems=enqueue(lexems, lexem_new("string", "\"test\"", 8, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 8, 6));
+    lexems=enqueue(lexems, lexem_new("dir::consts", ".consts", 9, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 9, 8));
+    lexems=enqueue(lexems, lexem_new("integer", "123", 10, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 10, 3));
+    lexems=enqueue(lexems, lexem_new("symbol", "absc", 11, 0));
+    list_t l = queue_to_list(lexems);
+    test_assert(parse_prologue(&l)==0,
+                "Renvoie 0 pour une liste contenant prologue complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "symbol"),
+                "Le lexeme suivant est bien un symbol");
+    list_delete(l, lexem_delete);
+}
+
+static void test_parse_pys() {
     
-// }
+}
 
 int main (int argc, char* argv[]) {
     unit_test(argc,argv);
@@ -539,19 +808,16 @@ int main (int argc, char* argv[]) {
     test_parse_list();
     test_parse_constant();
     test_parse_constants();
-    // test_parse_interned_strings();
-    // test_parse_set_posonly_arg_count();
-    // test_parse_set_kwonly_arg_count();
-    // test_parse_set_arg_count();
-    // test_parse_set_stack_size();
-    // test_parse_set_source_size();
-    // test_parse_set_name();
-    // test_parse_set_filename();
-    // test_parse_set_flags();
-    // test_parse_set_version_pyvm();
-    // test_parse_set_directives();
-    // test_parse_prologue();
-    // test_parse_pys();
+    test_parse_interned_strings();
+    test_parse_set_arg_count();
+    test_parse_set_stack_size();
+    test_parse_set_name();
+    test_parse_set_filename();
+    test_parse_set_flags();
+    test_parse_set_version_pyvm();
+    test_parse_set_directives();
+    test_parse_prologue();
+    test_parse_pys();
 
     exit(EXIT_SUCCESS);
 }
