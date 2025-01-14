@@ -55,11 +55,14 @@ int parse_set_arg_count (list_t *lexems) {
   
   if ( next_lexem_is(lexems, "dir::set")) {
     lexem_advance(lexems);
-    if ( next_lexem_is(lexems, "arg_count")){
+    if ( next_lexem_is(lexems, "arg_count") && !strcmp(lexem_get_regexp(lexem_peek(lexems)), "arg_count" )) {
       lexem_advance(lexems);
-      if ( next_lexem_is(lexems, "integer::dec")){
+      if ( next_lexem_is(lexems, "integer::dec")) {
+        printf ( " * Found set-arg-count " );
+        lexem_print ( lexem_peek ( lexems ) );
+        printf("\n");
         lexem_advance(lexems);
-        if(-1 == parse_eol(lexems)){
+        if(-1 == parse_eol(lexems)) {
           return -1;
       	}
       	return 0;
@@ -73,6 +76,7 @@ int parse_set_arg_count (list_t *lexems) {
   print_parse_error("Unexpected input", lexems);
   return -1;
 }
+
 /* Directive specific to Python 3.x
 int parse_set_kwonly_arg_count (list_t *lexems){
   printf (" Parsing set-kwonly-arg-count \n " ) ;
