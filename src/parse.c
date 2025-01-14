@@ -96,11 +96,49 @@ int parse_names (list_t *lexems) {
 }
 
 int parse_varnames (list_t *lexems) {
-  return 0;
+    printf( " Parsing varnames \n " );
+  
+  if ( next_lexem_is(lexems, "dir::varnames")) {
+    lexem_advance(lexems);
+    if (-1 == parse_eol(lexems)) {
+      print_parse_error("Missing eol", lexems);
+      return -1;
+    }
+    while(next_lexem_is(lexems, "string")) {
+      lexem_advance(lexems);
+      if(-1 == parse_eol(lexems)){
+        print_parse_error("Missing eol", lexems);
+        return -1;
+      }
+      lexem_advance(lexems);
+      return 0;
+    }
+  }
+  print_parse_error("Unexpected input", lexems);
+  return -1; 
 }
 
 int parse_freevars (list_t *lexems) {
-  return 0;
+  printf( " Parsing freevars \n " );
+  
+  if ( next_lexem_is(lexems, "dir::freevars")) {
+    lexem_advance(lexems);
+    if (-1 == parse_eol(lexems)) {
+      print_parse_error("Missing eol", lexems);
+      return -1;
+    }
+    while(next_lexem_is(lexems, "string")) {
+      lexem_advance(lexems);
+      if(-1 == parse_eol(lexems)){
+        print_parse_error("Missing eol", lexems);
+        return -1;
+      }
+      lexem_advance(lexems);
+      return 0;
+    }
+  }
+  print_parse_error("Unexpected input", lexems);
+  return -1; 
 }
 
 int parse_cellvars (list_t *lexems) {
