@@ -14,6 +14,15 @@
 #include <pyas/parse.h>
 
 int parse_pys (list_t *lexems) {
+  while(-1 == parse_eol(lexems)){
+  return -1;
+  }
+  if(-1 == parse_prologue(lexems)){
+    return-1;
+    if(-1 == parse_code(lexems)){
+    return -1;
+    }
+  }
   return 0;
 }
 
