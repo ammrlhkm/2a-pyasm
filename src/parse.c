@@ -83,16 +83,75 @@ int parse_constants (list_t *lexems) {
   return 0;
 }
 
-int parse_list (list_t *lexems) {
-  return 0;
+// ⟨list⟩ : := {‘brack::left’} ({’blank’} ⟨constant⟩)* [{’blank’}] {‘brack::right’}
+int parse_list (list_t *lexems){
+    printf( " Parsing list \n " );
+  
+    if ( next_lexem_is(lexems, "brack:left")) {
+        lexem_advance(lexems);
+        while(0 == parse_constant(lexems)) {
+                lexem_advance(lexems);
+            }
+        
+        if (next_lexem_is(lexems, "brack::right")) {
+            lexem_advance(lexems);
+            return 0;
+        }
+        print_parse_error("Missing brack::right", lexems);
+        return -1;
+    }
+    print_parse_error("Unexpected input", lexems);
+    return -1;
+
+
 }
 
-int parse_tuple (list_t *lexems) {
-  return 0;
+
+// ⟨tuple⟩ : := {‘paren::left’} ({’blank’} ⟨constant⟩)* [{’blank’}] {‘paren::right’}
+int parse_tuple (list_t *lexems){
+    printf( " Parsing tuple \n " );
+  
+    if ( next_lexem_is(lexems, "paren::left")) {
+        lexem_advance(lexems);
+        while(0 == parse_constant(lexems)) {
+                lexem_advance(lexems);
+            }
+        
+        if (next_lexem_is(lexems, "paren::right")) {
+            lexem_advance(lexems);
+            return 0;
+        }
+        print_parse_error("Missing paren::right", lexems);
+        return -1;
+    }
+    print_parse_error("Unexpected input", lexems);
+    return -1;
+
+
 }
 
 int parse_names (list_t *lexems) {
-  return 0;
+
+    printf( " Parsing names \n " );
+  
+  if ( next_lexem_is(lexems, "dir::names")) {
+    lexem_advance(lexems);
+    if (-1 == parse_eol(lexems)) {
+      print_parse_error("Missing eol", lexems);
+      return -1;
+    }
+    while(next_lexem_is(lexems, "string")) {
+      lexem_advance(lexems);
+      if(-1 == parse_eol(lexems)){
+        print_parse_error("Missing eol", lexems);
+        return -1;
+      }
+      lexem_advance(lexems);
+      return 0;
+    }
+  }
+  print_parse_error("Unexpected input", lexems);
+  return -1;
 }
 
 int parse_varnames (list_t *lexems) {
@@ -236,7 +295,7 @@ int parse_source_line_no (list_t *lexems) {
   print_parse_error( "Unexpected input", lexems );
   return -1;
 }
-
+// ⟨insn⟩ : := {‘insn::0’} | {‘insn::1’} ( {‘integer::dec’} | {‘symbol’} )
 int parse_insn (list_t *lexems) {
   printf ( " Parsing insn \n " );
 
