@@ -30,7 +30,7 @@ static void test_parse_insn() {
     test_suite("Test of insn parsing");
 
     queue_t lexems = list_new();
-    lexems=enqueue(lexems, lexem_new("insn::0", "", 1, 0));
+    lexems=enqueue(lexems, lexem_new("insn::0", "GET_ITEM", 1, 0));
     list_t l = queue_to_list(lexems);
     test_assert(parse_insn(&l)==0,
                 "Renvoie 0 pour une liste contenant insn::0 complet");
@@ -66,7 +66,7 @@ static void test_parse_source_lineno() {
     test_suite("Test of source-lineno parsing");
 
     queue_t lexems = list_new();
-    lexems=enqueue(lexems, lexem_new("dir::line", "", 1, 0));
+    lexems=enqueue(lexems, lexem_new("dir::line", ".line", 1, 0));
     lexems=enqueue(lexems, lexem_new("integer::dec", "123", 1, 10));
     lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
     list_t l = queue_to_list(lexems);
@@ -77,7 +77,7 @@ static void test_parse_source_lineno() {
     list_delete(l, lexem_delete);
 
     lexems = list_new();
-    lexems=enqueue(lexems, lexem_new("dir::line", "", 1, 0));
+    lexems=enqueue(lexems, lexem_new("dir::line", ".line", 1, 0));
     lexems=enqueue(lexems, lexem_new("symbol", "asd", 1, 10));
     lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
     lexems=enqueue(lexems, lexem_new("number::uint", "123", 3, 0));
@@ -115,13 +115,98 @@ static void test_parse_label() {
     list_delete(l, lexem_delete);
 }
 
-// static void test_parse_assembly_line() {
-    
-// }
+static void test_parse_assembly_line() {
+    test_suite("Test of assembly-line parsing");
 
-// static void test_parse_code() {
-    
-// }
+    queue_t lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("insn::0", "PRINT_ITEM", 1, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 10));
+    list_t l = queue_to_list(lexems);
+    test_assert(parse_assembly_line(&l)==0,
+                "Renvoie 0 pour une liste contenant assembly line complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "newline"),
+                "Le lexeme suivant est bien un newline");
+    list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::line", ".line", 1, 0));
+    lexems=enqueue(lexems, lexem_new("blank::skip", " ", 1, 5));
+    lexems=enqueue(lexems, lexem_new("integer::dec", "123", 1, 6));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 8));
+    l = queue_to_list(lexems);
+    test_assert(parse_assembly_line(&l)==0,
+                "Renvoie 0 pour une liste contenant assembly line complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "newline"),
+                "Le lexeme suivant est bien un newline");
+    list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("symbol", "asd", 1, 0));
+    lexems=enqueue(lexems, lexem_new("blank::skip", "  ", 1, 3));
+    lexems=enqueue(lexems, lexem_new("colon", ":", 1, 5));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 6));
+    l = queue_to_list(lexems);
+    test_assert(parse_assembly_line(&l)==0,
+                "Renvoie 0 pour une liste contenant label complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "newline"),
+                "Le lexeme suivant est bien un newline");
+    list_delete(l, lexem_delete);
+}
+
+static void test_parse_code() {
+    test_suite("Test of code parsing");
+
+    queue_t lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::text", ".text", 1, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 5));
+    lexems=enqueue(lexems, lexem_new("insn::0", "", 2, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 2, 10));
+    lexems=enqueue(lexems, lexem_new("dir::set", ".set", 3, 0));
+
+    list_t l = queue_to_list(lexems);
+    test_assert(parse_code(&l)==0,
+                "Renvoie 0 pour une liste contenant code complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "dir::set"),
+                "Le lexeme suivant est bien un directive .set");
+    list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::text", ".text", 1, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 5));
+    lexems=enqueue(lexems, lexem_new("insn::0", "", 2, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 2, 10));
+    lexems=enqueue(lexems, lexem_new("symbol", "asd", 3, 0));
+    lexems=enqueue(lexems, lexem_new("blank::skip", "  ", 3, 3));
+    lexems=enqueue(lexems, lexem_new("colon", ":", 3, 5));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 3, 6));
+    lexems=enqueue(lexems, lexem_new("dir::line", ".line", 4, 0));
+    lexems=enqueue(lexems, lexem_new("blank::skip", " ", 4, 5));
+    lexems=enqueue(lexems, lexem_new("integer::dec", "123", 4, 6));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 4, 9));
+    lexems=enqueue(lexems, lexem_new("dir::text", ".text", 5, 0));
+    l = queue_to_list(lexems);
+    test_assert(parse_code(&l)==0,
+                "Renvoie 0 pour une liste contenant code complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "dir::text"),
+                "Le lexeme suivant est bien un directive .text");
+    list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::text", ".text", 1, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 5));
+    lexems=enqueue(lexems, lexem_new("insn::0", "", 2, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 2, 10));
+    lexems=enqueue(lexems, lexem_new("symbol", "asd", 3, 0));
+    lexems=enqueue(lexems, lexem_new("blank::skip", "  ", 3, 3));
+    lexems=enqueue(lexems, lexem_new("colon", ":", 3, 5));
+    lexems=enqueue(lexems, lexem_new("symbol", "ab", 3, 6));
+    l = queue_to_list(lexems);
+    test_assert(parse_code(&l)==-1,
+                "Renvoie -1 pour une liste contenant code sans newline");
+    test_assert(lexem_type_strict(lexem_peek(&l), "symbol"),
+                "Le lexeme suivant est bien un symbole");
+    list_delete(l, lexem_delete);
+}
 
 // static void test_parse_cellvars() {
     
@@ -214,8 +299,8 @@ int main (int argc, char* argv[]) {
     test_parse_insn();
     test_parse_source_lineno();
     test_parse_label();
-    // test_parse_assembly_line();
-    // test_parse_code();
+    test_parse_assembly_line();
+    test_parse_code();
     // test_parse_cellvars();
     // test_parse_freevars();
     // test_parse_varnames();

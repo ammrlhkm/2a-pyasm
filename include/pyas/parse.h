@@ -97,7 +97,7 @@ int parse_source_line_no (list_t *lexems);
 // ⟨insn⟩ : := {‘insn::0’} | {‘insn::1’} ( {‘integer::dec’} | {‘symbol’} )
 int parse_insn (list_t *lexems);
 
-// ⟨eol⟩ : := ([{‘blank’}] [{‘comment’}] {‘newline’} [{’blank’}])*
+// ⟨eol⟩ : := ([{‘blank’}] [{‘comment’}] {‘newline’} [{’blank’}])+
 int parse_eol (list_t *lexems);
 
 pyobj_t parse (list_t *lexems);

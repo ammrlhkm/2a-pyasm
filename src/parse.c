@@ -132,26 +132,31 @@ int parse_code (list_t *lexems) {
   if ( next_lexem_is(lexems, "dir::text")) {
     lexem_advance(lexems);
     if (-1 == parse_eol(lexems)) {
-      print_parse_error("Missing eol", lexems);
       return -1;
     }
 
     while(0 == parse_assembly_line(lexems)) {
-      lexem_advance(lexems);
       if(-1 == parse_eol(lexems)){
-        print_parse_error("Missing eol", lexems);
         return -1;
       }
-      lexem_advance(lexems);
-      return 0;
     }
+    return 0;
   }
   print_parse_error("Unexpected input", lexems);
   return -1;
 }
 
 int parse_assembly_line (list_t *lexems) {
-  return 0;
+  printf( " Parsing assembly-line \n " );
+
+  if ( 0 == parse_insn(lexems) ) {
+    return 0;
+  } else if ( 0 == parse_source_line_no(lexems) ) {
+    return 0;
+  } else  if ( 0 == parse_label(lexems) ) {
+    return 0;
+  }
+  return -1;
 }
 
 int parse_label (list_t *lexems) {
@@ -161,16 +166,16 @@ int parse_label (list_t *lexems) {
     lexem_advance ( lexems );
 
       if ( next_lexem_is ( lexems , "colon" ) ) {
-          printf ( " * Found label \n " );
+          printf ( " * Found label " );
           lexem_print( lexem_peek( lexems ) );
           printf("\n");
           lexem_advance ( lexems );
           return 0;
       }
-      print_parse_error( " Missing colon ", lexems );
+      print_parse_error( "Missing colon", lexems );
       return -1;
   }
-  print_parse_error( " Unexpected input ",lexems ) ;
+  print_parse_error( "Unexpected input",lexems ) ;
   return -1;
 }
 
@@ -181,16 +186,16 @@ int parse_source_line_no (list_t *lexems) {
     lexem_advance ( lexems );
 
     if ( next_lexem_is ( lexems , "integer::dec" ) ) {
-      printf ( " * Found source-line-no \n " );
+      printf ( " * Found source-line-no " );
       lexem_print ( lexem_peek ( lexems ) );
       printf("\n");
       lexem_advance ( lexems );
       return 0;
     }
-    print_parse_error( " Missing decimal integer ", lexems );
+    print_parse_error( "Missing decimal integer", lexems );
     return -1;
   }
-  print_parse_error( " Unexpected input ", lexems );
+  print_parse_error( "Unexpected input", lexems );
   return -1;
 }
 
@@ -212,21 +217,26 @@ int parse_insn (list_t *lexems) {
       lexem_advance( lexems );
       return 0;
     }
-    print_parse_error( " Missing one argument", lexems );
+    print_parse_error( "Missing one argument", lexems );
     return -1;
   }
-  print_parse_error( " Unexpected input", lexems );
+  print_parse_error( "Unexpected input", lexems );
   return -1;   
 }
 
 int parse_eol (list_t *lexems) {
 	printf( "Parsing eol\n" );
 
-	while( next_lexem_is( lexems, "newline" ) ) {
+  if(next_lexem_is( lexems, "newline" )) {
     printf( " * Found eol \n " );
     lexem_advance( lexems );
-	}
-  return 0;
+  	while( next_lexem_is( lexems, "newline" ) ) {
+      lexem_advance( lexems );
+    }
+    return 0;
+  }
+  print_parse_error( "Missing one newline", lexems);
+  return -1;
 }
 
 pyobj_t parse (list_t *lexems) {
