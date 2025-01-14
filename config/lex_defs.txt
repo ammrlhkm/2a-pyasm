@@ -26,9 +26,9 @@ paren::right       )
 brack::left        \[
 brack::right       \]
 string             ""?^"*"
-pycst::None        [Nn][Oo][Nn][Ee]
-pycst::True        [Tt][Rr][Uu][Ee]
-pyscst::False      [Ff][Aa][Ll][Ss][Ee]
+pycst::None        None
+pycst::True        True
+pyscst::False      False
 
 
 # Mnemoniques jeu instruction du bytecode avec 0 ou 1 paramètre
