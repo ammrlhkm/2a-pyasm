@@ -14,21 +14,40 @@
 #include <pyas/parse.h>
 
 int parse_pys (list_t *lexems) {
-  while(-1 == parse_eol(lexems)){
-  return -1;
-  }
+  while( 0== parse_eol(lexems));
   if(-1 == parse_prologue(lexems)){
     return-1;
-    if(-1 == parse_code(lexems)){
+  }
+  if(-1 == parse_code(lexems)){
     return -1;
-    }
   }
   return 0;
 }
 
-int parse_prologue (list_t *lexems) {
-  return 0;
+// ⟨prologue⟩ : := ⟨set-directives⟩ ⟨interned-strings⟩ ⟨constants⟩ [⟨names⟩] [⟨varnames⟩] [⟨freevars⟩] [⟨cellvars⟩]
+int parse_prologue (list_t *lexems){
+    printf (" Parsing prologue\n " ) ;
+
+    if ( -1 == parse_set_directives(lexems) ) {
+        return -1;
+    }
+
+    if ( -1 == parse_interned_strings(lexems) ) {
+        return -1;
+    }
+
+    if ( -1 == parse_constants(lexems) ) {
+        return -1;
+    }
+
+    if (parse_names(lexems) );
+    if (parse_varnames(lexems) );
+    if (parse_freevars(lexems) ) ;
+    if (parse_cellvars(lexems) );
+
+    return 0;
 }
+
 
 // ⟨set-directives⟩ : := ⟨set-version-pyvm⟩ ⟨set-flags⟩ ⟨set-filename⟩ ⟨set-name⟩ [⟨set-source-size⟩] ⟨set-stack-size⟩ ⟨set-arg-count⟩ [set-kwonly-arg-count] [set-posonly-arg-count]
 int parse_set_directives (list_t *lexems){
