@@ -240,7 +240,6 @@ int parse_varnames (list_t *lexems) {
       if(-1 == parse_eol(lexems)){
         return -1;
       }
-      lexem_advance(lexems);
       return 0;
     }
   }
