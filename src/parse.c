@@ -53,9 +53,37 @@ int parse_set_arg_count (list_t *lexems) {
   return 0;
 }
 
-int parse_set_kwonly_arg_count (list_t *lexems) {
-  return 0;
+// ⟨set-kwonly-arg-count⟩ : := {‘dir::set’} {‘blank’} {‘kwonly_arg_count’} {‘blank’} {‘integer::dec’} ⟨eol⟩
+int parse_set_kwonly_arg_count (list_t *lexems){
+
+  printf (" Parsing set-kwonly-arg-count \n " ) ;
+
+    if ( next_lexem_is ( lexems , "dir::set" ) ) {
+        lexem_advance ( lexems );
+
+        if ( next_lexem_is ( lexems , "kwonly_arg_count" ) ) {
+            lexem_advance ( lexems );
+
+            if ( next_lexem_is ( lexems , "integer::dec" ) ) {
+                printf ( " * Found source-line-no " );
+                lexem_print ( lexem_peek ( lexems ) );
+                printf("\n");
+                lexem_advance ( lexems );
+                    if(-1 == parse_eol(lexems)){
+                          return -1;
+                    }
+                return 0;
+            }
+            print_parse_error( "Missing decimal integer", lexems );
+            return -1;
+        }
+        print_parse_error( "Missing kwonly arg count", lexems );
+        return -1;
+    }
+    print_parse_error( "Unexpected input", lexems );
+    return -1;   
 }
+
 
 int parse_set_posonly_arg_count (list_t *lexems) {
   printf ( " Parsing set_posonly_arg_count \n " ) ;
