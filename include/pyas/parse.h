@@ -29,7 +29,7 @@ int parse_prologue (list_t *lexems);
 int parse_set_directives (list_t *lexems);
 
 // ⟨set-version-pyvm⟩ : := {‘dir::set’} {‘blank’} {‘version_pyvm’} {‘blank’} {‘integer::dec’} ⟨eol⟩
-int parse_version_pyvm (list_t *lexems);
+int parse_set_version_pyvm (list_t *lexems);
 
 // ⟨set-flags⟩ : := {‘dir::set’} {‘blank’} {‘flags’} {‘blank’} {‘integer::hex’} ⟨eol⟩
 int parse_set_flags (list_t *lexems);
@@ -41,16 +41,16 @@ int parse_set_filename (list_t *lexems);
 int parse_set_name (list_t *lexems);
 
 // ⟨set-source-size⟩ : := {‘dir::set’} {‘blank’} {‘source_size’} {‘blank’} {‘integer::dec’} ⟨eol⟩
-int parse_set_source_size (list_t *lexems);
+// int parse_set_source_size (list_t *lexems);  // Directive specific to Python 3.x
 
 // ⟨set-stack-size⟩ : := {‘dir::set’} {‘blank’} {‘stack_size’} {‘blank’} {‘integer::dec’} ⟨eol⟩
 int parse_set_stack_size (list_t *lexems);
 
 // ⟨set-arg-count⟩ : := {‘dir::set’} {‘blank’} {‘arg_count’} {‘blank’} {‘integer::dec’} ⟨eol⟩
-int parse_set_arg_count (list_t *lexems);
+// int parse_set_arg_count (list_t *lexems);    // Directive specific to Python 3.x
 
 // ⟨set-kwonly-arg-count⟩ : := {‘dir::set’} {‘blank’} {‘kwonly_arg_count’} {‘blank’} {‘integer::dec’} ⟨eol⟩
-int parse_set_kwonly_arg_count (list_t *lexems);
+// int parse_set_kwonly_arg_count (list_t *lexems); // Directive specific to Python 3.x
 
 // ⟨set-posonly-arg-count⟩ : := {‘dir::set’} {‘blank’} {‘posonly_arg_count’} {‘blank’} {‘integer::dec’} ⟨eol⟩
 int parse_set_posonly_arg_count (list_t *lexems);
