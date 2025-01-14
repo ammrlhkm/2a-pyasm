@@ -55,7 +55,7 @@ int parse_set_arg_count (list_t *lexems) {
   
   if ( next_lexem_is(lexems, "dir::set")) {
     lexem_advance(lexems);
-    if ( next_lexem_is(lexems, "arg_count") && !strcmp(lexem_get_regexp(lexem_peek(lexems)), "arg_count" )) {
+    if ( next_lexem_is(lexems, "symbol") && !strcmp(lexem_get_regexp(lexem_peek(lexems)), "arg_count" )) {
       lexem_advance(lexems);
       if ( next_lexem_is(lexems, "integer::dec")) {
         printf ( " * Found set-arg-count " );
