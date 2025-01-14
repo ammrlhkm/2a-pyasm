@@ -115,15 +115,13 @@ lexem_t lexem_advance(list_t *lexems){
   }
 
   // Supprime le lexeme utile de la liste
-  else{  
-    while(strcmp(lexem_get_type(list_first(*lexems)),lexem_get_type(current))!=0){
-      *lexems = list_del_first(*lexems,lexem_delete);
-    }
+  while(strcmp(lexem_get_type(list_first(*lexems)),lexem_get_type(current))!=0){
     *lexems = list_del_first(*lexems,lexem_delete);
-
-
-    return current; // Retourne de lexeme utile
   }
+  lexem_t utile=lexem_new(lexem_get_type(current),lexem_get_regexp(current),lexem_get_line(current),lexem_get_column(current));
+  *lexems = list_del_first(*lexems,lexem_delete);
+
+  return utile; // Retourne le lexeme utile
 }
 
  int next_lexem_is(list_t *lexems, char *type){
