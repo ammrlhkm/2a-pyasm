@@ -91,11 +91,11 @@ lexem_t lexem_peek(list_t *lexems){
   while(current){
     //Si blanc ou commentaire on filtre = ignorés
     if(strcmp(lexem_get_regexp(current)," ") || strcmp(lexem_get_regexp(current),"\t")){
-      // Donner son type blank::skip
-      current->type = "blank::skip";
+      // Donner son type blank
+      current->type = "blank";
     }else if(strcmp(lexem_get_regexp(current),"#")){
-      // Donner son type comment::skip
-      current->type = "comment::skip";
+      // Donner son type comment
+      current->type = "comment";
     }
     else{
       return current; // Si le lexeme est utile on le retourne
