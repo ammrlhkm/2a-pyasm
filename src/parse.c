@@ -57,56 +57,55 @@ int parse_set_kwonly_arg_count (list_t *lexems) {
   return 0;
 }
 
-/*⟨set-posonly-arg-count⟩ : := {‘dir::set’} {‘blank’} {‘posonly_arg_count’}
-{‘blank’} {‘integer::dec’} ⟨eol⟩*/
-
 int parse_set_posonly_arg_count (list_t *lexems) {
   printf ( " Parsing set_posonly_arg_count \n " ) ;
     
   if ( next_lexem_is(lexems, "dir::set")) {
     lexem_advance(lexems);
-    if ( next_lexem_is(lexems,"blank")){
+    if ( next_lexem_is(lexems, "posonly_arg_count")){
       lexem_advance(lexems);
-      if ( next_lexem_is(lexems, "posonly_arg_count")){
+      if ( next_lexem_is(lexems, "integer::dec")){
         lexem_advance(lexems);
-        if( next_lexem_is(lexems, "blank")){
-          lexem_advance(lexems);
-          if ( next_lexem_is(lexems, "integer::dec")){
-            lexem_advance(lexems);
-            if(-1 == parse_eol(lexems)){
-              return -1;
-      	    }
-      	  }
-      	}
+        if(-1 == parse_eol(lexems)){
+          return -1;
+        }
+        return 0;
       }
+      print_parse_error("Missing decimal integer", lexems);
+      return -1;
     }
+    print_parse_error("Missing posonly_arg_count", lexems);
+    return -1;
   }
-  return 0;
+  print_parse_error("Unexpected input", lexems);
+  return -1;
 }
 
 int parse_interned_strings (list_t *lexems) {
   printf ( " Parsing interned-strings \n " ) ;
 
   if ( next_lexem_is ( lexems , "dir::interned" ) ) {
-      lexem_advance ( lexems );
-      if ( -1 == parse_eol ( lexems ) ) {
-              return -1;
-      }
-  }
-  while (next_lexem_is(lexems,"string")){
+    lexem_advance ( lexems );
+    if ( -1 == parse_eol ( lexems ) ) {
+      return -1;
+    }
+
+    while (next_lexem_is(lexems,"string")){
       lexem_advance ( lexems ) ;
       if ( 1 == parse_eol ( lexems ) ) {
-              return -1;
+        return -1;
       }
+    }
+    return 0;
   }
-  return 0;
+  print_parse_error ( "Unexpected input", lexems ) ;
+  return -1;
 }
 
-// ⟨constants⟩ : := {‘dir::consts’} ⟨eol⟩ ( ⟨constant⟩ ⟨eol⟩ )*
 int parse_constants (list_t *lexems){
-    printf( " Parsing constants \n " );
+  printf( " Parsing constants \n " );
 
-    if ( next_lexem_is(lexems, "dir::consts")) {
+  if ( next_lexem_is(lexems, "dir::consts")) {
     lexem_advance(lexems);
     if (-1 == parse_eol(lexems)) {
       return -1;
@@ -122,33 +121,35 @@ int parse_constants (list_t *lexems){
   print_parse_error("Unexpected input", lexems);
   return -1;
 }
-// ⟨constant⟩ : := {‘integer’} | {‘float’} | {‘string’} | {‘pycst’} | ⟨tuple⟩
+
 int parse_constant (list_t *lexems){
-    printf( " Parsing constant \n " );
+  printf( " Parsing constant \n " );
 
-    if ( next_lexem_is(lexems, "integer") ) {
-        return 0;
-    } else if ( next_lexem_is(lexems, "float") ) {
-        return 0;
-    } else if ( next_lexem_is(lexems, "string") ) {
-        return 0;
-    } else if ( next_lexem_is(lexems, "pycst") ) {
-        return 0;
-    } else  if ( 0 == parse_tuple(lexems) ) {
-        return 0;
-    }
-    return -1;
+  if ( next_lexem_is(lexems, "integer") ) {
+    lexem_advance(lexems);
+    return 0;
+  } else if ( next_lexem_is(lexems, "float") ) {
+    lexem_advance(lexems);
+    return 0;
+  } else if ( next_lexem_is(lexems, "string") ) {
+    lexem_advance(lexems);
+    return 0;
+  } else if ( next_lexem_is(lexems, "pycst") ) {
+    lexem_advance(lexems);
+    return 0;
+  } else  if ( 0 == parse_tuple(lexems) ) {
+    return 0;
+  }
+  print_parse_error("Unexpected input", lexems);
+  return -1;
 }
-
 
 int parse_list (list_t *lexems){
   printf( " Parsing list \n " );
 
-  if ( next_lexem_is(lexems, "brack:left")) {
+  if ( next_lexem_is(lexems, "brack::left")) {
       lexem_advance(lexems);
-      while(0 == parse_constant(lexems)) {
-              lexem_advance(lexems);
-          }
+      while(0 == parse_constant(lexems));
       
       if (next_lexem_is(lexems, "brack::right")) {
           lexem_advance(lexems);
@@ -166,10 +167,8 @@ int parse_tuple (list_t *lexems){
 
   if ( next_lexem_is(lexems, "paren::left")) {
       lexem_advance(lexems);
-      while(0 == parse_constant(lexems)) {
-              lexem_advance(lexems);
-          }
-      
+      while(0 == parse_constant(lexems));     
+
       if (next_lexem_is(lexems, "paren::right")) {
           lexem_advance(lexems);
           return 0;
@@ -200,7 +199,6 @@ int parse_names (list_t *lexems) {
   print_parse_error("Unexpected input", lexems);
   return -1;
 }
-
 int parse_varnames (list_t *lexems) {
     printf( " Parsing varnames \n " );
   
@@ -214,8 +212,9 @@ int parse_varnames (list_t *lexems) {
       if(-1 == parse_eol(lexems)){
         return -1;
       }
+      lexem_advance(lexems);
+      return 0;
     }
-    return 0;
   }
   print_parse_error("Unexpected input", lexems);
   return -1; 
