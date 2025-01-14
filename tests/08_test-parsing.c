@@ -324,21 +324,151 @@ static void test_parse_names() {
     list_delete(l, lexem_delete);
 }
 
-// static void test_parse_tuple() {
-    
-// }
+static void test_parse_tuple() {
+    test_suite("Test of tuple parsing");
 
-// static void test_parse_list() {
-    
-// }
+    queue_t lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("paren::left", "(", 1, 0));
+    lexems=enqueue(lexems, lexem_new("integer::dec", "123", 1, 1));
+    lexems=enqueue(lexems, lexem_new("paren::right", ")", 1, 4));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 5));
+    list_t l = queue_to_list(lexems);
+    test_assert(parse_tuple(&l)==0,
+                "Renvoie 0 pour une liste contenant tuple complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "newline"),
+                "Le lexeme suivant est bien un newline");
+    list_delete(l, lexem_delete);
 
-// static void test_parse_constant() {
-    
-// }
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("paren::left", "(", 1, 0));
+    lexems=enqueue(lexems, lexem_new("integer::dec", "123", 1, 1));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 4));
+    l = queue_to_list(lexems);
+    test_assert(parse_tuple(&l)==-1,
+                "Renvoie -1 pour une liste contenant tuple sans paren::right");
+    test_assert(lexem_type_strict(lexem_peek(&l), "newline"),
+                "Le lexeme suivant est bien un newline");
+    list_delete(l, lexem_delete);
+}
 
-// static void test_parse_constants() {
-    
-// }
+static void test_parse_list() {
+    test_suite("Test of list parsing");
+
+    queue_t lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("brack::left", "[", 1, 0));
+    lexems=enqueue(lexems, lexem_new("integer::dec", "123", 1, 1));
+    lexems=enqueue(lexems, lexem_new("brack::right", "]", 1, 4));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 5));
+    list_t l = queue_to_list(lexems);
+    test_assert(parse_list(&l)==0,
+                "Renvoie 0 pour une liste contenant list complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "newline"),
+                "Le lexeme suivant est bien un newline");
+    list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("brack::left", "[", 1, 0));
+    lexems=enqueue(lexems, lexem_new("integer::dec", "123", 1, 1));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 4));
+    l = queue_to_list(lexems);
+    test_assert(parse_list(&l)==-1,
+                "Renvoie -1 pour une liste contenant tuple sans brack::right");
+    test_assert(lexem_type_strict(lexem_peek(&l), "newline"),
+                "Le lexeme suivant est bien un newline");
+    list_delete(l, lexem_delete);
+}
+
+static void test_parse_constant() {
+    test_suite("Test of constant parsing");
+
+    queue_t lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("integer", "123", 1, 0));
+    list_t l = queue_to_list(lexems);
+    test_assert(parse_constant(&l)==0,
+                "Renvoie 0 pour une liste contenant integer complet");
+    test_assert(list_is_empty(l),
+                "La liste est vide après avoir trouvé integer");
+    list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("float", "123.456", 1, 0));
+    l = queue_to_list(lexems);
+    test_assert(parse_constant(&l)==0,
+                "Renvoie 0 pour une liste contenant float complet");
+    test_assert(list_is_empty(l),
+                "La liste est vide après avoir trouvé float");
+    list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("string", "asd", 1, 0));
+    l = queue_to_list(lexems);
+    test_assert(parse_constant(&l)==0,
+                "Renvoie 0 pour une liste contenant string complet");
+    test_assert(list_is_empty(l),
+                "La liste est vide après avoir trouvé string");
+    list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("pycst", "None", 1, 0));
+    l = queue_to_list(lexems);
+    test_assert(parse_constant(&l)==0,
+                "Renvoie 0 pour une liste contenant pycst complet");
+    test_assert(list_is_empty(l),
+                "La liste est vide après avoir trouvé pycst");
+    list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("paren::left", "(", 1, 0));
+    lexems=enqueue(lexems, lexem_new("integer::dec", "123", 1, 1));
+    lexems=enqueue(lexems, lexem_new("paren::right", ")", 1, 4));
+    l = queue_to_list(lexems);
+    test_assert(parse_constant(&l)==0,
+                "Renvoie 0 pour une liste contenant tuple complet");
+    test_assert(list_is_empty(l),
+                "La liste est vide après avoir trouvé tuple");
+    list_delete(l, lexem_delete);
+}
+
+static void test_parse_constants() {
+    test_suite("Test of constants parsing");
+
+    queue_t lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::consts", ".constants", 1, 0));
+    lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 10));
+    lexems=enqueue(lexems, lexem_new("integer", "123", 1, 10));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
+    lexems=enqueue(lexems, lexem_new("symbol", "abc", 3, 0));
+    list_t l = queue_to_list(lexems);
+    test_assert(parse_constants(&l)==0,
+                "Renvoie 0 pour une liste contenant constants complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "symbol"),
+                "Le lexeme suivant est bien un symbol");
+    list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::consts", ".constants", 1, 0));
+    lexems=enqueue(lexems, lexem_new("float", "123.456", 1, 10));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
+    lexems=enqueue(lexems, lexem_new("symbol", "asd", 3, 0));
+    l = queue_to_list(lexems);
+    test_assert(parse_constants(&l)==0,
+                "Renvoie 0 pour une liste contenant constants complet");
+    test_assert(lexem_type_strict(lexem_peek(&l), "symbol"),
+                "Le lexeme suivant est bien un symbol");
+    list_delete(l, lexem_delete);
+
+    lexems = list_new();
+    lexems=enqueue(lexems, lexem_new("dir::consts", ".constants", 1, 0));
+    lexems=enqueue(lexems, lexem_new("string", "asd", 1, 10));
+    lexems=enqueue(lexems, lexem_new("newline", "\n\n", 1, 13));
+    lexems=enqueue(lexems, lexem_new("pycst", "None", 3, 0));
+    l = queue_to_list(lexems);
+    test_assert(parse_constants(&l)==-1,
+                "Renvoie -1 pour une liste contenant constants sans eol");
+    test_assert(lexem_type_strict(lexem_peek(&l), "pycst"),
+                "Le lexeme suivant est bien un pycst");
+    list_delete(l, lexem_delete);
+}
 
 // static void test_parse_interned_strings() {
     
@@ -405,10 +535,10 @@ int main (int argc, char* argv[]) {
     test_parse_freevars();
     test_parse_varnames();
     test_parse_names();
-    // test_parse_tuple();
-    // test_parse_list();
-    // test_parse_constant();
-    // test_parse_constants();
+    test_parse_tuple();
+    test_parse_list();
+    test_parse_constant();
+    test_parse_constants();
     // test_parse_interned_strings();
     // test_parse_set_posonly_arg_count();
     // test_parse_set_kwonly_arg_count();
