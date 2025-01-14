@@ -84,7 +84,7 @@ printf (" Parsing set-flags \n " ) ;
         if ( next_lexem_is ( lexems , "flags" ) ) {
             lexem_advance ( lexems );
 
-            if ( next_lexem_is ( lexems , "integer::hex" ) ) {
+            if ( next_lexem_is ( lexems , "integer::hex" ) && !strcmp( lexem_get_regexp( lexem_peek(lexems)), "flags")) {
                 printf ( " * Found set-flags " );
                 lexem_print ( lexem_peek ( lexems ) );
                 printf("\n");
@@ -114,7 +114,7 @@ int parse_set_filename (list_t *lexems){
         if ( next_lexem_is ( lexems , "filename" ) ) {
             lexem_advance ( lexems );
 
-            if ( next_lexem_is ( lexems , "string" ) ) {
+            if ( next_lexem_is ( lexems , "string" )&& !strcmp( lexem_get_regexp( lexem_peek(lexems)), "filname") ) {
                 printf ( " * Found set-filename " );
                 lexem_print ( lexem_peek ( lexems ) );
                 printf("\n");
@@ -144,7 +144,7 @@ int parse_set_name (list_t *lexems){
         if ( next_lexem_is ( lexems , "name" ) ) {
             lexem_advance ( lexems );
 
-            if ( next_lexem_is ( lexems , "string" ) ) {
+            if ( next_lexem_is ( lexems , "string" )&& !strcmp( lexem_get_regexp( lexem_peek(lexems)), "name") ) {
                 printf ( " * Found set-name " );
                 lexem_print ( lexem_peek ( lexems ) );
                 printf("\n");
@@ -172,7 +172,7 @@ int parse_set_source_size (list_t *lexems){
         if ( next_lexem_is ( lexems , "source_size" ) ) {
             lexem_advance ( lexems );
 
-            if ( next_lexem_is ( lexems , "integer::dec" ) ) {
+            if ( next_lexem_is ( lexems , "integer::dec" ) && !strcmp( lexem_get_regexp( lexem_peek(lexems)), "source_size")) {
                 printf ( " * Found set-source-size " );
                 lexem_print ( lexem_peek ( lexems ) );
                 printf("\n");
@@ -203,7 +203,7 @@ printf (" Parsing set-stack-size \n " ) ;
         if ( next_lexem_is ( lexems , "stack_size" ) ) {
             lexem_advance ( lexems );
 
-            if ( next_lexem_is ( lexems , "integer::dec" ) ) {
+            if ( next_lexem_is ( lexems , "integer::dec" ) && !strcmp( lexem_get_regexp( lexem_peek(lexems)), "stack_size")) {
                 printf ( " * Found set-stack-size " );
                 lexem_print ( lexem_peek ( lexems ) );
                 printf("\n");
