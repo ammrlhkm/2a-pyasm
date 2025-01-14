@@ -55,19 +55,23 @@ static void test_lexem_advance() {
 
     lexem_t l2=lexem_new("newline"," ",6,15);
     lexems=list_add_first(l2,lexems);
+    lexem_t t1=lexem_advance(&lexems);
     test_oracle_start(stdout);
-    lexem_print(lexem_advance(&lexems));
+    lexem_print(t1);
     test_oracle_check("Renvoie le prochain lexeme utile lorsqu'il est en tête","[6:15:newline]  ");
     test_assert(list_length(lexems)==1,"Le lexeme utile est extrait de la liste");
+    lexem_delete(t1);
 
     lexem_t l3=lexem_new("newline"," ",6,15);
     lexem_t l4=lexem_new("comment","# Hello World !",6,0);
     lexems=list_add_first(l3,lexems);
     lexems=list_add_first(l4,lexems);
+    lexem_t t2=lexem_advance(&lexems);
     test_oracle_start(stdout);
-    lexem_print(lexem_advance(&lexems));
+    lexem_print(t2);
     test_oracle_check("Renvoie le prochain lexeme utile lorsqu'il n'est pas en tête","[6:15:newline]  ");
     test_assert(list_length(lexems)==1,"Le lexeme utile et les inutiles d'avant sont extraits de la liste");
+    lexem_delete(t2);
 
     lexem_t l5=lexem_new("newline"," ",6,15);
     lexem_t l6=lexem_new("comment","# Hello World !",6,0);
@@ -79,17 +83,21 @@ static void test_lexem_advance() {
     lexems=list_add_first(l7,lexems);
     lexems=list_add_first(l8,lexems);
     lexems=list_add_first(l9,lexems);
+    lexem_t t3=lexem_advance(&lexems);
     test_oracle_start(stdout);
-    lexem_print(lexem_advance(&lexems));
+    lexem_print(t3);
     test_oracle_check("Renvoie le prochain lexeme utile lorsqu'il y'en a plusieurs",
                         "[5:0:symbol] LOAD_CONST");
     test_assert(list_length(lexems)==5,"Uniquement le premier lexeme utile est extrait");
+    lexem_delete(t3);
+    lexem_t t4=lexem_advance(&lexems);
     test_oracle_start(stdout);
-    lexem_print(lexem_advance(&lexems));
+    lexem_print(t4);
     test_oracle_check("Renvoie le prochain lexeme utile lorsqu'il y'en a plusieurs",
                         "[5:11:newline]  ");
     test_assert(list_length(lexems)==3,"Le premier lexeme utile  et les inutiles d'avant sont extraits");
-    
+    lexem_delete(t4);
+
     list_delete(lexems,lexem_delete);
 }
 
