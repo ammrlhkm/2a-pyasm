@@ -913,23 +913,35 @@ static void test_parse_pys() {
 static void test_parse_filepys() {
     test_suite("Test of parsing with file.pys");
 
-    list_t l = lex("config/lex_defs.txt", "test-data/parse-unit-test/simple_code.pys");
+    list_t l = lex("config/lex_defs.txt", "test-data/parse-unit-test/code_simple.pys");
     test_assert(parse_pys(&l)==0,
                 "Renvoie 0 pour une liste contenant file.pys complet");
     test_assert(list_is_empty(l),
                 "Le lexeme suivant est bien vide");
     list_delete(l, lexem_delete);
 
-    // BUG : Fichier avec erreur --> renvoyer 0 au lieu de -1 (n'arrive pas à différencier l'absence d'un lexem et un lexem invalide)
-    l = lex("config/lex_defs.txt", "test-data/parse-unit-test/simple_code_with_error.pys");
+    l = lex("config/lex_defs.txt", "test-data/parse-unit-test/code_simple_with_error_l32_c5.pys");
     test_assert(parse_pys(&l)==-1,
                 "Renvoie -1 pour une liste line sans integer");
     test_assert(lexem_type_strict(lexem_peek(&l), "newline"),
                 "Le lexeme suivant est bien un eol");
+    list_delete(l, lexem_delete);
     test_oracle_start(stderr);
-    l = lex("config/lex_defs.txt", "test-data/parse-unit-test/simple_code_with_error.pys");
+    l = lex("config/lex_defs.txt", "test-data/parse-unit-test/code_simple_with_error_l32_c5.pys");
     parse_pys(&l);
     test_oracle_check("Invalid lexem with the place of error", "Missing decimal integer à la ligne 32 et à la colonne 5. \n");
+    list_delete(l, lexem_delete);
+
+    l = lex("config/lex_defs.txt", "test-data/parse-unit-test/code_simple_with_error_l26_c8");
+    test_assert(parse_pys(&l)==-1,
+                "Renvoie -1 pour une liste line sans integer");
+    test_assert(lexem_type(lexem_peek(&l), "insn::1"),
+                "Le lexeme suivant est bien un eol");
+    list_delete(l, lexem_delete);
+    test_oracle_start(stderr);
+    l = lex("config/lex_defs.txt", "test-data/parse-unit-test/code_simple_with_error_l26_c8");
+    parse_pys(&l);
+    test_oracle_check("Invalid lexem with the place of error", "Missing one newline à la ligne 26 et à la colonne 8. \n");
     list_delete(l, lexem_delete);
 }
 

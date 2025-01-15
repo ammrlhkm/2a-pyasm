@@ -593,7 +593,7 @@ int parse_code (list_t *lexems) {
     }
     return 0;
   }
-  print_parse_error("Missing dir::text", lexems);
+  // print_parse_error("Missing dir::text", lexems);
   return -1;
 }
 
