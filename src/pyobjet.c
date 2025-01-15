@@ -182,7 +182,7 @@ pyobj_t pyobj_list_add(pyobj_t pyobj_list, pyobj_t pyobj_new) {
  // Stocker un objet de type entier 64 bits
 pyobj_t pyobj_real(lexem_t l){
     pyobj_t obj=pyobj_new(PYOBJ_FLOAT);
-    obj->py.number.real=strtol(lexem_get_regexp(l),NULL,0);
+    obj->py.number.real=strtod(lexem_get_regexp(l),NULL);
     return obj;
 
 }
