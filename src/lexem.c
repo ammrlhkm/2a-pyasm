@@ -110,8 +110,12 @@ lexem_t lexem_advance(list_t *lexems){
   // Trouver le prochain lexeme utile
   lexem_t current = lexem_peek(lexems);
 
-  if(current == NULL){
-    return NULL; //Aucun lexeme utile trouvé
+  if(current == NULL){  // Aucun lexeme utile trouvé
+    // Supprimer tous les lexemes inutiles
+    while(!list_is_empty(*lexems)){
+      *lexems = list_del_first(*lexems,lexem_delete);
+    }
+    return NULL;
   }
 
   // Supprime le lexeme utile de la liste
