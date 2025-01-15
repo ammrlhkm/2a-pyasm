@@ -99,6 +99,7 @@ pyobj_t pyobj_list(lexem_t l){
 }
 // Ajouter un élément dans une liste pyobj
 pyobj_t pyobj_list_add(pyobj_t pyobj_list, lexem_t l) {
+    pyobj_t obj=pyobj_new(PYOBJ_LIST);
     assert(NULL != pyobj_list);
     assert(pyobj_list->type == PYOBJ_LIST);
     int new_size = pyobj_list->py.list.size + 1;
@@ -107,9 +108,7 @@ pyobj_t pyobj_list_add(pyobj_t pyobj_list, lexem_t l) {
         fprintf(stderr, "[%s] : error while reallocating memory for list\n", __FUNCTION__);
         exit(1);
     }
-
-    pyobj_t new_element = lexem_new(l);
-    pyobj_list->py.list.value[new_size - 1] = new_element;
+    pyobj_list->py.list.value[new_size - 1] = obj;
     pyobj_list->py.list.size = new_size;
 
     return pyobj_list;
