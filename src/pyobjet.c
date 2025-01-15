@@ -44,10 +44,8 @@ void pyobj_free(pyobj_t obj) {
             if (obj->py.list.value != NULL) {
                 for (int i = 0; i < obj->py.list.size; i++) {
                     pyobj_free(obj->py.list.value[i]);  // Libération récursive
-                    obj->py.list.value[i] = NULL;
                 }
                 free(obj->py.list.value);
-                obj->py.list.value = NULL;
             }
             break;
 
@@ -56,7 +54,6 @@ void pyobj_free(pyobj_t obj) {
         case PTOBJ_INTERNED:
             if (obj->py.string.buffer != NULL) {
                 free(obj->py.string.buffer);
-                obj->py.string.buffer = NULL;
             }
             break;
 
@@ -78,7 +75,12 @@ void pyobj_free(pyobj_t obj) {
                 pyobj_free(obj->py.codeblock->binary.trailer.lnotab);
 
                 free(obj->py.codeblock);
-                obj->py.codeblock = NULL;
+            }
+            break;
+        
+        case PYOBJ_UNKNOWN: // for lexem
+            if (obj->py.lexem != NULL) {
+                list_delete(obj->py.lexem, lexem_delete);
             }
             break;
 
@@ -86,9 +88,7 @@ void pyobj_free(pyobj_t obj) {
             // Types simples (int, float, etc.) ne nécessitent pas de libération particulière
             break;
     }
-
     free(obj);  // Libération de l'objet lui-même
-    obj = NULL; // Sécurisation du pointeur
 }
 
 
@@ -146,23 +146,37 @@ pyobj_t pyobj_list(pyobj_t obj){
     }
     obj->py.list.value=&obj;
     return obj;
-
-
 }
+
 // Ajouter un élément dans une liste pyobj
 pyobj_t pyobj_list_add(pyobj_t pyobj_list, pyobj_t pyobj_new) {
-    assert(NULL != pyobj_list);
-    assert(pyobj_list->type == PYOBJ_LIST);
-    int new_size = pyobj_list->py.list.size + 1;
-    pyobj_list->py.list.value = realloc(pyobj_list->py.list.value, new_size * sizeof(pyobj_t));
-    if (NULL == pyobj_list->py.list.value) {
-        fprintf(stderr, "[%s] : error while reallocating memory for list\n", __FUNCTION__);
+    if(pyobj_list->type != PYOBJ_LIST) {
+        fprintf(stderr, "[%s] : pyobj_list type is not PYOBJ_LIST\n", __FUNCTION__);
         exit(1);
     }
-    pyobj_list->py.list.value[new_size - 1] = pyobj_new;
-    pyobj_list->py.list.size = new_size;
 
-    return pyobj_list;
+    if(NULL == pyobj_list->py.list.value) {
+        printf("First element\n");
+        pyobj_list->py.list.value = calloc(1, sizeof(pyobj_t));
+        if (NULL == pyobj_list->py.list.value) {
+            fprintf(stderr, "[%s] : error while allocating memory for list\n", __FUNCTION__);
+            exit(1);
+        }
+        pyobj_list->py.list.value[0] = pyobj_new;
+        pyobj_list->py.list.size = 1;
+        return pyobj_list;
+    } else {
+        printf("Next element\n");
+        pyobj_t *tmp = realloc(pyobj_list->py.list.value, (pyobj_list->py.list.size + 1) * sizeof(pyobj_t));
+        if (NULL == tmp) {
+            fprintf(stderr, "[%s] : error while reallocating memory for list\n", __FUNCTION__);
+            exit(1);
+        }
+        pyobj_list->py.list.value = tmp;
+        pyobj_list->py.list.value[pyobj_list->py.list.size] = pyobj_new;
+        pyobj_list->py.list.size++;
+        return pyobj_list;
+    }
 }
 
  // Stocker un objet de type entier 64 bits
@@ -175,8 +189,7 @@ pyobj_t pyobj_real(lexem_t l){
 
 // Stocker un objet de liste de lexem
 pyobj_t pyobj_lexem(list_t l){
-    pyobj_t obj=pyobj_new(PYOBJ_LIST);
-    assert(NULL != l);
+    pyobj_t obj=pyobj_new(PYOBJ_UNKNOWN);
     obj->py.lexem=l;
     return obj;
 
