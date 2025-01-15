@@ -118,10 +118,6 @@ struct pyobj {
             int size;                   // Taille de la liste
         } dict;                     // Dictionnaire
 
-        struct {
-            py_const_type type;         // Type de constante
-        } constant;                 // None / True / False
-
         py_codeblock *codeblock;    // Objet de code
 
         union {
@@ -136,6 +132,24 @@ struct pyobj {
         } number;                   // Integer / Int64 / Float / Complex
     } py;
 };
+
+// Création d'un objet
+pyobj_t pyobj_new(pyobj_type type);
+
+// Libération d'un objet
+void pyobj_free(pyobj_t obj);
+
+// Stocker un objet de type codeblock
+pyobj_t pyobj_codeblock(pyobj_t prologue, pyobj_t code);
+
+// Stocker un objet de type entier
+pyobj_t pyobj_integer(lexem_t l);
+
+// Stocker un objet de type entier 64 bits
+pyobj_t pyobj_integer64(lexem_t l);
+
+// Stocker un objet de type string
+pyobj_t pyobj_string(lexem_t l);
 
 #ifdef __cplusplus
 }
