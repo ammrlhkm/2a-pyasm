@@ -10,6 +10,7 @@
 #include <pyas/parse.h>
 #include <pyas/pyobjet.h>
 #include <pyas/parse_pyobj.h>
+#include <string.h>
 
 
 static void test_pyobj_new(){
@@ -43,17 +44,17 @@ static void test_pyobj_new(){
     };
     int i;
     int count_success = 0;
-    int test = sizeof(type)/sizeof(type[0]);
+    int test = sizeof(types)/sizeof(types[0]);
 
     for(i = 0; i < test ; i++)
     {
         pyobj_t obj = pyobj_new(types[i]);
         test_assert(obj,"pyobj_new is not empty");
         if(obj && obj->type == types[i]){
-            printf("Test %d : Validé pour le type '%c'\n", i+1,type[i]);
+            printf("Test %d : Validé pour le type '%c'\n", i+1,types[i]);
             count_success++;
         }else{
-            printf("Test %d : Echec pour le type '%c'\n", i+1,type[i]);
+            printf("Test %d : Echec pour le type '%c'\n", i+1,types[i]);
         }
         pyobj_free(obj);
         test_assert(!obj,"obj free after test");
@@ -106,7 +107,7 @@ static void test_pyobj_string(){
     test_assert(string_obj->type == PYOBJ_STRING,"string_obj is a PYOBJ_STRING type");
     test_assert(string_obj->py.string.buffer != NULL,"Buffer value not null");
     test_assert(strcmp(string_obj->py.string.buffer,"Hello") == 0,"String value is correct");
-    test_assert(string_obj->py.string.length== strlen("Hello"),"Length is correct");
+    test_assert(string_obj->py.string.length == strlen("Hello"),"Length is correct");
     pyobj_free(string_obj);
     lexem_delete(lex);
     test_assert(!string_obj,"string free after test");
@@ -124,7 +125,8 @@ static void test_pyobj_list(){
     test_assert(list_obj->py.list.size == 3,"Size value is correct");
     test_assert(list_obj->py.list.value != NULL,"List not null");
     test_assert(list_obj->py.list.value[0]->py.number.integer ==1,"First element is correct");
-    test_assert(list_obj->py.list.value[1]->py.number.integer == "ok","Second element is correct");
+    test_assert(strcmp(list_obj->py.list.value[1]->py.string.buffer,"ok"),"Second element is correct");
+    test_assert(list_obj->py.list.value[1]->py.string.length == strlen("ok"),"Length second element is correct");
     test_assert(list_obj->py.list.value[2]->py.number.integer ==3,"Third element is correct");
     pyobj_free(list_obj);
     lexem_delete(lex);
