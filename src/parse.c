@@ -63,9 +63,8 @@ int parse_set_directives (list_t *lexems){
   if ( -1 == parse_set_stack_size(lexems) ) {
     return -1;
   }
-  if ( -1 == parse_set_arg_count(lexems) ) {
-    return -1;
-  }
+  parse_set_arg_count(lexems);
+
   return 0;
 }
 
@@ -78,7 +77,10 @@ int parse_set_version_pyvm (list_t *lexems) {
     if ( next_lexem_is(lexems, "symbol") && !strcmp( lexem_get_regexp( lexem_peek(lexems)), "version_pyvm")){
       l = lexem_advance(lexems);
       lexem_delete(l);
-      if ( next_lexem_is(lexems, "integer::dec")){
+      if ( next_lexem_is(lexems, "integer::dec")) {
+        printf(" * Found set-version-pyvm ");
+        lexem_print(lexem_peek(lexems));
+        printf("\n");
         l = lexem_advance(lexems);
         lexem_delete(l);
         if(-1 == parse_eol(lexems)){
@@ -119,7 +121,7 @@ int parse_set_flags (list_t *lexems){
       print_parse_error( "Missing hexadecimal integer", lexems );
       return -1;
     }
-    print_parse_error( "Missing filename", lexems );
+    print_parse_error( "Missing flags", lexems );
     return -1;
   }
   print_parse_error( "Missing dir::set", lexems );
