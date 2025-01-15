@@ -28,22 +28,69 @@ pyobj_t pyobj_new(pyobj_type type){
 }
 
 // Libération d'un objet
-void pyobj_free(pyobj_t obj){
-    assert( NULL != obj );
+void pyobj_free(pyobj_t obj) {
+    if (obj == NULL) return;  // Vérifier si l'objet est déjà NULL
 
-if(obj->py.list.value==NULL){
-    free( obj->py.list.value );
+    // Décrémenter le compteur de références
+    if (--obj->refcount > 0) {
+        return;  // L'objet est encore utilisé ailleurs
+    }
+
+    switch (obj->type) {
+        case PYOBJ_LIST:
+        case PYOBJ_TUPLE:
+        case PYOBJ_SET:
+        case PYOBJ_FROZENSET:
+            if (obj->py.list.value != NULL) {
+                for (int i = 0; i < obj->py.list.size; i++) {
+                    pyobj_free(obj->py.list.value[i]);  // Libération récursive
+                    obj->py.list.value[i] = NULL;
+                }
+                free(obj->py.list.value);
+                obj->py.list.value = NULL;
+            }
+            break;
+
+        case PYOBJ_STRING:
+        case PYOBJ_UNICODE:
+        case PTOBJ_INTERNED:
+            if (obj->py.string.buffer != NULL) {
+                free(obj->py.string.buffer);
+                obj->py.string.buffer = NULL;
+            }
+            break;
+
+        case PYOBJ_CODE:
+            if (obj->py.codeblock != NULL) {
+                // Libération récursive des sous-objets
+                pyobj_free(obj->py.codeblock->parent);
+
+                pyobj_free(obj->py.codeblock->binary.content.interned);
+                pyobj_free(obj->py.codeblock->binary.content.bytecode);
+                pyobj_free(obj->py.codeblock->binary.content.consts);
+                pyobj_free(obj->py.codeblock->binary.content.names);
+                pyobj_free(obj->py.codeblock->binary.content.varnames);
+                pyobj_free(obj->py.codeblock->binary.content.freevars);
+                pyobj_free(obj->py.codeblock->binary.content.cellvars);
+
+                pyobj_free(obj->py.codeblock->binary.trailer.filename);
+                pyobj_free(obj->py.codeblock->binary.trailer.name);
+                pyobj_free(obj->py.codeblock->binary.trailer.lnotab);
+
+                free(obj->py.codeblock);
+                obj->py.codeblock = NULL;
+            }
+            break;
+
+        default:
+            // Types simples (int, float, etc.) ne nécessitent pas de libération particulière
+            break;
+    }
+
+    free(obj);  // Libération de l'objet lui-même
+    obj = NULL; // Sécurisation du pointeur
 }
 
-if(obj->py.string.buffer==NULL){
-    free( obj->py.string.buffer );
-}
-
-if(obj->py.codeblock ==NULL){
-    free( obj->py.codeblock );
-}
-    free(obj);
-}
 
 // Stocker un objet de type codeblock
 pyobj_t pyobj_codeblock(){
@@ -53,6 +100,7 @@ pyobj_t pyobj_codeblock(){
         fprintf(stderr, "[%s] : error while allocating memory for pyobjt_t\n", __FUNCTION__);
         exit(1);
     }
+
 return obj;
 }
 
@@ -71,14 +119,19 @@ pyobj_t pyobj_integer64(lexem_t l){
 
 }
 // Stocker un objet de type string
-pyobj_t pyobj_string(lexem_t l){
-    pyobj_t obj=pyobj_new(PYOBJ_STRING);
-    obj->py.string.length=strlen(lexem_get_regexp(l));
-    obj->py.string.buffer=calloc(obj->py.string.length + 1,sizeof(char));
-    if( NULL == obj->py.string.buffer) {
-        fprintf(stderr, "[%s] : error while allocating memory for pyobjt_t\n", __FUNCTION__);
+pyobj_t pyobj_string(lexem_t l) {
+    pyobj_t obj = pyobj_new(PYOBJ_STRING);
+    
+    const char* value = lexem_get_regexp(l);  // Récupérer la chaîne du lexème
+    obj->py.string.length = strlen(value);     // Définir la longueur de la chaîne
+
+    obj->py.string.buffer = calloc(obj->py.string.length + 1, sizeof(char));  // Allouer la mémoire
+    if (NULL == obj->py.string.buffer) {
+        fprintf(stderr, "[%s] : error while allocating memory for pyobj_t\n", __FUNCTION__);
         exit(1);
     }
+
+    strcpy(obj->py.string.buffer, value);  // Copier la valeur dans le buffer
 
     return obj;
 }
@@ -91,7 +144,7 @@ pyobj_t pyobj_list(pyobj_t obj){
         fprintf(stderr, "[%s] : error while allocating memory for pyobjt_t\n", __FUNCTION__);
         exit(1);
     }
-    obj->py.list.value=obj;
+    obj->py.list.value=&obj;
     return obj;
 
 
