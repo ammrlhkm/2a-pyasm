@@ -60,8 +60,8 @@ static void test_parse_insn() {
     lexems=enqueue(lexems, lexem_new("insn::1", "STORE_NAME", 1, 0));
     lexems=enqueue(lexems, lexem_new("newline", "\n", 1, 10));
     l = queue_to_list(lexems);
-    test_assert(parse_insn(&l)==-1,
-                "Renvoie -1 pour une liste contenant insn::1 sans argument");
+    test_assert(parse_insn(&l)==1,
+                "Renvoie 1 pour une liste contenant insn::1 sans argument (erreur d'utilisation de la directive)");
     test_assert(lexem_type_strict(lexem_peek(&l), "newline"),
                 "Le lexeme suivant est bien un newline");
     list_delete(l, lexem_delete);
@@ -84,8 +84,8 @@ static void test_parse_source_lineno() {
     lexems=enqueue(lexems, lexem_new("dir::line", ".line", 1, 0));
     lexems=enqueue(lexems, lexem_new("symbol", "asd", 1, 10));
     l = queue_to_list(lexems);
-    test_assert(parse_source_line_no(&l)==-1,
-                "Renvoie -1 pour une liste contenant dir::line sans argument");
+    test_assert(parse_source_line_no(&l)==1,
+                "Renvoie 1 pour une liste contenant dir::line sans argument (erreur d'utilisation de directive)");
     test_assert(lexem_type_strict(lexem_peek(&l), "symbol"),
                 "Le lexeme suivant est bien un symbole");
     list_delete(l, lexem_delete);
@@ -110,8 +110,8 @@ static void test_parse_label() {
     lexems=enqueue(lexems, lexem_new("symbol", "asd", 1, 0));
     lexems=enqueue(lexems, lexem_new("number::uint", "123", 2, 0));
     l = queue_to_list(lexems);
-    test_assert(parse_label(&l)==-1,
-                "Renvoie -1 pour une liste contenant label sans colon");
+    test_assert(parse_label(&l)==1,
+                "Renvoie 1 pour une liste contenant label sans colon (erreur d'utilisation directive)");
     test_assert(lexem_type_strict(lexem_peek(&l), "number::uint"),
                 "Le lexeme suivant est bien un nombre");
     list_delete(l, lexem_delete);
@@ -921,16 +921,16 @@ static void test_parse_filepys() {
     list_delete(l, lexem_delete);
 
     // BUG : Fichier avec erreur --> renvoyer 0 au lieu de -1 (n'arrive pas à différencier l'absence d'un lexem et un lexem invalide)
-    // l = lex("config/lex_defs.txt", "test-data/parse-unit-test/simple_code_with_error.pys");
-    // test_assert(parse_pys(&l)==-1,
-    //             "Renvoie -1 pour une liste line sans integer");
-    // test_assert(lexem_type_strict(lexem_peek(&l), "newline"),
-    //             "Le lexeme suivant est bien un eol");
-    // test_oracle_start(stderr);
-    // l = lex("config/lex_defs.txt", "test-data/parse-unit-test/simple_code_with_error.pys");
-    // parse_pys(&l);
-    // test_oracle_check("Invalid lexem with the place of error", "Missing decimal integer à la ligne 32 et à la colonne 5. \n");
-    // list_delete(l, lexem_delete);
+    l = lex("config/lex_defs.txt", "test-data/parse-unit-test/simple_code_with_error.pys");
+    test_assert(parse_pys(&l)==-1,
+                "Renvoie -1 pour une liste line sans integer");
+    test_assert(lexem_type_strict(lexem_peek(&l), "newline"),
+                "Le lexeme suivant est bien un eol");
+    test_oracle_start(stderr);
+    l = lex("config/lex_defs.txt", "test-data/parse-unit-test/simple_code_with_error.pys");
+    parse_pys(&l);
+    test_oracle_check("Invalid lexem with the place of error", "Missing decimal integer à la ligne 32 et à la colonne 5. \n");
+    list_delete(l, lexem_delete);
 }
 
 int main (int argc, char* argv[]) {
