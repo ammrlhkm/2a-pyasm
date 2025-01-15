@@ -131,7 +131,7 @@ pyobj_t pyobj_new(pyobj_type type);
 void pyobj_free(pyobj_t obj);
 
 // Stocker un objet de type codeblock
-pyobj_t pyobj_codeblock(pyobj_t prologue, pyobj_t code);
+pyobj_t pyobj_codeblock();
 
 // Stocker un objet de type entier
 pyobj_t pyobj_integer(lexem_t l);
