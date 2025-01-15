@@ -16,7 +16,7 @@
 pyobj_t parse_pyobj_pys (list_t *lexems) {
   while( 0 == parse_pyobj_eol(lexems));
 
-  pyobj_t pyobj = pyobj_new(PYOBJ_CODE);
+  pyobj_t pyobj = pyobj_codeblock();
 
   if(-1 == parse_pyobj_prologue(lexems, &pyobj)){
     pyobj_free(pyobj);
@@ -29,7 +29,7 @@ pyobj_t parse_pyobj_pys (list_t *lexems) {
 
   lexem_advance(lexems);   // Supprimer les commentaires "Disassembled ...."
 
-  return NULL; // return 0;
+  return pyobj; // return 0;
 }
 
 int parse_pyobj_prologue (list_t *lexems, pyobj_t *pyobj){
@@ -658,7 +658,8 @@ int parse_pyobj_code (list_t *lexems, pyobj_t *pyobj) {
   queue_t list_lexem = list_new();
   if ( next_lexem_is(lexems, "dir::text")) {
     lexem_t l = lexem_advance(lexems);
-    lexem_delete(l);
+    list_lexem = enqueue(list_lexem, l);
+    // lexem_delete(l);
     if (-1 == parse_pyobj_eol(lexems)) {
       print_parse_error( "Missing one newline", lexems);
       return -1;
@@ -683,11 +684,11 @@ int parse_pyobj_code (list_t *lexems, pyobj_t *pyobj) {
 int parse_pyobj_assembly_line (list_t *lexems, queue_t *list_lexem) {
   printf( "Parsing assembly-line \n" );
 
-  if ( 0 != parse_pyobj_insn(lexems, list_lexem) ) {
+  if ( 0 == parse_pyobj_insn(lexems, list_lexem) ) {
     return 0;
-  } else if ( 0 != parse_pyobj_source_line_no(lexems, list_lexem) ) {
+  } else if ( 0 == parse_pyobj_source_line_no(lexems, list_lexem) ) {
     return 0;
-  } else  if ( 0 != parse_pyobj_label(lexems, list_lexem) ) {
+  } else  if ( 0 == parse_pyobj_label(lexems, list_lexem) ) {
     return 0;
   }
   // print_parse_error("Unexpected input", lexems);
@@ -705,9 +706,9 @@ int parse_pyobj_label (list_t *lexems, queue_t *list_lexem) {
       printf ( " * Found label " );
       lexem_print( l );
       printf("\n");
-      lexem_delete( l );
+      // lexem_delete( l );
       l = lexem_advance( lexems );
-      *list_lexem = enqueue(*list_lexem, l);
+      // *list_lexem = enqueue(*list_lexem, l);
       lexem_delete( l );
       return 0;
     }
@@ -725,7 +726,7 @@ int parse_pyobj_source_line_no (list_t *lexems, queue_t *list_lexem) {
   if ( next_lexem_is ( lexems , "dir::line" ) ) {
     lexem_t l = lexem_advance( lexems );
     *list_lexem = enqueue(*list_lexem, l);
-    lexem_delete( l );
+    // lexem_delete( l );
 
     if ( next_lexem_is ( lexems , "integer::dec" ) ) {
       printf ( " * Found source-line-no " );
@@ -733,7 +734,7 @@ int parse_pyobj_source_line_no (list_t *lexems, queue_t *list_lexem) {
       printf("\n");
       l = lexem_advance( lexems );
       *list_lexem = enqueue(*list_lexem, l);
-      lexem_delete( l );
+      // lexem_delete( l );
       return 0;
     }
     print_parse_error( "Missing decimal integer", lexems );
@@ -750,21 +751,21 @@ int parse_pyobj_insn (list_t *lexems, queue_t *list_lexem) {
     printf( " * Found insn::0 \n" );
     lexem_t l = lexem_advance( lexems );
     *list_lexem = enqueue(*list_lexem, l);
-    lexem_delete( l );
+    // lexem_delete( l );
     return 0;
   }
   
   if( next_lexem_is( lexems , "insn::1" ) ) {
     lexem_t l = lexem_advance( lexems );
     *list_lexem = enqueue(*list_lexem, l);
-    lexem_delete( l );
+    // lexem_delete( l );
     if ( next_lexem_is( lexems , "integer::dec" ) || next_lexem_is ( lexems , "symbol" ) ) {
       printf(" * Found insn::1 ");
       lexem_print( lexem_peek( lexems ) );
       printf("\n");
       l = lexem_advance( lexems );
       *list_lexem = enqueue(*list_lexem, l);
-      lexem_delete( l );
+      // lexem_delete( l );
       return 0;
     }
     print_parse_error( "Missing one argument", lexems );
