@@ -31,15 +31,15 @@ pyobj_t pyobj_new(pyobj_type type){
 void pyobj_free(pyobj_t obj){
     assert( NULL != obj );
 
-if(obj->py.list.value=NULL){
+if(obj->py.list.value==NULL){
     free( obj->py.list.value );
 }
 
-if(obj->py.string.buffer=NULL){
+if(obj->py.string.buffer==NULL){
     free( obj->py.string.buffer );
 }
 
-if(obj->py.codeblock =NULL){
+if(obj->py.codeblock ==NULL){
     free( obj->py.codeblock );
 }
     free(obj);
@@ -84,15 +84,14 @@ pyobj_t pyobj_string(lexem_t l){
 }
 
 // Stocker un objet de type list
-pyobj_t pyobj_list(lexem_t l){
-    pyobj_t obj=pyobj_new(PYOBJ_LIST);
+pyobj_t pyobj_list(pyobj_t obj){
     obj->py.list.size=1;
     obj->py.list.value=calloc(obj->py.list.size,sizeof(char));
     if( NULL == obj->py.list.value) {
         fprintf(stderr, "[%s] : error while allocating memory for pyobjt_t\n", __FUNCTION__);
         exit(1);
     }
-    
+    obj->py.list.value=obj;
     return obj;
 
 
@@ -118,5 +117,11 @@ pyobj_t pyobj_real(lexem_t l){
     pyobj_t obj=pyobj_new(PYOBJ_FLOAT);
     obj->py.number.real=strtol(lexem_get_regexp(l),NULL,0);
     return obj;
+
+}
+
+void pyobj_print(pyobj_t obj){
+
+
 
 }

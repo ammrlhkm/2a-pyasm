@@ -140,7 +140,7 @@ pyobj_t pyobj_integer(lexem_t l);
 pyobj_t pyobj_string(lexem_t l);
 
 // Stocker un objet de type list
-pyobj_t pyobj_list(lexem_t l);
+pyobj_t pyobj_list(pyobj_t obj);
 
 // Stocker un objet de type entier 64 bits
 pyobj_t pyobj_integer64(lexem_t l);
@@ -153,6 +153,7 @@ pyobj_t pyobj_list_add(pyobj_t pyobj_list, pyobj_t pyobj_new); // pyobj_t list e
 
 //Affichage d'un objet
 void pyobj_print(pyobj_t obj);
+
 #ifdef __cplusplus
 }
 #endif
