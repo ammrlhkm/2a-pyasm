@@ -1,0 +1,67 @@
+
+
+# Start pyc-objdump output
+
+.set version_pyvm	 62211
+.set flags		 0x00000040
+.set filename		 "toto.py"
+.set name		 "<module>"
+.set stack_size		 2
+.set arg_count		 0
+
+.interned
+	"a"
+	"func_toto"
+	"<module>"
+
+.consts
+.code_start 1
+.set version_pyvm	 62211
+.set flags		 0x00000043
+.set filename		 "toto.py"
+.set name		 "func_toto"
+.set stack_size		 2
+.set arg_count		 1
+
+.consts
+	None
+
+.varnames
+	"a"
+
+.text
+.line 2
+	LOAD_FAST             0	# "a"
+	LOAD_FAST             0	# "a"
+	BINARY_MULTIPLY       
+	PRINT_ITEM            
+	PRINT_NEWLINE         
+	LOAD_CONST            0	# None
+	RETURN_VALUE          
+.code_end
+	10
+	None
+
+.names
+	"func_toto"
+	"a"
+
+.text
+.line 1
+	LOAD_CONST            0	# <code:"func_toto">
+	MAKE_FUNCTION         0
+	STORE_NAME            0	# "func_toto"
+.line 4
+	LOAD_CONST            1	# 10
+	STORE_NAME            1	# "a"
+.line 5
+	LOAD_NAME             0	# "func_toto"
+	LOAD_NAME             1	# "a"
+	CALL_FUNCTION         1
+	PRINT_ITEM            
+	PRINT_NEWLINE         
+	LOAD_CONST            2	# None
+	RETURN_VALUE          
+
+# Disassembled Wed Jan 15 00:55:18 2025
+

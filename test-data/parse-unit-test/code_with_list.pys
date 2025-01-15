@@ -1,0 +1,58 @@
+
+
+# Start pyc-objdump output
+
+.set version_pyvm	 62211
+.set flags		 0x00000040
+.set filename		 "toto.py"
+.set name		 "<module>"
+.set stack_size		 4
+.set arg_count		 0
+
+.interned
+	"a"
+	"b"
+	"<module>"
+
+.consts
+	12
+	32.230000
+	10
+	2
+	94.300000
+	58
+	40
+	None
+
+.names
+	"a"
+	"b"
+
+.text
+.line 1
+	LOAD_CONST            0	# 12
+	LOAD_CONST            1	# 32.230000
+	LOAD_CONST            0	# 12
+	LOAD_CONST            2	# 10
+	BUILD_LIST            4
+	STORE_NAME            0	# "a"
+.line 2
+	LOAD_CONST            3	# 2
+	LOAD_CONST            4	# 94.300000
+	LOAD_CONST            5	# 58
+	LOAD_CONST            6	# 40
+	BUILD_LIST            4
+	STORE_NAME            1	# "b"
+.line 4
+	LOAD_NAME             0	# "a"
+	PRINT_ITEM            
+	PRINT_NEWLINE         
+.line 5
+	LOAD_NAME             1	# "b"
+	PRINT_ITEM            
+	PRINT_NEWLINE         
+	LOAD_CONST            7	# None
+	RETURN_VALUE          
+
+# Disassembled Wed Jan 15 00:52:54 2025
+
