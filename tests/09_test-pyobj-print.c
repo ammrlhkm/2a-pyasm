@@ -56,7 +56,7 @@ static void test_pyobj_new(){
             printf("Test %d : Echec pour le type '%c'\n", i+1,type[i]);
         }
         pyobj_free(obj);
-        test_assert(!obj,"obj free after test")
+        test_assert(!obj,"obj free after test");
     }
     printf("Resultat : %d%d test réussis.\n",count_success,test);
 }
