@@ -120,8 +120,11 @@ pyobj_t pyobj_real(lexem_t l){
 
 }
 
-void pyobj_print(pyobj_t obj){
-
-
+// Stocker un objet de liste de lexem
+pyobj_t pyobj_lexem(list_t l){
+    pyobj_t obj=pyobj_new(PYOBJ_LIST);
+    assert(NULL != l);
+    obj->py.lexem=l;
+    return obj;
 
 }
