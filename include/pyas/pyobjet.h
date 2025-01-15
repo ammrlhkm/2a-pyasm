@@ -52,9 +52,6 @@ typedef enum {
     PYOBJ_FROZENSET = '>',              // Objet ensemble en lecture seule
 } pyobj_type;
 
-// Type de constante
-typedef enum { None, True, False } py_const_type;
-
 struct pyobj_t;
 typedef struct pyobj *pyobj_t;
 
@@ -112,12 +109,6 @@ struct pyobj {
             int length;                 // Longueur de la chaîne
         } string;                   // String / Unicode
 
-        struct {
-            pyobj_t *key;               // Liste des clés
-            pyobj_t *value;             // Liste des valeurs
-            int size;                   // Taille de la liste
-        } dict;                     // Dictionnaire
-
         py_codeblock *codeblock;    // Objet de code
 
         union {
@@ -145,11 +136,15 @@ pyobj_t pyobj_codeblock(pyobj_t prologue, pyobj_t code);
 // Stocker un objet de type entier
 pyobj_t pyobj_integer(lexem_t l);
 
+// Stocker un objet de type string
+pyobj_t pyobj_string(lexem_t l);
+
+// Stocker un objet de type list
+pyobj_t pyobj_list(lexem_t l);
+
 // Stocker un objet de type entier 64 bits
 pyobj_t pyobj_integer64(lexem_t l);
 
-// Stocker un objet de type string
-pyobj_t pyobj_string(lexem_t l);
 
 #ifdef __cplusplus
 }

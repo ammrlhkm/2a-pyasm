@@ -13,7 +13,7 @@
 
 #include <pyas/parse.h>
 
-int parse_pys (list_t *lexems) {
+pyobj_t parse_pys (list_t *lexems) {
   while( 0 == parse_eol(lexems));
   if(-1 == parse_prologue(lexems)){
     return -1;
@@ -27,7 +27,7 @@ int parse_pys (list_t *lexems) {
   return 0;
 }
 
-int parse_prologue (list_t *lexems){
+pyobj_t parse_prologue (list_t *lexems){
   printf ("Parsing prologue\n" ) ;
 
   if ( -1 == parse_set_directives(lexems) ) {
@@ -48,7 +48,7 @@ int parse_prologue (list_t *lexems){
   return 0;
 }
 
-int parse_set_directives (list_t *lexems){
+pyobj_t parse_set_directives (list_t *lexems){
   printf ("Parsing set-directives\n" ) ;
 
   if ( -1 == parse_set_version_pyvm(lexems) ) {
@@ -71,7 +71,7 @@ int parse_set_directives (list_t *lexems){
   return 0;
 }
 
-int parse_set_version_pyvm (list_t *lexems) {
+pyobj_t parse_set_version_pyvm (list_t *lexems) {
   printf ( "Parsing set_version-pyvm \n" );
   
   if ( next_lexem_is(lexems, "dir::set")) {
@@ -102,7 +102,7 @@ int parse_set_version_pyvm (list_t *lexems) {
   return -1;
 }   
 
-int parse_set_flags (list_t *lexems){
+pyobj_t parse_set_flags (list_t *lexems){
   printf ("Parsing set-flags \n" );
 
   if ( next_lexem_is ( lexems , "dir::set" ) ) {
@@ -133,7 +133,7 @@ int parse_set_flags (list_t *lexems){
   return -1;   
 }
 
-int parse_set_filename (list_t *lexems){
+pyobj_t parse_set_filename (list_t *lexems){
   printf ("Parsing set-filename \n" );
 
   if ( next_lexem_is ( lexems , "dir::set" ) ) {
@@ -164,7 +164,7 @@ int parse_set_filename (list_t *lexems){
   return -1;   
 }
 
-int parse_set_name (list_t *lexems){
+pyobj_t parse_set_name (list_t *lexems){
   printf ("Parsing set-name \n" );
 
   if ( next_lexem_is ( lexems , "dir::set" ) ) {
@@ -195,7 +195,7 @@ int parse_set_name (list_t *lexems){
   return -1;   
 }
 
-int parse_set_stack_size (list_t *lexems){
+pyobj_t parse_set_stack_size (list_t *lexems){
 printf ("Parsing set-stack-size \n" );
 
   if ( next_lexem_is ( lexems , "dir::set" ) ) {
@@ -227,7 +227,7 @@ printf ("Parsing set-stack-size \n" );
 }
 
 /* Directive specific to Python 3.x
-int parse_set_source_size (list_t *lexems){
+pyobj_t parse_set_source_size (list_t *lexems){
   printf ("Parsing set-source-size \n" ) ;
   if ( next_lexem_is ( lexems , "dir::set" ) ) {
     lexem_t l = lexem_advance( lexems );
@@ -257,7 +257,7 @@ int parse_set_source_size (list_t *lexems){
   return -1;   
 } */
 
-int parse_set_arg_count (list_t *lexems) {
+pyobj_t parse_set_arg_count (list_t *lexems) {
   printf ( "Parsing set_arg_count \n" ) ;
   
   if ( next_lexem_is(lexems, "dir::set")) {
@@ -289,7 +289,7 @@ int parse_set_arg_count (list_t *lexems) {
 }
 
 /* Directive specific to Python 3.x
-int parse_set_kwonly_arg_count (list_t *lexems){
+pyobj_t parse_set_kwonly_arg_count (list_t *lexems){
   printf ("Parsing set-kwonly-arg-count \n" ) ;
 
   if ( next_lexem_is ( lexems , "dir::set" ) ) {
@@ -320,7 +320,7 @@ int parse_set_kwonly_arg_count (list_t *lexems){
   return -1;   
 }
 
-int parse_set_posonly_arg_count (list_t *lexems) {
+pyobj_t parse_set_posonly_arg_count (list_t *lexems) {
   printf ( "Parsing set_posonly_arg_count \n" ) ;
     
   if ( next_lexem_is(lexems, "dir::set")) {
@@ -348,7 +348,7 @@ int parse_set_posonly_arg_count (list_t *lexems) {
   return -1;
 } */
 
-int parse_interned_strings (list_t *lexems) {
+pyobj_t parse_interned_strings (list_t *lexems) {
   printf ( "Parsing interned-strings \n" ) ;
 
   if ( next_lexem_is ( lexems , "dir::interned" ) ) {
@@ -376,7 +376,7 @@ int parse_interned_strings (list_t *lexems) {
   return -1;
 }
 
-int parse_constants (list_t *lexems){
+pyobj_t parse_constants (list_t *lexems){
   printf( "Parsing constants \n" );
 
   if ( next_lexem_is(lexems, "dir::consts")) {
@@ -399,7 +399,7 @@ int parse_constants (list_t *lexems){
   return -1;
 }
 
-int parse_constant (list_t *lexems){
+pyobj_t parse_constant (list_t *lexems){
   printf( "Parsing constant \n" );
 
   if ( next_lexem_is(lexems, "integer") || next_lexem_is(lexems, "float") || next_lexem_is(lexems, "string") || next_lexem_is(lexems, "pycst") ) {
@@ -416,7 +416,7 @@ int parse_constant (list_t *lexems){
   return -1;
 }
 
-int parse_list (list_t *lexems){
+pyobj_t parse_list (list_t *lexems){
   printf( "Parsing list \n" );
 
   if ( next_lexem_is(lexems, "brack::left")) {
@@ -436,7 +436,7 @@ int parse_list (list_t *lexems){
   return -1;
 }
 
-int parse_tuple (list_t *lexems){
+pyobj_t parse_tuple (list_t *lexems){
   printf( "Parsing tuple \n" );
 
   if ( next_lexem_is(lexems, "paren::left")) {
@@ -456,7 +456,7 @@ int parse_tuple (list_t *lexems){
   return -1;
 }
 
-int parse_names (list_t *lexems) {
+pyobj_t parse_names (list_t *lexems) {
   printf( "Parsing names \n" );
   
   if ( next_lexem_is(lexems, "dir::names")) {
@@ -483,7 +483,7 @@ int parse_names (list_t *lexems) {
   return -1; 
 }
 
-int parse_varnames (list_t *lexems) {
+pyobj_t parse_varnames (list_t *lexems) {
   printf( "Parsing varnames \n" );
   
   if ( next_lexem_is(lexems, "dir::varnames")) {
@@ -510,7 +510,7 @@ int parse_varnames (list_t *lexems) {
   return -1; 
 }
 
-int parse_freevars (list_t *lexems) {
+pyobj_t parse_freevars (list_t *lexems) {
   printf( "Parsing freevars \n" );
   
   if ( next_lexem_is(lexems, "dir::freevars")) {
@@ -537,7 +537,7 @@ int parse_freevars (list_t *lexems) {
   return -1;
 }
 
-int parse_cellvars (list_t *lexems) {
+pyobj_t parse_cellvars (list_t *lexems) {
   printf( "Parsing cellvars \n" );
   
   if ( next_lexem_is(lexems, "dir::cellvars")) {
@@ -564,7 +564,7 @@ int parse_cellvars (list_t *lexems) {
   return -1;
 }
 
-int parse_code (list_t *lexems) {
+pyobj_t parse_code (list_t *lexems) {
   printf( "Parsing code \n" );
   
   if ( next_lexem_is(lexems, "dir::text")) {
@@ -586,7 +586,7 @@ int parse_code (list_t *lexems) {
   return -1;
 }
 
-int parse_assembly_line (list_t *lexems) {
+pyobj_t parse_assembly_line (list_t *lexems) {
   printf( "Parsing assembly-line \n" );
 
   if ( 0 == parse_insn(lexems) ) {
@@ -600,7 +600,7 @@ int parse_assembly_line (list_t *lexems) {
   return -1;
 }
 
-int parse_label (list_t *lexems) {
+pyobj_t parse_label (list_t *lexems) {
   printf ( "Parsing label \n" ) ;
 
   if ( next_lexem_is ( lexems , "symbol" ) ) {
