@@ -82,7 +82,7 @@ static void test_pyobj_codeblock(){
 static void test_pyobj_integer(){
     test_suite( "Stores an object of integer type" );
 
-    lexem_t lex = lexem_new("integer::hex",0x2,1,0);
+    lexem_t lex = lexem_new("integer::hex","0x2",1,0);
     pyobj_t integer_obj = pyobj_integer(lex);
 
     test_assert(integer_obj!= NULL,"integer_obj is not null");
