@@ -14,12 +14,17 @@
 #include <pyas/parse_pyobj.h>
 
 pyobj_t parse_pyobj_pys (list_t *lexems) {
-  while( NULL != parse_pyobj_eol(lexems));
-  if(NULL == parse_pyobj_prologue(lexems)){
-    return NULL; // return -1;
+  while( 0 == parse_pyobj_eol(lexems));
+
+  pyobj_t pyobj = pyobj_new(PYOBJ_CODE);
+
+  if(-1 == parse_pyobj_prologue(lexems, &pyobj)){
+    pyobj_free(pyobj);
+    return NULL;
   }
-  if(NULL == parse_pyobj_code(lexems)){
-    return NULL; // return -1;
+  if(-1 == parse_pyobj_code(lexems, &pyobj)){
+    pyobj_free(pyobj);
+    return NULL;
   }
 
   lexem_advance(lexems);   // Supprimer les commentaires "Disassembled ...."
@@ -27,51 +32,51 @@ pyobj_t parse_pyobj_pys (list_t *lexems) {
   return NULL; // return 0;
 }
 
-pyobj_t parse_pyobj_prologue (list_t *lexems){
+int parse_pyobj_prologue (list_t *lexems, pyobj_t *pyobj){
   printf ("Parsing prologue\n" ) ;
 
-  if ( NULL == parse_pyobj_set_directives(lexems) ) {
-    return NULL; // return -1;
+  if ( -1 == parse_pyobj_set_directives(lexems, pyobj) ) {
+    return -1;
   }
-  if ( NULL == parse_pyobj_interned_strings(lexems) ) {
-    return NULL; // return -1;
+  if ( -1 == parse_pyobj_interned_strings(lexems, pyobj) ) {
+    return -1;
   }
-  if ( NULL == parse_pyobj_constants(lexems) ) {
-    return NULL; // return -1;
+  if ( -1 == parse_pyobj_constants(lexems, pyobj) ) {
+    return -1;
   }
 
-  parse_pyobj_names(lexems);
-  parse_pyobj_varnames(lexems);
-  parse_pyobj_freevars(lexems);
-  parse_pyobj_cellvars(lexems);
+  parse_pyobj_names(lexems, pyobj);
+  parse_pyobj_varnames(lexems, pyobj);
+  parse_pyobj_freevars(lexems, pyobj);
+  parse_pyobj_cellvars(lexems, pyobj);
 
-  return NULL; // return 0;
+  return 0;
 }
 
-pyobj_t parse_pyobj_set_directives (list_t *lexems){
+int parse_pyobj_set_directives (list_t *lexems, pyobj_t *pyobj){
   printf ("Parsing set-directives\n" ) ;
 
-  if ( NULL == parse_pyobj_set_version_pyvm(lexems) ) {
-    return NULL; // return -1;
+  if ( -1 == parse_pyobj_set_version_pyvm(lexems, pyobj) ) {
+    return -1;
   }
-  if ( NULL == parse_pyobj_set_flags(lexems) ) {
-    return NULL; // return -1;
+  if ( -1 == parse_pyobj_set_flags(lexems, pyobj) ) {
+    return -1;
   }
-  if ( NULL == parse_pyobj_set_filename(lexems) ) {
-    return NULL; // return -1;
+  if ( -1 == parse_pyobj_set_filename(lexems, pyobj) ) {
+    return -1;
   }
-  if ( NULL == parse_pyobj_set_name(lexems) ) {
-    return NULL; // return -1;
+  if ( -1 == parse_pyobj_set_name(lexems, pyobj) ) {
+    return -1;
   }
-  if ( NULL == parse_pyobj_set_stack_size(lexems) ) {
-    return NULL; // return -1;
+  if ( -1 == parse_pyobj_set_stack_size(lexems, pyobj) ) {
+    return -1;
   }
-  parse_pyobj_set_arg_count(lexems);
+  parse_pyobj_set_arg_count(lexems, pyobj);
 
-  return NULL; // return 0;
+  return 0;
 }
 
-pyobj_t parse_pyobj_set_version_pyvm (list_t *lexems) {
+int parse_pyobj_set_version_pyvm (list_t *lexems, pyobj_t *pyobj) {
   printf ( "Parsing set_version-pyvm \n" );
   
   if ( next_lexem_is(lexems, "dir::set")) {
@@ -85,24 +90,27 @@ pyobj_t parse_pyobj_set_version_pyvm (list_t *lexems) {
         lexem_print(lexem_peek(lexems));
         printf("\n");
         l = lexem_advance(lexems);
+        if((*pyobj)->type == PYOBJ_CODE) {
+          (*pyobj)->py.codeblock->version_pyvm = (int)strtol(lexem_get_regexp(l), NULL, 0);
+        }
         lexem_delete(l);
-        if(NULL == parse_pyobj_eol(lexems)){
+        if(-1 == parse_pyobj_eol(lexems)){
           print_parse_error( "Missing one newline", lexems);
-          return NULL; // return -1;
+          return -1;
       	}
-      	return NULL; // return 0;
+      	return 0;
       }
       print_parse_error("Missing decimal integer", lexems);
-      return NULL; // return -1;
+      return -1;
     }
      print_parse_error("Missing version_pyvm", lexems);
-    return NULL; // return -1;
+    return -1;
   }
   print_parse_error("Missing dir::set", lexems);
-  return NULL; // return -1;
+  return -1;
 }   
 
-pyobj_t parse_pyobj_set_flags (list_t *lexems){
+int parse_pyobj_set_flags (list_t *lexems, pyobj_t *pyobj){
   printf ("Parsing set-flags \n" );
 
   if ( next_lexem_is ( lexems , "dir::set" ) ) {
@@ -116,24 +124,27 @@ pyobj_t parse_pyobj_set_flags (list_t *lexems){
         lexem_print ( lexem_peek ( lexems ) );
         printf("\n");
         l = lexem_advance( lexems );
-        lexem_delete( l );
-        if(NULL == parse_pyobj_eol(lexems)){
-          print_parse_error( "Missing one newline", lexems);
-          return NULL; // return -1;
+        if((*pyobj)->type == PYOBJ_CODE) {
+          (*pyobj)->py.codeblock->header.flags = (int)strtol(lexem_get_regexp(l), NULL, 16);
         }
-        return NULL; // return 0;
+        lexem_delete( l );
+        if(-1 == parse_pyobj_eol(lexems)){
+          print_parse_error( "Missing one newline", lexems);
+          return -1;
+        }
+        return 0;
       }
       print_parse_error( "Missing hexadecimal integer", lexems );
-      return NULL; // return -1;
+      return -1;
     }
     print_parse_error( "Missing flags", lexems );
-    return NULL; // return -1;
+    return -1;
   }
   print_parse_error( "Missing dir::set", lexems );
-  return NULL; // return -1;   
+  return -1;   
 }
 
-pyobj_t parse_pyobj_set_filename (list_t *lexems){
+int parse_pyobj_set_filename (list_t *lexems, pyobj_t *pyobj){
   printf ("Parsing set-filename \n" );
 
   if ( next_lexem_is ( lexems , "dir::set" ) ) {
@@ -147,24 +158,27 @@ pyobj_t parse_pyobj_set_filename (list_t *lexems){
         lexem_print ( lexem_peek ( lexems ) );
         printf("\n");
         l = lexem_advance( lexems );
-        lexem_delete( l );
-        if(NULL == parse_pyobj_eol(lexems)){
-          print_parse_error( "Missing one newline", lexems);
-          return NULL; // return -1;
+        if((*pyobj)->type == PYOBJ_CODE) {
+          (*pyobj)->py.codeblock->binary.trailer.filename = pyobj_string(l);
         }
-        return NULL; // return 0;
+        lexem_delete( l );
+        if(-1 == parse_pyobj_eol(lexems)){
+          print_parse_error( "Missing one newline", lexems);
+          return -1;
+        }
+        return 0;
       }
       print_parse_error( "Missing string", lexems );
-      return NULL; // return -1;
+      return -1;
     }
     print_parse_error( "Missing filename", lexems );
-    return NULL; // return -1;
+    return -1;
   }
   print_parse_error( "Missing dir::set", lexems );
-  return NULL; // return -1;   
+  return -1;   
 }
 
-pyobj_t parse_pyobj_set_name (list_t *lexems){
+int parse_pyobj_set_name (list_t *lexems, pyobj_t *pyobj){
   printf ("Parsing set-name \n" );
 
   if ( next_lexem_is ( lexems , "dir::set" ) ) {
@@ -178,24 +192,27 @@ pyobj_t parse_pyobj_set_name (list_t *lexems){
         lexem_print ( lexem_peek ( lexems ) );
         printf("\n");
         l = lexem_advance( lexems );
-        lexem_delete( l );
-        if(NULL == parse_pyobj_eol(lexems)){
-          print_parse_error( "Missing one newline", lexems);
-          return NULL; // return -1;
+        if((*pyobj)->type == PYOBJ_CODE) {
+          (*pyobj)->py.codeblock->binary.trailer.name = pyobj_string(l);
         }
-        return NULL; // return 0;
+        lexem_delete( l );
+        if(-1 == parse_pyobj_eol(lexems)){
+          print_parse_error( "Missing one newline", lexems);
+          return -1;
+        }
+        return 0;
       }
       print_parse_error( "Missing string", lexems );
-      return NULL; // return -1;
+      return -1;
     }
     print_parse_error( "Missing name", lexems );
-    return NULL; // return -1;
+    return -1;
   }
   print_parse_error( "Missing dir::set", lexems );
-  return NULL; // return -1;   
+  return -1;   
 }
 
-pyobj_t parse_pyobj_set_stack_size (list_t *lexems){
+int parse_pyobj_set_stack_size (list_t *lexems, pyobj_t *pyobj){
 printf ("Parsing set-stack-size \n" );
 
   if ( next_lexem_is ( lexems , "dir::set" ) ) {
@@ -209,21 +226,24 @@ printf ("Parsing set-stack-size \n" );
         lexem_print ( lexem_peek ( lexems ) );
         printf("\n");
         l = lexem_advance( lexems );
-        lexem_delete( l );
-        if(NULL == parse_pyobj_eol(lexems)){
-          print_parse_error( "Missing one newline", lexems);
-          return NULL; // return -1;
+        if((*pyobj)->type == PYOBJ_CODE) {
+          (*pyobj)->py.codeblock->header.stack_size = (int)strtol(lexem_get_regexp(l), NULL, 0);
         }
-        return NULL; // return 0;
+        lexem_delete( l );
+        if(-1 == parse_pyobj_eol(lexems)){
+          print_parse_error( "Missing one newline", lexems);
+         return -1;
+        }
+        return 0;
       }
       print_parse_error( "Missing decimal integer", lexems );
-      return NULL; // return -1;
+      return -1;
     }
     print_parse_error( "Missing stack_size", lexems );
-    return NULL; // return -1;
+    return -1;
   }
   print_parse_error( "Missing dir::set", lexems );
-  return NULL; // return -1;   
+  return -1;   
 }
 
 /* Directive specific to Python 3.x
@@ -241,7 +261,7 @@ pyobj_t parse_pyobj_set_source_size (list_t *lexems){
         printf("\n");
         lexem_t l = lexem_advance( lexems );
     lexem_delete( l );
-        if(NULL == parse_pyobj_eol(lexems)){
+        if(-1 == parse_pyobj_eol(lexems)){
           print_parse_error( "Missing one newline", lexems);
           return NULL; // return -1;
         }
@@ -257,7 +277,7 @@ pyobj_t parse_pyobj_set_source_size (list_t *lexems){
   return NULL; // return -1;   
 } */
 
-pyobj_t parse_pyobj_set_arg_count (list_t *lexems) {
+int parse_pyobj_set_arg_count (list_t *lexems, pyobj_t *pyobj){
   printf ( "Parsing set_arg_count \n" ) ;
   
   if ( next_lexem_is(lexems, "dir::set")) {
@@ -271,21 +291,24 @@ pyobj_t parse_pyobj_set_arg_count (list_t *lexems) {
         lexem_print ( lexem_peek ( lexems ) );
         printf("\n");
         l = lexem_advance(lexems);
+        if((*pyobj)->type == PYOBJ_CODE) {
+          (*pyobj)->py.codeblock->header.arg_count = (int)strtol(lexem_get_regexp(l), NULL, 0);
+        }
         lexem_delete(l);
-        if(NULL == parse_pyobj_eol(lexems)) {
+        if(-1 == parse_pyobj_eol(lexems)) {
           print_parse_error( "Missing one newline", lexems);
-          return NULL; // return -1;
+          return -1;
       	}
-      	return NULL; // return 0;
+      	return 0;
       }
       print_parse_error("Missing decimal integer", lexems);
-      return NULL; // return -1;
+      return -1;
     }
      print_parse_error("Missing arg_count", lexems);
-    return NULL; // return -1;
+    return -1;
   }
   // print_parse_error("Missing dir::set", lexems);
-  return NULL; // return -1;
+  return -1;
 }
 
 /* Directive specific to Python 3.x
@@ -304,7 +327,7 @@ pyobj_t parse_pyobj_set_kwonly_arg_count (list_t *lexems){
         printf("\n");
         lexem_t l = lexem_advance( lexems );
     lexem_delete( l );
-        if(NULL == parse_pyobj_eol(lexems)){
+        if(-1 == parse_pyobj_eol(lexems)){
           print_parse_error( "Missing one newline", lexems);
           return NULL; // return -1;
         }
@@ -332,7 +355,7 @@ pyobj_t parse_pyobj_set_posonly_arg_count (list_t *lexems) {
         lexem_print ( lexem_peek ( lexems ) );
         printf("\n");
         lexem_advance(lexems);
-        if(NULL == parse_pyobj_eol(lexems)){
+        if(-1 == parse_pyobj_eol(lexems)){
           print_parse_error( "Missing one newline", lexems);
           return NULL; // return -1;
         }
@@ -348,69 +371,92 @@ pyobj_t parse_pyobj_set_posonly_arg_count (list_t *lexems) {
   return NULL; // return -1;
 } */
 
-pyobj_t parse_pyobj_interned_strings (list_t *lexems) {
+int parse_pyobj_interned_strings (list_t *lexems, pyobj_t *pyobj) {
   printf ( "Parsing interned-strings \n" ) ;
 
   if ( next_lexem_is ( lexems , "dir::interned" ) ) {
     lexem_t l = lexem_advance( lexems );
     lexem_delete( l );
-    if ( NULL == parse_pyobj_eol ( lexems ) ) {
+    if ( -1 == parse_pyobj_eol ( lexems ) ) {
       print_parse_error( "Missing one newline", lexems);
-      return NULL; // return -1;
+      return -1;
     }
-
+    
+    pyobj_t pyobj_list = pyobj_new(PYOBJ_LIST);
+    pyobj_t pyobj_element = NULL;
     while (next_lexem_is(lexems,"string")){
       printf(" * Found interned-strings ");
       lexem_print(lexem_peek(lexems));
       printf("\n");
       lexem_t l = lexem_advance ( lexems );
+      pyobj_element = pyobj_string(l);
+      pyobj_list = pyobj_list_add(pyobj_list, pyobj_element);
       lexem_delete ( l );
-      if ( NULL == parse_pyobj_eol ( lexems ) ) {
+      if ( -1 == parse_pyobj_eol ( lexems ) ) {
         print_parse_error( "Missing one newline", lexems); 
-        return NULL; // return -1;
+        return -1;
       }
     }
-    return NULL; // return 0;
+    if((*pyobj)->type==PYOBJ_CODE) {
+      (*pyobj)->py.codeblock->binary.content.interned = pyobj_list;
+    }
+    return 0;
   }
   print_parse_error ( "Missing dir::interned", lexems ) ;
-  return NULL; // return -1;
+  return -1;
 }
 
-pyobj_t parse_pyobj_constants (list_t *lexems){
+int parse_pyobj_constants (list_t *lexems, pyobj_t *pyobj){
   printf( "Parsing constants \n" );
 
   if ( next_lexem_is(lexems, "dir::consts")) {
     lexem_t l = lexem_advance(lexems);
     lexem_delete(l);
-    if (NULL == parse_pyobj_eol(lexems)) {
+    if (-1 == parse_pyobj_eol(lexems)) {
       print_parse_error( "Missing one newline", lexems);
-      return NULL; // return -1;
+      return -1;
     }
 
-    while(NULL != parse_pyobj_constant(lexems)) {
-      if(NULL == parse_pyobj_eol(lexems)){
+    pyobj_t pyobj_list = pyobj_new(PYOBJ_LIST);
+    pyobj_t pyobj_element = NULL;
+    while(NULL != (pyobj_element = parse_pyobj_constant(lexems))) {
+      pyobj_list = pyobj_list_add(pyobj_list, pyobj_element);
+      if(-1 == parse_pyobj_eol(lexems)){
         print_parse_error( "Missing one newline", lexems);
-        return NULL; // return -1;
+        return -1;
       }
     }
-    return NULL; // return 0;
+    if((*pyobj)->type == PYOBJ_CODE) {
+      (*pyobj)->py.codeblock->binary.content.consts = pyobj_list;
+    }
+    return 0;
   }
   print_parse_error("Missing dir::consts", lexems);
-  return NULL; // return -1;
+  return -1;
 }
 
 pyobj_t parse_pyobj_constant (list_t *lexems){
   printf( "Parsing constant \n" );
 
+  pyobj_t pyobj = NULL;
   if ( next_lexem_is(lexems, "integer") || next_lexem_is(lexems, "float") || next_lexem_is(lexems, "string") || next_lexem_is(lexems, "pycst") ) {
     printf ( " * Found constant " );
     lexem_print ( lexem_peek ( lexems ) );
     printf("\n");    
     lexem_t l = lexem_advance(lexems);
+    if(lexem_type(l, "integer")) {
+      pyobj = pyobj_integer(l);
+    } else if (lexem_type(l, "float")) {
+      pyobj = pyobj_real(l);
+    } else if (lexem_type(l, "string")) {
+      pyobj = pyobj_string(l);
+    } else if (lexem_type(l, "pycst")) {
+      pyobj = pyobj_string(l);
+    }
     lexem_delete(l);
-    return NULL; // return 0;
-  } else  if ( NULL != parse_pyobj_tuple(lexems) || NULL != parse_pyobj_list(lexems) ) {
-    return NULL; // return 0;
+    return pyobj;
+  } else  if ( NULL != (pyobj = parse_pyobj_tuple(lexems)) || NULL != (pyobj = parse_pyobj_list(lexems) ) ) {
+    return pyobj; // return 0;
   }
   // print_parse_error("Unexpected input", lexems);
   return NULL; // return -1;
@@ -422,12 +468,17 @@ pyobj_t parse_pyobj_list (list_t *lexems){
   if ( next_lexem_is(lexems, "brack::left")) {
     lexem_t l = lexem_advance(lexems);
     lexem_delete(l);
-    while(NULL != parse_pyobj_constant(lexems));
+
+    pyobj_t pyobj_list = pyobj_new(PYOBJ_LIST);
+    pyobj_t pyobj_element = NULL;
+    while(NULL != (pyobj_element = parse_pyobj_constant(lexems))) {
+      pyobj_list = pyobj_list_add(pyobj_list, pyobj_element);
+    }
     
     if (next_lexem_is(lexems, "brack::right")) {
       l = lexem_advance(lexems);
       lexem_delete(l);
-      return NULL; // return 0;
+      return pyobj_list; // return 0;
     }
     print_parse_error("Missing brack::right", lexems);
     return NULL; // return -1;
@@ -442,12 +493,17 @@ pyobj_t parse_pyobj_tuple (list_t *lexems){
   if ( next_lexem_is(lexems, "paren::left")) {
     lexem_t l = lexem_advance(lexems);
     lexem_delete(l);
-    while(NULL != parse_pyobj_constant(lexems));   
+
+    pyobj_t pyobj_list = pyobj_new(PYOBJ_LIST);
+    pyobj_t pyobj_element = NULL;
+    while(NULL != (pyobj_element = parse_pyobj_constant(lexems))) {
+      pyobj_list = pyobj_list_add(pyobj_list, pyobj_element);
+    }   
 
     if (next_lexem_is(lexems, "paren::right")) {
       l = lexem_advance(lexems);
       lexem_delete(l);
-      return NULL; // return 0;
+      return pyobj_list; // return 0;
     }
     print_parse_error("Missing paren::right", lexems);
     return NULL; // return -1;
@@ -456,177 +512,219 @@ pyobj_t parse_pyobj_tuple (list_t *lexems){
   return NULL; // return -1;
 }
 
-pyobj_t parse_pyobj_names (list_t *lexems) {
+int parse_pyobj_names (list_t *lexems, pyobj_t *pyobj) {
   printf( "Parsing names \n" );
   
   if ( next_lexem_is(lexems, "dir::names")) {
     lexem_t l = lexem_advance(lexems);
     lexem_delete(l);
-    if (NULL == parse_pyobj_eol(lexems)) {
+    if (-1 == parse_pyobj_eol(lexems)) {
       print_parse_error( "Missing one newline", lexems);
-      return NULL; // return -1;
+      return -1;
     }
+
+    pyobj_t pyobj_list = pyobj_new(PYOBJ_LIST);
+    pyobj_t pyobj_element = NULL;
     while(next_lexem_is(lexems, "string")) {
       printf(" * Found names ");
       lexem_print(lexem_peek(lexems));
       printf("\n");
       l = lexem_advance(lexems);
+      pyobj_element = pyobj_string(l);
+      pyobj_list = pyobj_list_add(pyobj_list, pyobj_element);
       lexem_delete(l);
-      if(NULL == parse_pyobj_eol(lexems)){
+      if(-1 == parse_pyobj_eol(lexems)){
         print_parse_error( "Missing one newline", lexems);
-        return NULL; // return -1;
+        return -1;
       }
     }
-    return NULL; // return 0;
+    if((*pyobj)->type == PYOBJ_CODE) {
+      (*pyobj)->py.codeblock->binary.content.names = pyobj_list;
+    }
+    return 0;
   }
   // print_parse_error("Unexpected input", lexems);
-  return NULL; // return -1; 
+  return -1; 
 }
 
-pyobj_t parse_pyobj_varnames (list_t *lexems) {
+int parse_pyobj_varnames (list_t *lexems, pyobj_t *pyobj) {
   printf( "Parsing varnames \n" );
   
   if ( next_lexem_is(lexems, "dir::varnames")) {
     lexem_t l = lexem_advance(lexems);
     lexem_delete(l);
-    if (NULL == parse_pyobj_eol(lexems)) {
+    if (-1 == parse_pyobj_eol(lexems)) {
       print_parse_error( "Missing one newline", lexems);
-      return NULL; // return -1;
+      return -1;
     }
+
+    pyobj_t pyobj_list = pyobj_new(PYOBJ_LIST);
+    pyobj_t pyobj_element = NULL;
     while(next_lexem_is(lexems, "string")) {
       printf(" * Found varnames ");
       lexem_print(lexem_peek(lexems));
       printf("\n");
       l = lexem_advance(lexems);
+      pyobj_element = pyobj_string(l);
+      pyobj_list = pyobj_list_add(pyobj_list, pyobj_element);
       lexem_delete(l);
-      if(NULL == parse_pyobj_eol(lexems)){
+      if(-1 == parse_pyobj_eol(lexems)){
         print_parse_error( "Missing one newline", lexems);
-        return NULL; // return -1;
+        return -1;
       }
     }
-    return NULL; // return 0;
+    if((*pyobj)->type == PYOBJ_CODE) {
+      (*pyobj)->py.codeblock->binary.content.varnames = pyobj_list;
+    }
+    return 0;
   }
   // print_parse_error("Unexpected input", lexems);
-  return NULL; // return -1; 
+  return -1; 
 }
 
-pyobj_t parse_pyobj_freevars (list_t *lexems) {
+int parse_pyobj_freevars (list_t *lexems, pyobj_t *pyobj) {
   printf( "Parsing freevars \n" );
   
   if ( next_lexem_is(lexems, "dir::freevars")) {
     lexem_t l = lexem_advance(lexems);
     lexem_delete(l);
-    if (NULL == parse_pyobj_eol(lexems)) {
+    if (-1 == parse_pyobj_eol(lexems)) {
       print_parse_error( "Missing one newline", lexems);
-      return NULL; // return -1;
+      return -1;
     }
+
+    pyobj_t pyobj_list = pyobj_new(PYOBJ_LIST);
+    pyobj_t pyobj_element = NULL;
     while(next_lexem_is(lexems, "string")) {
       printf(" * Found freevars ");
       lexem_print(lexem_peek(lexems));
       printf("\n");
       l = lexem_advance(lexems);
+      pyobj_element = pyobj_string(l);
+      pyobj_list = pyobj_list_add(pyobj_list, pyobj_element);
       lexem_delete(l);
-      if(NULL == parse_pyobj_eol(lexems)){
+      if(-1 == parse_pyobj_eol(lexems)){
         print_parse_error( "Missing one newline", lexems);
-        return NULL; // return -1;
+        return -1;
       }
     }
-    return NULL; // return 0;
+    if((*pyobj)->type == PYOBJ_CODE) {
+      (*pyobj)->py.codeblock->binary.content.freevars = pyobj_list;
+    }
+    return 0;
   }
   // print_parse_error("Unexpected input", lexems);
-  return NULL; // return -1;
+  return -1;
 }
 
-pyobj_t parse_pyobj_cellvars (list_t *lexems) {
+int parse_pyobj_cellvars (list_t *lexems, pyobj_t *pyobj) {
   printf( "Parsing cellvars \n" );
   
   if ( next_lexem_is(lexems, "dir::cellvars")) {
     lexem_t l = lexem_advance(lexems);
     lexem_delete(l);
-    if (NULL == parse_pyobj_eol(lexems)) {
+    if (-1 == parse_pyobj_eol(lexems)) {
       print_parse_error( "Missing one newline", lexems);
-      return NULL; // return -1;
+      return -1;
     }
+
+    pyobj_t pyobj_list = pyobj_new(PYOBJ_LIST);
+    pyobj_t pyobj_element = NULL;
     while(next_lexem_is(lexems, "string")) {
       printf(" * Found cellvars ");
       lexem_print(lexem_peek(lexems));
       printf("\n");
       l = lexem_advance(lexems);
+      pyobj_element = pyobj_string(l);
+      pyobj_list = pyobj_list_add(pyobj_list, pyobj_element);
       lexem_delete(l);
-      if(NULL == parse_pyobj_eol(lexems)){
+      if(-1 == parse_pyobj_eol(lexems)){
         print_parse_error( "Missing one newline", lexems);
-        return NULL; // return -1;
+        return -1;
       }
     }
-    return NULL; // return 0;
+    if((*pyobj)->type == PYOBJ_CODE) {
+      (*pyobj)->py.codeblock->binary.content.cellvars = pyobj_list;
+    }
+    return 0;
   }
   // print_parse_error("Unexpected input", lexems);
-  return NULL; // return -1;
+  return -1;
 }
 
-pyobj_t parse_pyobj_code (list_t *lexems) {
+int parse_pyobj_code (list_t *lexems, pyobj_t *pyobj) {
   printf( "Parsing code \n" );
   
+  queue_t list_lexem = list_new();
   if ( next_lexem_is(lexems, "dir::text")) {
     lexem_t l = lexem_advance(lexems);
     lexem_delete(l);
-    if (NULL == parse_pyobj_eol(lexems)) {
+    if (-1 == parse_pyobj_eol(lexems)) {
       print_parse_error( "Missing one newline", lexems);
-      return NULL; // return -1;
+      return -1;
     }
-    while(NULL != parse_pyobj_assembly_line(lexems)) {
-      if(NULL == parse_pyobj_eol(lexems)){
+
+    while(0 == parse_pyobj_assembly_line(lexems, &list_lexem)) {
+      if(-1 == parse_pyobj_eol(lexems)){
         print_parse_error( "Missing one newline", lexems);
-        return NULL; // return -1;
+        list_delete(queue_to_list(list_lexem), lexem_delete);
+        return -1;
       }
     }
-    return NULL; // return 0;
+    if((*pyobj)->type == PYOBJ_CODE) {
+      (*pyobj)->py.codeblock->binary.content.bytecode = pyobj_lexem(queue_to_list(list_lexem));
+    }
+    return 0;
   }
   print_parse_error("Missing dir::text", lexems);
-  return NULL; // return -1;
+  return -1;
 }
 
-pyobj_t parse_pyobj_assembly_line (list_t *lexems) {
+int parse_pyobj_assembly_line (list_t *lexems, queue_t *list_lexem) {
   printf( "Parsing assembly-line \n" );
 
-  if ( NULL != parse_pyobj_insn(lexems) ) {
-    return NULL; // return 0;
-  } else if ( NULL != parse_pyobj_source_line_no(lexems) ) {
-    return NULL; // return 0;
-  } else  if ( NULL != parse_pyobj_label(lexems) ) {
-    return NULL; // return 0;
+  if ( 0 != parse_pyobj_insn(lexems, list_lexem) ) {
+    return 0;
+  } else if ( 0 != parse_pyobj_source_line_no(lexems, list_lexem) ) {
+    return 0;
+  } else  if ( 0 != parse_pyobj_label(lexems, list_lexem) ) {
+    return 0;
   }
   // print_parse_error("Unexpected input", lexems);
-  return NULL; // return -1;
+  return -1;
 }
 
-pyobj_t parse_pyobj_label (list_t *lexems) {
+int parse_pyobj_label (list_t *lexems, queue_t *list_lexem) {
   printf ( "Parsing label \n" ) ;
 
   if ( next_lexem_is ( lexems , "symbol" ) ) {
     lexem_t l = lexem_advance( lexems );
+    *list_lexem = enqueue(*list_lexem, l);
+
     if ( next_lexem_is ( lexems , "colon" ) ) {
       printf ( " * Found label " );
       lexem_print( l );
       printf("\n");
       lexem_delete( l );
       l = lexem_advance( lexems );
+      *list_lexem = enqueue(*list_lexem, l);
       lexem_delete( l );
-      return NULL; // return 0;
+      return 0;
     }
     lexem_delete( l );
     print_parse_error( "Missing colon", lexems );
-    return NULL; // return -1;
+    return -1;
   }
   // print_parse_error( "Unexpected input",lexems ) ;
-  return NULL; // return -1;
+  return -1;
 }
 
-pyobj_t parse_pyobj_source_line_no (list_t *lexems) {
+int parse_pyobj_source_line_no (list_t *lexems, queue_t *list_lexem) {
   printf ("Parsing source-line-no \n" ) ;
 
   if ( next_lexem_is ( lexems , "dir::line" ) ) {
     lexem_t l = lexem_advance( lexems );
+    *list_lexem = enqueue(*list_lexem, l);
     lexem_delete( l );
 
     if ( next_lexem_is ( lexems , "integer::dec" ) ) {
@@ -634,45 +732,49 @@ pyobj_t parse_pyobj_source_line_no (list_t *lexems) {
       lexem_print ( lexem_peek ( lexems ) );
       printf("\n");
       l = lexem_advance( lexems );
+      *list_lexem = enqueue(*list_lexem, l);
       lexem_delete( l );
-      return NULL; // return 0;
+      return 0;
     }
     print_parse_error( "Missing decimal integer", lexems );
-    return NULL; // return -1;
+    return -1;
   }
   // print_parse_error( "Unexpected input", lexems );
-  return NULL; // return -1;
+  return -1;
 }
 
-pyobj_t parse_pyobj_insn (list_t *lexems) {
+int parse_pyobj_insn (list_t *lexems, queue_t *list_lexem) {
   printf ( "Parsing insn \n" );
 
   if( next_lexem_is( lexems , "insn::0" ) ) {
     printf( " * Found insn::0 \n" );
     lexem_t l = lexem_advance( lexems );
+    *list_lexem = enqueue(*list_lexem, l);
     lexem_delete( l );
-    return NULL; // return 0;
+    return 0;
   }
   
   if( next_lexem_is( lexems , "insn::1" ) ) {
     lexem_t l = lexem_advance( lexems );
+    *list_lexem = enqueue(*list_lexem, l);
     lexem_delete( l );
     if ( next_lexem_is( lexems , "integer::dec" ) || next_lexem_is ( lexems , "symbol" ) ) {
       printf(" * Found insn::1 ");
       lexem_print( lexem_peek( lexems ) );
       printf("\n");
       l = lexem_advance( lexems );
+      *list_lexem = enqueue(*list_lexem, l);
       lexem_delete( l );
-      return NULL; // return 0;
+      return 0;
     }
     print_parse_error( "Missing one argument", lexems );
-    return NULL; // return -1;
+    return -1;
   }
   // print_parse_error( "Unexpected input", lexems );
-  return NULL; // return -1;   
+  return -1;   
 }
 
-pyobj_t parse_pyobj_eol (list_t *lexems) {
+int parse_pyobj_eol (list_t *lexems) {
 	printf( "Parsing eol\n" );
 
   if(next_lexem_is( lexems, "newline" )) {
@@ -684,9 +786,9 @@ pyobj_t parse_pyobj_eol (list_t *lexems) {
       l = lexem_advance( lexems );
       lexem_delete( l );
     }
-    return NULL; // return 0;
+    return 0;
   }
-  return NULL; // return -1;
+  return -1;
 }
 
 pyobj_t parse_pyobj (list_t *lexems) {
