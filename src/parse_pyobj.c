@@ -11,7 +11,7 @@
 #include <string.h>
 #include <assert.h>
 
-#include <pyas/parse.h>
+#include <pyas/parse_pyobj.h>
 
 pyobj_t parse_pys (list_t *lexems) {
   while( 0 == parse_eol(lexems));

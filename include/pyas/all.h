@@ -23,6 +23,7 @@ extern "C" {
 #include <pyas/lex.h>
 #include <pyas/pyobjet.h>
 #include <pyas/parse.h>
+#include <pyas/parse_pyobj.h>
 #include <assert.h>
 
 #ifdef __cplusplus
