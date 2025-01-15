@@ -74,7 +74,7 @@ pyobj_t pyobj_integer64(lexem_t l){
 pyobj_t pyobj_string(lexem_t l){
     pyobj_t obj=pyobj_new(PYOBJ_STRING);
     obj->py.string.length=strlen(lexem_get_regexp(l));
-    obj->py.string.buffer=calloc(obj->py.string.length,sizeof(char));
+    obj->py.string.buffer=calloc(obj->py.string.length + 1,sizeof(char));
     if( NULL == obj->py.string.buffer) {
         fprintf(stderr, "[%s] : error while allocating memory for pyobjt_t\n", __FUNCTION__);
         exit(1);
@@ -85,13 +85,40 @@ pyobj_t pyobj_string(lexem_t l){
 
 // Stocker un objet de type list
 pyobj_t pyobj_list(lexem_t l){
-
+    pyobj_t obj=pyobj_new(PYOBJ_LIST);
+    obj->py.list.size=1;
+    obj->py.list.value=calloc(obj->py.list.size,sizeof(char));
+    if( NULL == obj->py.list.value) {
+        fprintf(stderr, "[%s] : error while allocating memory for pyobjt_t\n", __FUNCTION__);
+        exit(1);
+    }
     
+    return obj;
+
 
 }
+// Ajouter un élément dans une liste pyobj
+pyobj_t pyobj_list_add(pyobj_t pyobj_list, lexem_t l) {
+    assert(NULL != pyobj_list);
+    assert(pyobj_list->type == PYOBJ_LIST);
+    int new_size = pyobj_list->py.list.size + 1;
+    pyobj_list->py.list.value = realloc(pyobj_list->py.list.value, new_size * sizeof(pyobj_t));
+    if (NULL == pyobj_list->py.list.value) {
+        fprintf(stderr, "[%s] : error while reallocating memory for list\n", __FUNCTION__);
+        exit(1);
+    }
 
-// Stocker un objet de type entier 64 bits
-pyobj_t pyobj_integer64(lexem_t l){
+    pyobj_t new_element = lexem_new(l);
+    pyobj_list->py.list.value[new_size - 1] = new_element;
+    pyobj_list->py.list.size = new_size;
 
+    return pyobj_list;
+}
+
+ // Stocker un objet de type entier 64 bits
+pyobj_t pyobj_real(lexem_t l){
+    pyobj_t obj=pyobj_new(PYOBJ_FLOAT);
+    obj->py.number.real=strtol(lexem_get_regexp(l),NULL,0);
+    return obj;
 
 }
