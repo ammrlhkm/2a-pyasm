@@ -690,5 +690,8 @@ int parse_eol (list_t *lexems) {
 }
 
 pyobj_t parse (list_t *lexems) {
+  if(list_is_empty(*lexems)) {
+    return NULL;
+  }
   return NULL;
 }
