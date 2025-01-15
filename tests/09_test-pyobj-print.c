@@ -15,7 +15,7 @@
 static void test_pyobj_new(){
     test_suite( "Create a new pyobj with type" );
     //Tableau des types à tester
-    static const pyobj_type type[] = {
+    static const pyobj_type types[] = {
         PYOBJ_NULL, 
         PYOBJ_NONE,
         PYOBJ_FALSE,
@@ -47,9 +47,9 @@ static void test_pyobj_new(){
 
     for(i = 0; i < test ; i++)
     {
-        pyobj_t obj = pyobj_new(type[i]);
+        pyobj_t obj = pyobj_new(types[i]);
         test_assert(obj,"pyobj_new is not empty");
-        if(obj && obj->type == type[i]){
+        if(obj && obj->type == types[i]){
             printf("Test %d : Validé pour le type '%c'\n", i+1,type[i]);
             count_success++;
         }else{
@@ -61,9 +61,115 @@ static void test_pyobj_new(){
     printf("Resultat : %d%d test réussis.\n",count_success,test);
 }
 
+static void test_pyobj_codeblock(){
+    test_suite( "Stores an object of cobelock type" );
+
+    pyobj_t codeblock_obj = pyobj_codeblock();
+    test_assert(codeblock_obj,"pyobj_codeblock is not null");
+    test_assert(codeblock_obj->type==PYOBJ_CODE,"codeblock_obj is a PYOBJ_CODE type");
+    test_assert((codeblock_obj->py.codeblock),"codeblock created but empty");
+    py_codeblock *codeb = codeblock_obj->py.codeblock;
+    //Header
+    test_assert(&(codeb->binary.header) != NULL,"Header bien alloué");
+    //Content
+    test_assert(&(codeb->binary.content) !=NULL,"Content bien alloué");
+    //Trailer
+    test_assert(&(codeb->binary.trailer) !=NULL,"Trailer bien alloué");
+    pyobj_free(codeblock_obj);
+    test_assert(!codeblock_obj,"codeblock free after test");
+}
+
+static void test_pyobj_integer(){
+    test_suite( "Stores an object of integer type" );
+
+    lexem_t lex = lexem_new("integer::hex",0x2,1,0);
+    pyobj_t integer_obj = pyobj_integer(lex);
+
+    test_assert(integer_obj!= NULL,"integer_obj is not null");
+    test_assert(integer_obj->type == PYOBJ_INT,"integer_obj is a PYOBJ_INT type");
+    test_assert(integer_obj->py.number.integer == 0x2,"Value is correct");
+    pyobj_free(integer_obj);
+    lexem_delete(lex);
+    test_assert(!integer_obj,"integer free after test");
+    test_assert(!lex,"lex is free after test");
+
+}
+
+
+static void test_pyobj_string(){
+    test_suite( "Stores an object of string type" );
+
+    lexem_t lex = lexem_new("string","Hello",1,0);
+    pyobj_t string_obj = pyobj_string(lex);
+
+    test_assert(string_obj!= NULL,"string_obj is not null");
+    test_assert(string_obj->type == PYOBJ_STRING,"string_obj is a PYOBJ_STRING type");
+    test_assert(string_obj->py.string.buffer != NULL,"Buffer value not null");
+    test_assert(strcmp(string_obj->py.string.buffer,"Hello") == 0,"String value is correct");
+    test_assert(string_obj->py.string.length== strlen("Hello"),"Length is correct");
+    pyobj_free(string_obj);
+    lexem_delete(lex);
+    test_assert(!string_obj,"string free after test");
+    test_assert(!lex,"lex is free after test");
+}
+
+static void test_pyobj_list(){
+    test_suite( "Stores an object of list type" );
+
+    lexem_t lex = lexem_new("brack::left","[1,\"ok\",3]",1,0);
+    pyobj_t list_obj = pyobj_list(lex);
+
+    test_assert(list_obj!= NULL,"list_obj is not null");
+    test_assert(list_obj->type == PYOBJ_LIST,"list_obj is a PYOBJ_LIST type");
+    test_assert(list_obj->py.list.size == 3,"Size value is correct");
+    test_assert(list_obj->py.list.value != NULL,"List not null");
+    test_assert(list_obj->py.list.value[0]->py.number.integer ==1,"First element is correct");
+    test_assert(list_obj->py.list.value[1]->py.number.integer == "ok","Second element is correct");
+    test_assert(list_obj->py.list.value[2]->py.number.integer ==3,"Third element is correct");
+    pyobj_free(list_obj);
+    lexem_delete(lex);
+    test_assert(!list_obj,"list free after test");
+    test_assert(!lex,"lex is free after test");
+}
+
+static void test_pyobj_integer64(){
+    test_suite( "Stores an object of integer64 type" );
+
+    lexem_t lex = lexem_new("integer::dec","9223372036854775807",1,0);
+    pyobj_t integer64_obj = pyobj_integer64(lex);
+
+    test_assert(integer64_obj!= NULL,"integer64_obj is not null");
+    test_assert(integer64_obj->type == PYOBJ_INT64,"integer64_obj is a PYOBJ_INT type");
+    test_assert(integer64_obj->py.number.integer64 == 9223372036854775807,"Value 64bits is correct");
+    pyobj_free(integer64_obj);
+    lexem_delete(lex);
+    test_assert(!integer64_obj,"integer64 free after test");
+    test_assert(!lex,"lex is free after test");
+}
+
+static void test_pyobj_real(){
+    test_suite( "Stores an object of real type" );
+
+    lexem_t lex = lexem_new("number::float ","3.1415",1,0);
+    pyobj_t real_obj = pyobj_real(lex);
+
+    test_assert(real_obj!= NULL,"real_obj is not null");
+    test_assert(real_obj->type == PYOBJ_FLOAT,"real_obj is a PYOBJ_FLOAT type");
+    test_assert(real_obj->py.number.real == 3.1415,"Value is correct");
+    pyobj_free(real_obj);
+    lexem_delete(lex);
+    test_assert(!real_obj,"real free after test");
+    test_assert(!lex,"lex is free after test");
+}
+
 int main (int argc, char* argv[]) {
     unit_test(argc,argv);
     test_pyobj_new();
-
+    test_pyobj_codeblock();
+    test_pyobj_integer();
+    test_pyobj_string();
+    test_pyobj_list();
+    test_pyobj_integer64();
+    test_pyobj_real();
     exit(EXIT_SUCCESS);
 }
