@@ -15,9 +15,27 @@
 extern "C" {
 #endif
 
+// Fonction qui produira le bytecode et lnotab 
+// à partir de la liste des lexèmes
+// @param code : pyobj_t de type code
+// @return 0 si le désassemblage s'est bien passé, -1 sinon
 int pyasm ( pyobj_t code );
 
+// Fonction d'écriture d'un objet dans un fichier binaire
+// @param fp : fichier binaire
+// @param obj : objet à écrire
+// @return 0 si l'écriture s'est bien passée, -1 sinon
 int pyobj_write ( FILE *fp, pyobj_t obj );
+
+// Fonction de génération du bytecode
+// @param code : pyobj_t de type code
+// @return 0 si la génération du bytecode s'est bien passée, -1 sinon
+int pyasm_generate_bytecode ( pyobj_t code, list_t list_lexem );
+
+// Fonction de génération de la table des lignes
+// @param code : pyobj_t de type code
+// @return 0 si la génération de la table des lignes s'est bien passée, -1 sinon
+int pyasm_generate_lnotab ( pyobj_t code, list_t list_lexem );
 
 #ifdef __cplusplus
 }

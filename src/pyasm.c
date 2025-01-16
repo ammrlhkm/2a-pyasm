@@ -17,6 +17,35 @@ int pyasm ( pyobj_t code ) {
     if( NULL == code ) {
         return -1;
     }
+
+    if( code->type != PYOBJ_CODE ) {
+        fprintf(stderr, "pyasm: code is not a code object\n");
+        return -1;
+    }
+    pyobj_t pyobj_lexem = code->py.codeblock->binary.content.bytecode;
+    list_t list_lexem = pyobj_lexem->py.lexem;
+    if( pyasm_generate_bytecode( code, list_lexem ) == -1 ) {
+        return -1;
+    }
+    if( pyasm_generate_lnotab( code, list_lexem ) == -1 ) {
+        return -1;
+    }
+
+    pyobj_t pyobj_bytecode = code->py.codeblock->binary.content.bytecode;
+    pyobj_t pyobj_lnotab = code->py.codeblock->binary.trailer.lnotab;
+    printf("[%s]\tbytecode:", __func__);
+    for( int i = 0; i < pyobj_bytecode->py.list.size; i++ ) {
+        printf(" %6X", pyobj_bytecode->py.list.value[i]->py.number.integer);
+    }
+    printf("\n");
+    printf("[%s]\tlnotab:", __func__);
+    for( int i = 0; i < pyobj_lnotab->py.list.size; i++ ) {
+        if ( i == pyobj_lnotab->py.list.size - 1 ) 
+        printf(" %d", pyobj_lnotab->py.list.value[i]->py.number.integer);
+        else printf(" %d,", pyobj_lnotab->py.list.value[i]->py.number.integer);
+    }
+    printf("\n");
+    pyobj_free( pyobj_lexem );
     return 0;
 }
 
@@ -24,5 +53,81 @@ int pyobj_write ( FILE *fp, pyobj_t obj ) {
     if( NULL == fp || NULL == obj ) {
         return -1;
     }
+    return 0;
+}
+
+int pyasm_generate_bytecode ( pyobj_t code, list_t list_lexem ) {
+    pyobj_t pyobj_bytecode = pyobj_new(PYOBJ_LIST);
+    lexem_t lexem;
+    int octet, bytecode;
+
+    while( !list_is_empty( list_lexem ) ) {
+        bytecode = 0;
+        lexem = list_first( list_lexem );
+        if( lexem_type( lexem, "insn" ) ) {     // stocker l'opcode associé
+            char *regexp_type = lexem_get_type( lexem );
+            char *opcode = regexp_type + strlen(regexp_type) - 2;       // récupère les 2 derniers caractères
+            octet = (int)strtol( opcode, NULL, 16 );
+            bytecode = (bytecode << 8) | octet;                         // décalage de 8 bits vers la gauche
+        }
+        if( lexem_type( lexem, "insn::1" ) ) {  // stocker le paramètre en position 2 et 3 (codé sur 16 bits little endian)
+            list_lexem = list_next( list_lexem );
+            lexem = list_first( list_lexem );
+            char* param = lexem_get_regexp( lexem );
+            octet = (int)strtol( param, NULL, 0 );
+            bytecode = (bytecode << 16) | ((octet & 0xFF) << 8 ) | ((octet & 0xFF00) >> 8);
+        }
+        if( bytecode != 0 ) {                   // si bytecode est différent de 0 == si on a trouvé un opcode
+            pyobj_t pyobj_byte = pyobj_new(PYOBJ_INT);
+            pyobj_byte->py.number.integer = bytecode;
+            pyobj_bytecode = pyobj_list_add( pyobj_bytecode, pyobj_byte );    
+        }    
+        list_lexem = list_next( list_lexem );
+    }
+    code->py.codeblock->binary.content.bytecode = pyobj_bytecode;
+    return 0;
+}
+
+int pyasm_generate_lnotab ( pyobj_t code, list_t list_lexem ) {
+    pyobj_t pyobj_lnotab = pyobj_new(PYOBJ_LIST);
+    lexem_t lexem;
+    int line_before, line_after, delta_line, delta_octet;    // delta_line = line after - line before
+    line_before = line_after = 0;
+
+    while( !list_is_empty( list_lexem ) ) {
+        lexem = list_first( list_lexem );
+        if( lexem_type( lexem, "dir::line" ) ) {
+            list_lexem = list_next( list_lexem );
+            lexem = list_first( list_lexem );
+            line_after = (int) strtol( lexem_get_regexp( lexem ), NULL, 0 );
+            delta_line = line_after - line_before;
+            printf("[%s]\tline_before: %d, line_after: %d, delta_line: %d\n", __func__, line_before, line_after, delta_line);
+            pyobj_t pyobj_line = pyobj_new(PYOBJ_INT);
+            pyobj_line->py.number.integer = delta_line;
+            pyobj_lnotab = pyobj_list_add( pyobj_lnotab, pyobj_line );
+
+            delta_octet = 0;
+            lexem = list_first( list_lexem );
+            while( !lexem_type( lexem, "dir::line" ) ) {
+                if( lexem_type( lexem, "insn::0" ) ) {
+                    delta_octet += 1;
+                } else if ( lexem_type( lexem, "insn::1" ) ) {
+                    delta_octet += 3;
+                }
+
+                list_lexem = list_next( list_lexem );
+                if ( list_is_empty( list_lexem ) ) {
+                    break;
+                }
+                lexem = list_first( list_lexem );
+            }
+            printf("[%s]\tdelta_octet: %d\n", __func__, delta_octet);
+            pyobj_t pyobj_octet = pyobj_new(PYOBJ_INT);
+            pyobj_octet->py.number.integer = delta_octet;
+            pyobj_lnotab = pyobj_list_add( pyobj_lnotab, pyobj_octet );
+        } else list_lexem = list_next( list_lexem );
+        line_before = line_after;
+    }
+    code->py.codeblock->binary.trailer.lnotab = pyobj_lnotab;
     return 0;
 }
