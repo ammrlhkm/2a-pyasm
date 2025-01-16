@@ -156,7 +156,6 @@ pyobj_t pyobj_list_add(pyobj_t pyobj_list, pyobj_t pyobj_new) {
     }
 
     if(NULL == pyobj_list->py.list.value) {
-        printf("First element\n");
         pyobj_list->py.list.value = calloc(1, sizeof(pyobj_t));
         if (NULL == pyobj_list->py.list.value) {
             fprintf(stderr, "[%s] : error while allocating memory for list\n", __FUNCTION__);
@@ -166,7 +165,6 @@ pyobj_t pyobj_list_add(pyobj_t pyobj_list, pyobj_t pyobj_new) {
         pyobj_list->py.list.size = 1;
         return pyobj_list;
     } else {
-        printf("Next element\n");
         pyobj_t *tmp = realloc(pyobj_list->py.list.value, (pyobj_list->py.list.size + 1) * sizeof(pyobj_t));
         if (NULL == tmp) {
             fprintf(stderr, "[%s] : error while reallocating memory for list\n", __FUNCTION__);
