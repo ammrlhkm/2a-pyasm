@@ -83,7 +83,6 @@ static void test_pyobj_codeblock() {
     test_assert(codeblock_obj == NULL, "codeblock free after test");
 }
 
-
 static void test_pyobj_integer() {
     test_suite("Stores an object of integer type");
 
@@ -103,7 +102,6 @@ static void test_pyobj_integer() {
     test_assert(integer_obj == NULL, "integer free after test");
     test_assert(lex == NULL, "lex is free after test");
 }
-
 
 static void test_pyobj_string(){
     test_suite( "Stores an object of string type" );
@@ -161,8 +159,6 @@ static void test_pyobj_string(){
     test_assert(lex == NULL, "lex is free after test");
 }*/
 
-
-
 static void test_pyobj_integer64(){
     test_suite( "Stores an object of integer64 type" );
 
@@ -212,11 +208,11 @@ static void test_pyobj_lexem(){
     //Creation du pyobj a retourner
     pyobj_t lexem_obj = pyobj_lexem(lexem_list);
     //Verif
-    test_assert(lexem_obj != NULL, "lexem_onj is not null");
+    test_assert(lexem_obj != NULL, "lexem_obj is not null");
     test_assert(lexem_obj->type == PYOBJ_UNKNOWN, "lexem_obj is PYOBJ_UNOKNOWN type");
     test_assert(lexem_obj->py.lexem != NULL, "List lexem size is not null");
     test_assert(lexem_type(list_first(lexem_obj->py.lexem),"number::float") == 1, "First lexem is ok");
-    lexem_t l_supp = lexem_advance(lexem_obj->py.lexem);
+    lexem_t l_supp = lexem_advance(&(lexem_obj->py.lexem));
     lexem_delete(l_supp);
     test_assert(lexem_obj->type == PYOBJ_UNKNOWN, "lexem_obj is PYOBJ_UNKNOWN type");
     test_assert(lexem_obj->py.lexem != NULL, "List lexem size is not null");
@@ -224,10 +220,7 @@ static void test_pyobj_lexem(){
 
     //Liberation memoire
     pyobj_free(lexem_obj);
-    list_delete(lexem_list,lexem_delete); // pb avec action_t pas de callback pour list donc chargroup_delete ou lexem_delete ???
-    lexem_delete(lex1);
-    lexem_delete(lex2);
-    lexem_delete(lex3);
+
     lexem_obj = NULL;
     lexem_list = NULL;
     lex1 = NULL;
@@ -237,9 +230,6 @@ static void test_pyobj_lexem(){
     test_assert(lexem_list == NULL, "lexem_list free after test");
     test_assert(lex1 == NULL && lex2 == NULL && lex3 == NULL, "lex1, lex2, lex3 free after test");
 }
-
-// Ajouter un élément dans une liste pyobj
-pyobj_t pyobj_list_add(pyobj_t pyobj_list, pyobj_t pyobj_new); // pyobj_t list est de type PYOBJ_LIST
 
 static void test_pyobj_list_add(){
     test_suite( "Adding an element to a pyobj list" );
@@ -270,9 +260,11 @@ static void test_pyobj_list_add(){
     test_assert(list_obj->py.list.value[0]->py.number.integer == 42, "First element in the list is 42");
 
     // Creation second element
-    pyobj_t string_obj = pyobj_new(PYOBJ_STRING);
-    string_obj->py.string.buffer = "Hello";
-    string_obj->py.string.length = strlen("Hello");    
+    // pyobj_t string_obj = pyobj_new(PYOBJ_STRING);
+    lexem_t l = lexem_new("string","Hello",1,0);
+    pyobj_t string_obj = pyobj_string(l);
+    // string_obj->py.string.buffer = "Hello";
+    // string_obj->py.string.length = strlen("Hello");    
     test_assert(string_obj != NULL, "string_obj is not null");
     test_assert(string_obj->type == PYOBJ_STRING, "string_obj is a PYOBJ_STRING type");
     test_assert(strcmp(string_obj->py.string.buffer, "Hello") == 0, "string_obj value is correct");
@@ -291,8 +283,7 @@ static void test_pyobj_list_add(){
 
     // Liberation memoire
     pyobj_free(list_obj);
-    pyobj_free(int_obj);
-    pyobj_free(string_obj);
+    lexem_delete(l);
     list_obj = NULL;
     int_obj = NULL;
     string_obj = NULL;
