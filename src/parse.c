@@ -722,9 +722,9 @@ int parse_eol (list_t *lexems) {
   return -1;
 }
 
-pyobj_t parse (list_t *lexems) {
-  if(list_is_empty(*lexems)) {
-    return NULL;
-  }
-  return NULL;
-}
+// pyobj_t parse (list_t *lexems) {     // OBSOLETE
+//   if(list_is_empty(*lexems)) {
+//     return NULL;
+//   }
+//   return NULL;
+// }

@@ -122,9 +122,9 @@ int parse_pyobj_insn (list_t *lexemsm, queue_t *list_lexem);
 
 // ⟨eol⟩ : := ([{‘blank’}] [{‘comment’}] {‘newline’} [{’blank’}])+
 // @return int
-int parse_pyobj_eol (list_t *lexems);
+int parse_pyobj_eol (list_t *lexems, queue_t *list_lexem);
 
-pyobj_t parse_pyobj (list_t *lexems);
+pyobj_t parse (list_t *lexems);
 
 #ifdef __cplusplus
 }

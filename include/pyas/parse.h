@@ -100,7 +100,7 @@ int parse_insn (list_t *lexems);
 // ⟨eol⟩ : := ([{‘blank’}] [{‘comment’}] {‘newline’} [{’blank’}])+
 int parse_eol (list_t *lexems);
 
-pyobj_t parse (list_t *lexems);
+// pyobj_t parse (list_t *lexems);  // OBSOLETE
 
 #ifdef __cplusplus
 }
