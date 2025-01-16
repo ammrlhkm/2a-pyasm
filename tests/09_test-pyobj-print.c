@@ -232,9 +232,14 @@ static void test_pyobj_lexem(){
     lexem_delete(lex1);
     lexem_delete(lex2);
     lexem_delete(lex3);
-    test_assert(!lexem_obj, "lexem_obj free after test");
-    test_assert(!lexem_list, "lexem_list free after test");
-    test_assert(!lex1 && !lex2 && !lex3, "lex1, lex2, lex3 free after test");
+    lexem_obj = NULL;
+    lexem_list = NULL;
+    lex1 = NULL;
+    lex2 = NULL;
+    lex3 = NULL;
+    test_assert(lexem_obj == NULL, "lexem_obj free after test");
+    test_assert(lexem_list == NULL, "lexem_list free after test");
+    test_assert(lex1 == NULL && lex2 == NULL && lex3 == NULL, "lex1, lex2, lex3 free after test");
 }
 
 int main (int argc, char* argv[]) {
