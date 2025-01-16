@@ -27,6 +27,9 @@ int pyasm ( pyobj_t code ) {
     if( pyasm_generate_bytecode( code, list_lexem ) == -1 ) {
         return -1;
     }
+    pyobj_free( pyobj_lexem );
+    pyobj_lexem = code->py.codeblock->binary.trailer.lnotab;
+    list_lexem = pyobj_lexem->py.lexem;   
     if( pyasm_generate_lnotab( code, list_lexem ) == -1 ) {
         return -1;
     }
