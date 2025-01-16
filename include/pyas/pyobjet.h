@@ -154,8 +154,13 @@ pyobj_t pyobj_real(lexem_t l);
 // Ajouter un élément dans une liste pyobj
 pyobj_t pyobj_list_add(pyobj_t pyobj_list, pyobj_t pyobj_new); // pyobj_t list est de type PYOBJ_LIST
 
-//Affichage d'un objet
-//void pyobj_print(pyobj_t obj);
+// Sous-fonction lié à celle d'affichage d'un pyobj
+// spécialement dédiée au pyobj de type "code"
+void print_code(py_codeblock* code);
+
+// Fonction d'affichage d'un pyobjet passé en paramètres
+// Assertion: file_pys != NULL
+void print_pys_file (pyobj_t file_pys);
 
 
 #ifdef __cplusplus
