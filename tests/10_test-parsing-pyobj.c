@@ -49,6 +49,16 @@ static void test_parse_basic() {
     test_oracle_check_file("Liste de lexems dans le bytecode", "test-data/parse-unit-test/list_of_lexems_1.orc");
     pyobj_free(pyobj);
     list_delete(l, lexem_delete);
+
+    l = lex("config/lex_defs.txt", "test-data/parse-unit-test/code_simple_with_error_l26_c8.pys");
+    list_print(l, lexem_print);
+    printf("\n");
+    pyobj = parse_pyobj_pys(&l);
+    test_assert(pyobj == NULL,
+                "Renvoie NULL pour une liste contenant file.pys erroné");
+    test_assert(lexem_type(lexem_peek(&l), "insn::1"),
+                "Le lexeme suivant est bien un insn::1");
+    list_delete(l, lexem_delete);
 }
 
 int main (int argc, char* argv[]) {
