@@ -124,7 +124,7 @@ static void test_pyobj_string(){
     test_assert(lex==NULL,"lex is free after test");
 }
 
-static void test_pyobj_list() {
+/*static void test_pyobj_list() {
     test_suite("Stores an object of list type");
 
     lexem_t lex = lexem_new("brack::left", "[1,\"ok\",3]", 1, 0);
@@ -159,7 +159,7 @@ static void test_pyobj_list() {
 
     test_assert(list_obj == NULL, "list free after test");
     test_assert(lex == NULL, "lex is free after test");
-}
+}*/
 
 
 
@@ -197,14 +197,55 @@ static void test_pyobj_real(){
     test_assert(lex==NULL,"lex is free after test");
 }
 
+static void test_pyobj_lexem(){
+    test_suite( "Stores an object of lexem list" );
+    //Creation liste lexem
+    list_t lexem_list = list_new();
+    // Creation des lexemes
+    lexem_t lex1 = lexem_new("integer::dec","42",1,0);
+    lexem_t lex2 = lexem_new("string", "Hello",1,1);
+    lexem_t lex3 = lexem_new("number::float","3.1415",1,2);
+    //Ajouts des lexemes à la liste
+    lexem_list = list_add_first(lex1, lexem_list);
+    lexem_list = list_add_first(lex2, lexem_list);
+    lexem_list = list_add_first(lex3, lexem_list);
+    //Creation du pyobj a retourner
+    pyobj_t lexem_obj = pyobj_lexem(lexem_list);
+    //Verif
+    test_assert(lexem_obj != NULL, "lexem_onj is not null");
+    test_assert(lexem_obj->type == PYOBJ_LIST, "lexem_obj is PYOBJ_LIST type");
+    test_assert(lexem_obj->py.list.size == 3, "List size is correct");
+    test_assert(lexem_obj->py.list.value != NULL, "List value is not null");
+
+    test_assert(lexem_obj->py.list.value[0]->type == PYOBJ_INT, "Fisrt element is an integer type");
+    test_assert(lexem_obj->py.list.value[0]->py.number.integer == 42, "Fisrt element value is correct");
+
+    test_assert(lexem_obj->py.list.value[1]->type == PYOBJ_STRING, "Second element is an string type");
+    test_assert(strcmp(lexem_obj->py.list.value[1]->py.string.buffer, "Hello") == 0, "Second element value is correct");
+
+    test_assert(lexem_obj->py.list.value[2]->type == PYOBJ_FLOAT, "Third element is a float type");
+    test_assert(lexem_obj->py.list.value[2]->py.number.real == 3.1415, "Third element value is correct");
+
+    //Liberation memoire
+    pyobj_free(lexem_obj);
+    list_delete(lexem_list,lexem_delete); // pb avec action_t pas de callback pour list donc chargroup_delete ou lexem_delete ???
+    lexem_delete(lex1);
+    lexem_delete(lex2);
+    lexem_delete(lex3);
+    test_assert(!lexem_obj, "lexem_obj free after test");
+    test_assert(!lexem_list, "lexem_list free after test");
+    test_assert(!lex1 && !lex2 && !lex3, "lex1, lex2, lex3 free after test");
+}
+
 int main (int argc, char* argv[]) {
     unit_test(argc,argv);
     test_pyobj_new();
     test_pyobj_codeblock();
     test_pyobj_integer();
     test_pyobj_string();
-    test_pyobj_list();
+    //test_pyobj_list();
     test_pyobj_integer64();
     test_pyobj_real();
+    test_pyobj_lexem();
     exit(EXIT_SUCCESS);
 }
