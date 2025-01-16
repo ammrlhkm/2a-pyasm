@@ -13,8 +13,6 @@ static void test_parse_basic() {
     test_suite("Test of parsing with basic file.pys");
 
     list_t l = lex("config/lex_defs.txt", "test-data/parse-unit-test/code_simple.pys");
-    list_print(l, lexem_print);
-    printf("\n");
     pyobj_t pyobj = parse_pyobj_pys(&l);
     test_assert(pyobj != NULL,
                 "Renvoie pyobj_t pour une liste contenant file.pys complet");
@@ -44,16 +42,21 @@ static void test_parse_basic() {
                 "Le type de la liste names est bien PYOBJ_LIST");
     test_assert(pyobj->py.codeblock->binary.content.names->py.list.size == 2,
                 "La taille de la liste names est bien 2");
-    print_pys_file(pyobj);
     test_oracle_start(stdout);
     list_print(pyobj->py.codeblock->binary.content.bytecode->py.lexem, lexem_print);
     test_oracle_check_file("Liste de lexems dans le bytecode", "test-data/parse-unit-test/list_of_lexems_1.orc");
     pyobj_free(pyobj);
     list_delete(l, lexem_delete);
 
+    l = lex("config/lex_defs.txt", "test-data/parse-unit-test/code_simple_with_error_l32_c5.pys");
+    pyobj = parse_pyobj_pys(&l);
+    test_assert(pyobj == NULL,
+                "Renvoie NULL pour une liste contenant file.pys erroné");
+    test_assert(lexem_type(lexem_peek(&l), "newline"),
+                "Le lexeme suivant est bien un eol");
+    list_delete(l, lexem_delete);
+
     l = lex("config/lex_defs.txt", "test-data/parse-unit-test/code_simple_with_error_l26_c8.pys");
-    list_print(l, lexem_print);
-    printf("\n");
     pyobj = parse_pyobj_pys(&l);
     test_assert(pyobj == NULL,
                 "Renvoie NULL pour une liste contenant file.pys erroné");

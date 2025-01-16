@@ -656,6 +656,7 @@ int parse_pyobj_cellvars (list_t *lexems, pyobj_t *pyobj) {
 int parse_pyobj_code (list_t *lexems, pyobj_t *pyobj) {
   printf( "Parsing code \n" );
   
+  int s = 0;
   queue_t list_lexem = list_new();
   if ( next_lexem_is(lexems, "dir::text")) {
     lexem_t l = lexem_advance(lexems);
@@ -666,16 +667,27 @@ int parse_pyobj_code (list_t *lexems, pyobj_t *pyobj) {
       return -1;
     }
 
-    while(0 == parse_pyobj_assembly_line(lexems, &list_lexem)) {
-      if(-1 == parse_pyobj_eol(lexems, &list_lexem)){
-        print_parse_error( "Missing one newline", lexems);
-        list_delete(queue_to_list(list_lexem), lexem_delete);
-        return -1;
+    while (s == 0){
+      switch (parse_pyobj_assembly_line(lexems, &list_lexem)) {
+        case -1 :
+          s=-1;
+          break; // sort du switch et du while et renvoie 0, car on a fini la boucle: (<assembly_line><eol>)*
+        case 1 :
+          s=1;
+          list_delete(queue_to_list(list_lexem), lexem_delete);
+          return -1; // erreur, car le 1 traduit un <eol> mais sans <assembly-code>: c'est érroné au vu de la définition (<assembly_line><eol>)*
+        case 0 :
+          if(-1 == parse_pyobj_eol(lexems, &list_lexem)){
+            print_parse_error( "Missing one newline", lexems);
+            list_delete(queue_to_list(list_lexem), lexem_delete);
+            return -1; // erreur, dans ce cas on a <assembly-code> mais sans <eol>: c'est érroné au vu de la définition (<assembly_line><eol>)*
+          }
+          break; // existence d'un (<assembly_line><eol>), on repart dans la boucle while pour vérifier s'il y en a d'autres (car *)
       }
     }
     if((*pyobj)->type == PYOBJ_CODE) {
       (*pyobj)->py.codeblock->binary.content.bytecode = pyobj_lexem(queue_to_list(list_lexem));
-    }
+    }   
     return 0;
   }
   print_parse_error("Missing dir::text", lexems);
@@ -685,12 +697,34 @@ int parse_pyobj_code (list_t *lexems, pyobj_t *pyobj) {
 int parse_pyobj_assembly_line (list_t *lexems, queue_t *list_lexem) {
   printf( "Parsing assembly-line \n" );
 
-  if ( 0 == parse_pyobj_insn(lexems, list_lexem) ) {
-    return 0;
-  } else if ( 0 == parse_pyobj_source_line_no(lexems, list_lexem) ) {
-    return 0;
-  } else  if ( 0 == parse_pyobj_label(lexems, list_lexem) ) {
-    return 0;
+  // Afin de garantir le bon fonctionnement du parsing du code, on a distingué 2 cas d'erreurs:
+  // -1: erreur car il n'y a pas le type attendu dans le lexeme utile en argument du parsing
+  // 1: erreur car il y a le bon type de lexeme, mais mal utilisé (grammaire invalide)
+  // Et 0 lorsque c'est le bon type de lexeme dans le parsing, avec une grammaire correcte
+
+  switch ( parse_pyobj_insn(lexems, list_lexem) ) {
+    case 0 :
+      return 0;
+    case 1 :
+      return 1;
+    case -1 :
+      break;
+  }
+  switch ( parse_pyobj_source_line_no(lexems, list_lexem) ) {
+    case 0 :
+      return 0;
+    case 1 :
+      return 1;
+    case -1 :
+      break;
+  }
+  switch ( parse_pyobj_label(lexems, list_lexem) ) {
+    case 0 :
+      return 0;
+    case 1 :
+      return 1;
+    case -1 :
+      break;
   }
   // print_parse_error("Unexpected input", lexems);
   return -1;
@@ -715,7 +749,7 @@ int parse_pyobj_label (list_t *lexems, queue_t *list_lexem) {
     }
     lexem_delete( l );
     print_parse_error( "Missing colon", lexems );
-    return -1;
+    return 1;
   }
   // print_parse_error( "Unexpected input",lexems ) ;
   return -1;
@@ -739,7 +773,7 @@ int parse_pyobj_source_line_no (list_t *lexems, queue_t *list_lexem) {
       return 0;
     }
     print_parse_error( "Missing decimal integer", lexems );
-    return -1;
+    return 1;
   }
   // print_parse_error( "Unexpected input", lexems );
   return -1;
@@ -770,7 +804,7 @@ int parse_pyobj_insn (list_t *lexems, queue_t *list_lexem) {
       return 0;
     }
     print_parse_error( "Missing one argument", lexems );
-    return -1;
+    return 1;
   }
   // print_parse_error( "Unexpected input", lexems );
   return -1;   
