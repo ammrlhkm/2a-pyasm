@@ -34,29 +34,6 @@ int main ( int argc, char *argv[] ) {
     }
 
     print_pys_file(pyobj);
-    list_t bytecode_lexems = pyobj->py.codeblock->binary.content.bytecode->py.lexem;
-
-    // Chargement du lexems dans un fichier txt
-    char *filename = argv[ 1 ];
-    // On enlève l'extension du fichier
-    char *dot = strrchr(filename, '.');
-    if (!dot || dot == filename) {
-        dot = filename + strlen(filename);
-    } else {
-        *dot = '\0';
-    }
-    FILE* file = freopen(strcat(filename, ".txt"), "w+", stdout);
-    if (!file){
-        perror("Erreur lors de l'ouverture du ficher pour écriture");
-        pyobj_free( pyobj );
-        list_delete( lexems, lexem_delete );
-        exit(EXIT_FAILURE);
-    }
-    list_print( bytecode_lexems, lexem_print );
-    printf("\n");
-    fclose(file);
-
-    printf("DONE\n");
 
     pyobj_free( pyobj );
     list_delete( lexems, lexem_delete );
