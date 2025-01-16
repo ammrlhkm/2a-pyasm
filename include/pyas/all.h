@@ -24,6 +24,7 @@ extern "C" {
 #include <pyas/pyobjet.h>
 #include <pyas/parse.h>
 #include <pyas/parse_pyobj.h>
+#include <pyas/pyasm.h>
 #include <assert.h>
 
 #ifdef __cplusplus
