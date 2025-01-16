@@ -15,6 +15,9 @@
 extern "C" {
 #endif
 
+int pyasm ( pyobj_t code );
+
+int pyobj_write ( FILE *fp, pyobj_t obj );
 
 #ifdef __cplusplus
 }
