@@ -8,4 +8,56 @@
 00000070  74 65 73 74 2f 62 61 73  69 63 2e 70 79 74 08 00  |test/basic.pyt..|
 00000080  00 00 3c 6d 6f 64 75 6c  65 3e 01 00 00 00 73 02  |..<module>....s.|
 00000090  00 00 00 06 01                                    |.....|
-00000095
+00000095    
+    
+version_pyvm        - 03 f3
+magic               - 0d 0a
+timestamp           - 72 7e 89 67
+    
+code 'c'            - 63
+arg_count           - 00 00 00 00
+local_count         - 00 00 00 00
+stack_size          - 01 00 00 00
+flags               - 40 00 00 00
+    
+string 's'          - 73
+long. bytecode      - 0f 00 00 00   (15 octets)
+bytecode            - 64 00 00 5a 00 00 65 00 00
+                      47 48 64 01 00 53
+    
+tuple '('           - 28
+long. de csts       - 02 00 00 00
+    interned 't'        - 74
+    long. "2021"        - 04 00 00 00
+    chaine "2021"       - 32 30 32 31
+    char None           - 4e
+    
+tuple '('           - 28
+long. de names      - 01 00 00 00
+    interned 't'        - 74
+    long. 'c'           - 01 00 00 00
+    char 'c'            - 63
+    
+tuple '('           - 28
+long. de varnames   - 00 00 00 00
+
+tuple '('           - 28
+long. de freevars   - 00 00 00 00
+
+tuple '('           - 28
+long. de cellvars   - 00 00 00 00
+
+string 's'          - 73
+long de filename    - 22 00 00 00 (34 chars)
+chaine de filename  - 74 65 73 74 2d 64 61 74 61
+                      2f 70 79 61 73 6d 5f 75 6e 
+                      69 74 5f 74 65 73 74 2f 62
+                      61 73  69 63 2e 70 79 
+                      
+interned 't'        - 74
+long de name        - 08 00 00 00
+chaine de name      - 3c 6d 6f 64 75 6c 65 3e 
+
+firstlineno         - 01 00 00 00
+string 's'          - 73 
+lnotab              - 02 00 00 00 06 01                                    
