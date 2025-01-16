@@ -32,7 +32,8 @@ int main ( int argc, char *argv[] ) {
         exit( EXIT_FAILURE );
     }
 
-    // pyobj_print( pyobj ); TODO
+    // pyobj_print( pyobj )
+    print_pys_file(pyobj);
     list_t bytecode_lexems = pyobj->py.codeblock->binary.content.bytecode->py.lexem;
 
     // Chargement du lexems dans un fichier txt
