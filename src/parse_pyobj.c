@@ -805,3 +805,142 @@ pyobj_t parse (list_t *lexems) {
   }
   return pyobj;
 }
+
+void print_code(py_codeblock* code) {
+
+    printf("Version VM Python:%d\n",code->version_pyvm);
+    printf("Header:\n");
+    printf("Nombre d'arguments: %d\n",code->header.arg_count);
+    printf("Nombre de variables locales: %d\n",code->header.local_count);
+    printf("Taille de la pile: %d\n",code->header.stack_size);
+    printf("Drapeaux: %d\n",code->header.flags);
+    printf("Content:\n");
+    printf("Chaînes internées:\n");
+    print_pys_file(code->binary.content.interned);
+    printf("Code source:\n");
+    print_pys_file(code->binary.content.bytecode);
+    printf("Constantes:\n");
+    print_pys_file(code->binary.content.consts);
+    printf("Noms:\n");
+    print_pys_file(code->binary.content.names);
+    printf("Noms de variables:\n");
+    print_pys_file(code->binary.content.varnames);
+    printf("Variables libres:\n");
+    print_pys_file(code->binary.content.freevars);
+    printf("Variables locales:\n");
+    print_pys_file(code->binary.content.cellvars);
+    printf("Trailer:\n");
+    printf("Nom du fichier:\n");
+    print_pys_file(code->binary.trailer.filename);
+    printf("Nom de la fonction:\n");
+    print_pys_file(code->binary.trailer.name);
+    printf("Numéro de la premiere ligne: %d\n",code->binary.trailer.firstlineno);
+    printf("lnotab:\n");
+    print_pys_file(code->binary.trailer.lnotab);
+
+    return;
+}
+
+void print_pys_file (pyobj_t file_pys) {
+  
+    assert(file_pys != NULL);
+    printf("|_%s",file_pys->type);
+    int i=0;
+
+    switch(file_pys->type) {
+            case PYOBJ_NULL :
+                printf(": NULL\n");
+                break;
+            case PYOBJ_NONE :
+                printf(": None\n");
+                break;
+            case PYOBJ_FALSE :
+                printf(": False\n");
+                break;
+            case PYOBJ_TRUE :
+                printf(": True\n");
+                break;
+            case PYOBJ_INT :
+                printf(": %d\n",file_pys->py.number.integer);
+                break;
+            case PYOBJ_INT64 :
+                printf(": %d\n",file_pys->py.number.integer64);
+                break;
+            case PYOBJ_FLOAT :
+                printf(": %f\n",file_pys->py.number.real);
+                break;
+            case PYOBJ_BINARY_FLOAT :
+                printf("\n");
+                break;
+            case PYOBJ_COMPLEX :
+                printf(": %f + i(%f)\n",file_pys->py.number.complex.real,file_pys->py.number.complex.imag);
+                break;
+            case PYOBJ_BINARY_COMPLEX :
+                break;
+            case PYOBJ_STRING :
+                printf(": \"%s\" (%d characters)\n",file_pys->py.string.buffer,file_pys->py.string.length);
+                break;
+            case PYOBJ_STRINGREF :
+                printf("\n");
+                break;
+            case PYOBJ_TUPLE :
+                printf(": (\n");
+                while(i<(file_pys->py.list.size)){
+                    printf("\t");
+                    print_pys_file(file_pys->py.list.value[i]);
+                    i++;
+                }
+                printf(")\n");
+                break;
+            case PYOBJ_LIST :
+                printf(": [");
+                while(i<(file_pys->py.list.size)){
+                    print_pys_file(file_pys->py.list.value[i]);
+                    i++;
+                }
+                printf("]\n");
+                break;
+            case PYOBJ_DICT :
+                printf(": {");
+                while(i<(file_pys->py.list.size)){
+                    print_pys_file(file_pys->py.list.value[i]);
+                    i++;
+                }
+                printf("}\n");
+                break;
+            case PYOBJ_SET :
+                printf(": <");
+                while(i<(file_pys->py.list.size)){
+                    print_pys_file(file_pys->py.list.value[i]);
+                    i++;
+                }
+                printf(">\n");
+                break;
+            case PYOBJ_STOP_ITER :
+                printf("\n");
+                break;
+            case PYOBJ_ELLIPSIS :
+                printf("\n");
+                break;
+            case PYOBJ_LONG :
+                printf("\n");
+                break;
+            case PYOBJ_UNICODE :
+                printf("\n");
+                break;
+            case PTOBJ_INTERNED :
+                printf("\n");
+                break;
+            case PYOBJ_UNKNOWN :
+                list_print(file_pys->py.lexem,lexem_print);
+                printf("\n");
+                break;
+            case PYOBJ_FROZENSET :
+                printf("\n");
+                break;
+            case PYOBJ_CODE :
+                print_code(file_pys->py.codeblock);
+                break;
+    }
+    return;
+}
