@@ -29,6 +29,7 @@ int main ( int argc, char *argv[] ) {
     pyobj_t pyobj = parse ( &lexems );
     if ( pyobj == NULL ) {
         fprintf( stderr, "%s: corrupted pyobj in %s file,\n", argv[ 0 ], argv[ 1 ] );
+        list_delete( lexems, lexem_delete );
         exit( EXIT_FAILURE );
     }
 
@@ -47,6 +48,8 @@ int main ( int argc, char *argv[] ) {
     FILE* file = freopen(strcat(filename, ".txt"), "w+", stdout);
     if (!file){
         perror("Erreur lors de l'ouverture du ficher pour écriture");
+        pyobj_free( pyobj );
+        list_delete( lexems, lexem_delete );
         exit(EXIT_FAILURE);
     }
     list_print( bytecode_lexems, lexem_print );
