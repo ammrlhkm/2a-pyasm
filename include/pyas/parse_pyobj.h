@@ -126,6 +126,14 @@ int parse_pyobj_eol (list_t *lexems, queue_t *list_lexem);
 
 pyobj_t parse (list_t *lexems);
 
+// Sous-fonction lié à celle d'affichage d'un pyobj
+// spécialement dédiée au pyobj de type "code"
+void print_code(py_codeblock* code);
+
+// Fonction d'affichage d'un pyobjet passé en paramètres
+// Assertion: file_pys != NULL
+void print_pys_file (pyobj_t file_pys);
+
 #ifdef __cplusplus
 }
 #endif
