@@ -44,6 +44,7 @@ static void test_parse_basic() {
                 "Le type de la liste names est bien PYOBJ_LIST");
     test_assert(pyobj->py.codeblock->binary.content.names->py.list.size == 2,
                 "La taille de la liste names est bien 2");
+    print_pys_file(pyobj);
     test_oracle_start(stdout);
     list_print(pyobj->py.codeblock->binary.content.bytecode->py.lexem, lexem_print);
     test_oracle_check_file("Liste de lexems dans le bytecode", "test-data/parse-unit-test/list_of_lexems_1.orc");

@@ -196,13 +196,13 @@ pyobj_t pyobj_lexem(list_t l){
 }
 
 void print_code(py_codeblock* code) {
-
-    printf("Version VM Python:%d\n",code->version_pyvm);
+    printf("\n");
+    printf("Version VM Python: %d\n",code->version_pyvm);
     printf("Header:\n");
-    printf("\tNombre d'arguments: %d\n",code->header.arg_count);
-    printf("\tNombre de variables locales: %d\n",code->header.local_count);    
-    printf("\tTaille de la pile: %d\n",code->header.stack_size);
-    printf("\tDrapeaux: %d\n",code->header.flags);
+    printf("Nombre d'arguments: %d\n",code->header.arg_count);
+    printf("Nombre de variables locales: %d\n",code->header.local_count);    
+    printf("Taille de la pile: %d\n",code->header.stack_size);
+    printf("Drapeaux: %d\n",code->header.flags);
     printf("Content:\n");
     printf("Chaînes internées:\n");
     print_pys_file(code->binary.content.interned);
@@ -262,8 +262,9 @@ const char* getPyobjType(pyobj_type type) {
 
 void print_pys_file (pyobj_t file_pys) {
 
-    assert(file_pys != NULL);
-    printf("\n");
+    if(file_pys == NULL) {
+        return;
+    }
     printf("|_%s",getPyobjType(file_pys->type));
     int i=0;
 
