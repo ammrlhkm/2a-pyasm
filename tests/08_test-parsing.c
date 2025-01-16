@@ -932,14 +932,14 @@ static void test_parse_filepys() {
     test_oracle_check("Invalid lexem with the place of error", "Missing decimal integer à la ligne 32 et à la colonne 5. \n");
     list_delete(l, lexem_delete);
 
-    l = lex("config/lex_defs.txt", "test-data/parse-unit-test/code_simple_with_error_l26_c8");
+    l = lex("config/lex_defs.txt", "test-data/parse-unit-test/code_simple_with_error_l26_c8.pys");
     test_assert(parse_pys(&l)==-1,
                 "Renvoie -1 pour une liste line sans integer");
     test_assert(lexem_type(lexem_peek(&l), "insn::1"),
                 "Le lexeme suivant est bien un eol");
     list_delete(l, lexem_delete);
     test_oracle_start(stderr);
-    l = lex("config/lex_defs.txt", "test-data/parse-unit-test/code_simple_with_error_l26_c8");
+    l = lex("config/lex_defs.txt", "test-data/parse-unit-test/code_simple_with_error_l26_c8.pys");
     parse_pys(&l);
     test_oracle_check("Invalid lexem with the place of error", "Missing one newline à la ligne 26 et à la colonne 8. \n");
     list_delete(l, lexem_delete);
