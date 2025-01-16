@@ -28,6 +28,7 @@ pyobj_t parse_pyobj_pys (list_t *lexems) {
     return NULL;
   }
 
+  pyobj->py.codeblock->binary.trailer.firstlineno = 1;
   lexem_advance(lexems);   // Supprimer les commentaires "Disassembled ...."
 
   return pyobj; // return 0;
@@ -686,8 +687,12 @@ int parse_pyobj_code (list_t *lexems, pyobj_t *pyobj) {
       }
     }
     if((*pyobj)->type == PYOBJ_CODE) {
-      (*pyobj)->py.codeblock->binary.content.bytecode = pyobj_lexem(queue_to_list(list_lexem));
-    }   
+      list_t list_lexem_pyobj = queue_to_list(list_lexem);
+      pyobj_t pyobj_new = pyobj_lexem(list_lexem_pyobj);
+      (*pyobj)->py.codeblock->binary.trailer.lnotab = pyobj_new; 
+      pyobj_new->refcount++;
+      (*pyobj)->py.codeblock->binary.content.bytecode = pyobj_new;
+    }
     return 0;
   }
   print_parse_error("Missing dir::text", lexems);
