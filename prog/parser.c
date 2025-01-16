@@ -44,7 +44,6 @@ int main ( int argc, char *argv[] ) {
     } else {
         *dot = '\0';
     }
-    printf("filename : %s\n", strcat(filename, ".txt"));
     FILE* file = freopen(strcat(filename, ".txt"), "w+", stdout);
     if (!file){
         perror("Erreur lors de l'ouverture du ficher pour écriture");

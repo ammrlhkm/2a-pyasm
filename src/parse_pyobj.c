@@ -440,14 +440,14 @@ pyobj_t parse_pyobj_constant (list_t *lexems){
   printf( "Parsing constant \n" );
 
   pyobj_t pyobj = NULL;
-  if ( next_lexem_is(lexems, "integer") || next_lexem_is(lexems, "float") || next_lexem_is(lexems, "string") || next_lexem_is(lexems, "pycst") ) {
+  if ( next_lexem_is(lexems, "integer") || next_lexem_is(lexems, "number::float") || next_lexem_is(lexems, "string") || next_lexem_is(lexems, "pycst") ) {
     printf ( " * Found constant " );
     lexem_print ( lexem_peek ( lexems ) );
     printf("\n");    
     lexem_t l = lexem_advance(lexems);
     if(lexem_type(l, "integer")) {
       pyobj = pyobj_integer(l);
-    } else if (lexem_type(l, "float")) {
+    } else if (lexem_type(l, "number::float")) {
       pyobj = pyobj_real(l);
     } else if (lexem_type(l, "string")) {
       pyobj = pyobj_string(l);
