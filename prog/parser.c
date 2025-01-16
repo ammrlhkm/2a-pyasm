@@ -15,7 +15,7 @@
 int main ( int argc, char *argv[] ) { 
 
     if ( argc < 2 ) {
-        fprintf( stderr, "Usage :\n\t%s regexp text\n", argv[ 0 ] );
+        fprintf( stderr, "Usage :\n\t%s source_file.pys\n", argv[ 0 ] );
         exit( EXIT_FAILURE );
     }
 
