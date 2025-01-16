@@ -1,0 +1,36 @@
+
+
+# Start pyc-objdump output
+
+.set version_pyvm	 62211
+.set flags		 0x00000040
+.set filename		 "test-data/pyasm_unit_test/basic.py"
+.set name		 "<module>"
+.set stack_size		 1
+.set arg_count		 0
+
+.interned
+	"2021"
+	"c"
+	"<module>"
+
+.consts
+	"2021"
+	None
+
+.names
+	"c"
+
+.text
+.line 1
+	LOAD_CONST            0	# "2021"
+	STORE_NAME            0	# "c"
+.line 2
+	LOAD_NAME             0	# "c"
+	PRINT_ITEM            
+	PRINT_NEWLINE         
+	LOAD_CONST            1	# None
+	RETURN_VALUE          
+
+# Disassembled Thu Jan 16 22:50:19 2025
+
