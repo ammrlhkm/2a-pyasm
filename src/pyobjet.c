@@ -135,7 +135,7 @@ pyobj_t pyobj_string(lexem_t l) {
 
     return obj;
 }
-
+/*
 // Stocker un objet de type list
 pyobj_t pyobj_list(pyobj_t obj){
     obj->py.list.size=1;
@@ -146,7 +146,13 @@ pyobj_t pyobj_list(pyobj_t obj){
     }
     obj->py.list.value=&obj;
     return obj;
+<<<<<<< HEAD
 }
+=======
+
+
+}*/
+>>>>>>> 97f8a9d (pyobjet.c et git pyobjet.h)
 
 // Ajouter un élément dans une liste pyobj
 pyobj_t pyobj_list_add(pyobj_t pyobj_list, pyobj_t pyobj_new) {

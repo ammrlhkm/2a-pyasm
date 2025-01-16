@@ -140,7 +140,7 @@ pyobj_t pyobj_integer(lexem_t l);
 pyobj_t pyobj_string(lexem_t l);
 
 // Stocker un objet de type list
-pyobj_t pyobj_list(pyobj_t obj);
+//pyobj_t pyobj_list(pyobj_t obj);
 
 // Stocker un objet de liste de lexem
 pyobj_t pyobj_lexem(list_t l);
