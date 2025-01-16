@@ -213,18 +213,14 @@ static void test_pyobj_lexem(){
     pyobj_t lexem_obj = pyobj_lexem(lexem_list);
     //Verif
     test_assert(lexem_obj != NULL, "lexem_onj is not null");
-    test_assert(lexem_obj->type == PYOBJ_LIST, "lexem_obj is PYOBJ_LIST type");
-    test_assert(lexem_obj->py.list.size == 3, "List size is correct");
-    test_assert(lexem_obj->py.list.value != NULL, "List value is not null");
-
-    test_assert(lexem_obj->py.list.value[0]->type == PYOBJ_INT, "Fisrt element is an integer type");
-    test_assert(lexem_obj->py.list.value[0]->py.number.integer == 42, "Fisrt element value is correct");
-
-    test_assert(lexem_obj->py.list.value[1]->type == PYOBJ_STRING, "Second element is an string type");
-    test_assert(strcmp(lexem_obj->py.list.value[1]->py.string.buffer, "Hello") == 0, "Second element value is correct");
-
-    test_assert(lexem_obj->py.list.value[2]->type == PYOBJ_FLOAT, "Third element is a float type");
-    test_assert(lexem_obj->py.list.value[2]->py.number.real == 3.1415, "Third element value is correct");
+    test_assert(lexem_obj->type == PYOBJ_UNKNOWN, "lexem_obj is PYOBJ_UNOKNOWN type");
+    test_assert(lexem_obj->py.lexem != NULL, "List lexem size is not null");
+    test_assert(lexem_type(list_first(lexem_obj->py.lexem),"number::float") == 1, "First lexem is ok");
+    lexem_t l_supp = lexem_advance(lexem_obj->py.lexem);
+    lexem_delete(l_supp);
+    test_assert(lexem_obj->type == PYOBJ_UNKNOWN, "lexem_obj is PYOBJ_UNKNOWN type");
+    test_assert(lexem_obj->py.lexem != NULL, "List lexem size is not null");
+    test_assert(lexem_type(list_first(lexem_obj->py.lexem),"string") == 1, "Second lexem is ok");
 
     //Liberation memoire
     pyobj_free(lexem_obj);
@@ -242,6 +238,70 @@ static void test_pyobj_lexem(){
     test_assert(lex1 == NULL && lex2 == NULL && lex3 == NULL, "lex1, lex2, lex3 free after test");
 }
 
+// Ajouter un élément dans une liste pyobj
+pyobj_t pyobj_list_add(pyobj_t pyobj_list, pyobj_t pyobj_new); // pyobj_t list est de type PYOBJ_LIST
+
+static void test_pyobj_list_add(){
+    test_suite( "Adding an element to a pyobj list" );
+
+    //Cration list
+    pyobj_t list_obj = pyobj_new(PYOBJ_LIST);
+    test_assert(list_obj!= NULL,"list_obj is not null");
+    test_assert(list_obj->type == PYOBJ_LIST, "list_obj is a PYOBJ_LIST type");
+    test_assert(list_obj->py.list.size == 0, "initial ist size is 0");
+    test_assert(list_obj->py.list.value == NULL, "initial list value is NULL");
+
+    // Creation de l'element à ajouter
+    pyobj_t int_obj = pyobj_new(PYOBJ_INT);
+    int_obj->py.number.integer = 42;
+    test_assert(int_obj != NULL, "int_obj is not null");
+    test_assert(int_obj->type == PYOBJ_INT, "int_obj is a PYOBJ_INT type");
+    test_assert(int_obj->py.number.integer == 42, "int_obj value is correct");
+
+    // Ajout de l'élément
+    list_obj = pyobj_list_add(list_obj, int_obj);
+    test_assert(list_obj != NULL, "list size is not null after adding an element");
+    test_assert(list_obj->py.list.size == 1, "list size is 1 after adding an element");
+    test_assert(list_obj->py.list.value != NULL, "list value after adding is not null");
+
+    //Element 1 correct
+    test_assert(list_obj->py.list.value[0] != NULL, "First element in the list is not null");
+    test_assert(list_obj->py.list.value[0]->type == PYOBJ_INT, "First element is the list is a PYOBJ_INT");
+    test_assert(list_obj->py.list.value[0]->py.number.integer == 42, "First element in the list is 42");
+
+    // Creation second element
+    pyobj_t string_obj = pyobj_new(PYOBJ_STRING);
+    string_obj->py.string.buffer = "Hello";
+    string_obj->py.string.length = strlen("Hello");    
+    test_assert(string_obj != NULL, "string_obj is not null");
+    test_assert(string_obj->type == PYOBJ_STRING, "string_obj is a PYOBJ_STRING type");
+    test_assert(strcmp(string_obj->py.string.buffer, "Hello") == 0, "string_obj value is correct");
+    
+    // Ajout second element
+    list_obj = pyobj_list_add(list_obj, string_obj);
+    test_assert(list_obj != NULL, "list_obj after adding a second element is not null");
+    test_assert(list_obj->py.list.size == 2, "list size is 2 after adding a second element");
+    test_assert(list_obj->py.list.value != NULL, "list value after adding a second element is not null");
+
+    //Element 2 correct
+    test_assert(list_obj->py.list.value[1] != NULL, "Second element in the list is not null");
+    test_assert(list_obj->py.list.value[1]->type == PYOBJ_STRING, "Second element is the list is a PYOBJ_STRING");
+    test_assert(strcmp(list_obj->py.list.value[1]->py.string.buffer, "Hello") == 0, "Second element in the list is 'Hello' ");
+    test_assert(list_obj->py.list.value[1]->py.string.length == strlen("Hello"), "length of second element is correct");
+
+    // Liberation memoire
+    pyobj_free(list_obj);
+    pyobj_free(int_obj);
+    pyobj_free(string_obj);
+    list_obj = NULL;
+    int_obj = NULL;
+    string_obj = NULL;
+    test_assert(list_obj == NULL,"list_obj free after test");
+    test_assert(int_obj == NULL,"int_obj free after test");
+    test_assert(string_obj == NULL,"string_obj is free after test");
+
+}
+
 int main (int argc, char* argv[]) {
     unit_test(argc,argv);
     test_pyobj_new();
@@ -252,5 +312,6 @@ int main (int argc, char* argv[]) {
     test_pyobj_integer64();
     test_pyobj_real();
     test_pyobj_lexem();
+    test_pyobj_list_add();
     exit(EXIT_SUCCESS);
 }
