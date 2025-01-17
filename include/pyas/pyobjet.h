@@ -163,6 +163,8 @@ void print_code(py_codeblock* code);
 void print_pys_file (pyobj_t file_pys);
 
 
+int pyobj_write(FILE *fp, pyobj_t obj);
+
 #ifdef __cplusplus
 }
 #endif
