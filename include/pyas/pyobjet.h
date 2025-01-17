@@ -38,10 +38,10 @@ typedef enum {
     PYOBJ_LIST = '[',                   // Objet liste
     PYOBJ_DICT = '{',                   // Objet dictionnaire
     PYOBJ_SET = '<',                    // Objet ensemble
-    // PYOBJ_ASCII = 'a',                  // Objet chaîne ASCII                       (Python 3.x)
-    // PYOBJ_ASCII_INTERNED = 'A',         // Objet chaîne ASCII internée              (Python 3.x)
-    // PYOBJ_SHORT_ASCII = 'z',            // Objet petite chaîne ASCII                (Python 3.x)
-    // PYOBJ_SHORT_ASCII_INTERNED = 'Z',   // Objet petite chaîne ASCII internée       (Python 3.x)
+    PYOBJ_ASCII = 'a',                  // Objet chaîne ASCII                       (Python 3.x)
+    PYOBJ_ASCII_INTERNED = 'A',         // Objet chaîne ASCII internée              (Python 3.x)
+    PYOBJ_SHORT_ASCII = 'z',            // Objet petite chaîne ASCII                (Python 3.x)
+    PYOBJ_SHORT_ASCII_INTERNED = 'Z',   // Objet petite chaîne ASCII internée       (Python 3.x)
     PYOBJ_CODE = 'c',                   // Objet code
     PYOBJ_STOP_ITER = 'S',              // Objet arrêt d'un itérateur
     PYOBJ_ELLIPSIS = '.',               // Objet ...
