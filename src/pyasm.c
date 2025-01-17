@@ -197,7 +197,7 @@ int pyobj_write_number( FILE *fp, pyobj_t obj ) {
         
     }
 
-    return 0;
+    return 0; // Sérialisation réussie
 }
 
 int pyobj_write_string( FILE *fp, pyobj_t obj ) {
@@ -206,34 +206,53 @@ int pyobj_write_string( FILE *fp, pyobj_t obj ) {
     }
     // Écrire le type de l'objet
     if(write_byte(fp,obj->type)==1){
-        return -1;
+        return -1; //Echec de'ecriture du type
     }
     switch(obj->type) {
+        // Chaînes de caractères normales
         case PYOBJ_STRING:
-        case PYOBJ_SHORT_ASCII:
         case PYOBJ_ASCII:
         case PYOBJ_UNICODE:
-        
-            return write_int32(fp,obj->py.number.integer);
-        case PYOBJ_FLOAT:
-        case PYOBJ_BINARY_FLOAT:
-            return write_double(fp,obj->py.number.real);
-        case PYOBJ_COMPLEX:
-        case PYOBJ_BINARY_COMPLEX:
-        if(obj->py.number.complex.imag==0){
-            if(obj->py.number.complex.imag==(int)obj->py.number.complex.imag){
-                return write_int32(fp,obj->py.number.complex.imag);
+        case PTOBJ_INTERNED:
+        // Écrire la longueur de la chaîne sur 4 octets
+            if (write_byte(fp,obj->py.string.length)==1){
+                return -1;
             }
-            return write_double(fp,obj->py.number.complex.real);
-        }
-        return write_double(fp,obj->py.number.complex.real);
-        return write_double(fp,obj->py.number.complex.imag);
+            // Écrire le contenu de la chaîne
+            if (fwrite(obj->py.string.buffer,sizeof(char),obj->py.string.length,fp) != (size_t)obj->py.string.length){
+                return -1;
+            }
 
+        // Chaînes courtes (SHORT_ASCII, SHORT_ASCII_INTERNED)
+        case PYOBJ_SHORT_ASCII:
+        case PYOBJ_SHORT_ASCII_INTERNED:
+            // Vérifier si la longueur dépasse 255 caractères
+            if(obj->py.string.length >255){
+                fprintf(stderr, "Erreur : Chaîne trop longue pour un format court.\n");
+                return -1;
+            }
+
+            // Écrire la longueur de la chaîne sur 1 octet
+            if(write_byte(fp,(unsigned char)obj->py.string.length)==1){
+                return -1;
+            }
+            // Écrire le contenu de la chaîne
+            if (fwrite(obj->py.string.buffer,sizeof(char),obj->py.string.length,fp) != (size_t)obj->py.string.length){
+                return -1;
+            }
+        //Référence à une chaîne internée
+
+        case PYOBJ_STRINGREF:
+        // L'indice de la chaîne internée (écrit sur 4 octets)
+            if(write_int32(fp, obj->py.number.integer) == -1) {
+                    return -1;
+                }
         default:
+            fprintf(stderr, "Erreur : Type de chaîne non pris en charge (%c).\n", obj->type);
             return -1; // Type de nombre non prise en charge
         
     }
-    return 0;
+    return 0; // Sérialisation réussie
 }
 
 int pyobj_write_list( FILE *fp, pyobj_t list ) {
