@@ -106,12 +106,13 @@ static void test_pyobj_integer() {
 static void test_pyobj_string(){
     test_suite( "Stores an object of string type" );
 
-    lexem_t lex = lexem_new("string","Hello",1,0);
+    lexem_t lex = lexem_new("string","\"Hello\"",1,0);
     pyobj_t string_obj = pyobj_string(lex);
 
     test_assert(string_obj!= NULL,"string_obj is not null");
     test_assert(string_obj->type == PYOBJ_STRING,"string_obj is a PYOBJ_STRING type");
     test_assert(string_obj->py.string.buffer != NULL,"Buffer value not null");
+    printf("Buffer : %s\n",string_obj->py.string.buffer);
     test_assert(strcmp(string_obj->py.string.buffer,"Hello") == 0,"String value is correct");
     test_assert(string_obj->py.string.length == strlen("Hello"),"Length is correct");
     pyobj_free(string_obj);
@@ -261,7 +262,7 @@ static void test_pyobj_list_add(){
 
     // Creation second element
     // pyobj_t string_obj = pyobj_new(PYOBJ_STRING);
-    lexem_t l = lexem_new("string","Hello",1,0);
+    lexem_t l = lexem_new("string","\"Hello\"",1,0);
     pyobj_t string_obj = pyobj_string(l);
     // string_obj->py.string.buffer = "Hello";
     // string_obj->py.string.length = strlen("Hello");    
