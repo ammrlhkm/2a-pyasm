@@ -128,7 +128,52 @@ int pyobj_write ( FILE *fp, pyobj_t obj ) {
     if( NULL == fp || NULL == obj ) {
         return -1;
     }
-    return 0;
+
+    // Sélection de la bonne fonction selon le type de l'objet
+    switch(obj->type) {
+        case PYOBJ_NONE:
+        case PYOBJ_TRUE:
+        case PYOBJ_FALSE:
+        case PYOBJ_NULL:
+            return pyobj_write_constant(fp,obj);
+            break;
+    
+        case PYOBJ_INT:
+        case PYOBJ_FLOAT:
+        case PYOBJ_BINARY_FLOAT:
+        case PYOBJ_COMPLEX:
+        case PYOBJ_BINARY_COMPLEX:
+            return pyobj_write_number(fp,obj);
+            break;
+
+
+        case PYOBJ_STRING:
+        case PYOBJ_ASCII:
+        case PYOBJ_UNICODE:
+        case PTOBJ_INTERNED:
+        case PYOBJ_SHORT_ASCII:
+        case PYOBJ_SHORT_ASCII_INTERNED:
+        case PYOBJ_STRINGREF:
+            return pyobj_write_string(fp,obj);
+            break;
+
+
+        case PYOBJ_LIST:
+        case PYOBJ_TUPLE:
+            return pyobj_write_list_tuple(fp,obj);
+            break;
+
+        case PYOBJ_CODE:
+            return pyobj_write_code(fp,obj);
+            break;
+        default:
+            fprintf(stderr, "Erreur : Type d'objet inconnu (%c)\n", obj->type);
+            return -1; // Type de nombre non prise en charge
+            break;
+        
+    }
+
+    return 0; // Sérialisation réussie
 }
 
 int write_byte(FILE *fp, unsigned char byte) {
@@ -172,22 +217,27 @@ int pyobj_write_number( FILE *fp, pyobj_t obj ) {
     switch(obj->type) {
         case PYOBJ_INT:
             return write_int32(fp,obj->py.number.integer);
+            break;
         case PYOBJ_FLOAT:
         case PYOBJ_BINARY_FLOAT:
             return write_double(fp,obj->py.number.real);
+            break;
         case PYOBJ_COMPLEX:
         case PYOBJ_BINARY_COMPLEX:
-        if(obj->py.number.complex.imag==0){
-            if(obj->py.number.complex.imag==(int)obj->py.number.complex.imag){
-                return write_int32(fp,obj->py.number.complex.imag);
+            if(obj->py.number.complex.imag==0){
+                if(obj->py.number.complex.imag==(int)obj->py.number.complex.imag){
+                    return write_int32(fp,obj->py.number.complex.imag);
+                }
+                return write_double(fp,obj->py.number.complex.real);
             }
+           
             return write_double(fp,obj->py.number.complex.real);
-        }
-        return write_double(fp,obj->py.number.complex.real);
-        return write_double(fp,obj->py.number.complex.imag);
+            return write_double(fp,obj->py.number.complex.imag);
+            break;
 
         default:
             return -1; // Type de nombre non prise en charge
+            break;
         
     }
 

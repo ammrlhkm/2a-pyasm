@@ -47,7 +47,7 @@ typedef enum {
     PYOBJ_ELLIPSIS = '.',               // Objet ...
     PYOBJ_LONG = 'l',                   // Objet entier signé en base 15
     PYOBJ_UNICODE = 'u',                // Objet chaîne unicode
-    PTOBJ_INTERNED = 't',               // Objet chaîne unicode internée
+    PYOBJ_INTERNED = 't',               // Objet chaîne unicode internée
     PYOBJ_UNKNOWN = '?',                // Objet de type inconnu
     PYOBJ_FROZENSET = '>',              // Objet ensemble en lecture seule
 } pyobj_type;
