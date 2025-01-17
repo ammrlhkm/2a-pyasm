@@ -36,62 +36,55 @@ int pyasm ( pyobj_t code ) {
         return -1;
     }
 
-    pyobj_t pyobj_bytecode = code->py.codeblock->binary.content.bytecode;
-    pyobj_t pyobj_lnotab = code->py.codeblock->binary.trailer.lnotab;
-    printf("[%s]\tbytecode:", __func__);
-    for( int i = 0; i < pyobj_bytecode->py.list.size; i++ ) {
-        printf(" %6X", pyobj_bytecode->py.list.value[i]->py.number.integer);
-    }
-    printf("\n");
-    printf("[%s]\tlnotab:", __func__);
-    for( int i = 0; i < pyobj_lnotab->py.list.size; i++ ) {
-        if ( i == pyobj_lnotab->py.list.size - 1 ) 
-        printf(" %d", pyobj_lnotab->py.list.value[i]->py.number.integer);
-        else printf(" %d,", pyobj_lnotab->py.list.value[i]->py.number.integer);
-    }
-    printf("\n");
+    // pyobj_t pyobj_bytecode = code->py.codeblock->binary.content.bytecode;
+    // pyobj_t pyobj_lnotab = code->py.codeblock->binary.trailer.lnotab;
+    // printf("[%s]\tbytecode: %s\n", __func__, pyobj_bytecode->py.string.buffer);
+    // printf("[%s]\tlnotab: %s\n", __func__, pyobj_lnotab->py.string.buffer);
     pyobj_free( pyobj_lexem );
     return 0;
 }
 
 int pyasm_generate_bytecode ( pyobj_t code, list_t list_lexem ) {
-    pyobj_t pyobj_bytecode = pyobj_new(PYOBJ_LIST);
     lexem_t lexem;
-    int octet, bytecode;
+    int octet, offset=0;
 
+    char buffer[1024] = {0};
     while( !list_is_empty( list_lexem ) ) {
-        bytecode = 0;
         lexem = list_first( list_lexem );
         if( lexem_type( lexem, "insn" ) ) {     // stocker l'opcode associé
             char *regexp_type = lexem_get_type( lexem );
             char *opcode = regexp_type + strlen(regexp_type) - 2;       // récupère les 2 derniers caractères
             octet = (int)strtol( opcode, NULL, 16 );
-            bytecode = (bytecode << 8) | octet;                         // décalage de 8 bits vers la gauche
+            snprintf(&buffer[offset], 4, "%02x ", octet);
+            offset += 3;
         }
         if( lexem_type( lexem, "insn::1" ) ) {  // stocker le paramètre en position 2 et 3 (codé sur 16 bits little endian)
             list_lexem = list_next( list_lexem );
             lexem = list_first( list_lexem );
             char* param = lexem_get_regexp( lexem );
             octet = (int)strtol( param, NULL, 0 );
-            bytecode = (bytecode << 16) | ((octet & 0xFF) << 8 ) | ((octet & 0xFF00) >> 8);
-        }
-        if( bytecode != 0 ) {                   // si bytecode est différent de 0 == si on a trouvé un opcode
-            pyobj_t pyobj_byte = pyobj_new(PYOBJ_INT);
-            pyobj_byte->py.number.integer = bytecode;
-            pyobj_bytecode = pyobj_list_add( pyobj_bytecode, pyobj_byte );    
-        }    
+            unsigned char byte1 = (octet & 0xFF);
+            unsigned char byte2 = (octet & 0xFF00) >> 8;
+            snprintf(&buffer[offset], 7, "%02x %02x ", byte1, byte2);
+            offset += 6;
+        } 
         list_lexem = list_next( list_lexem );
     }
+    sprintf(&buffer[offset], "%c", '\0');
+    pyobj_t pyobj_bytecode = pyobj_new(PYOBJ_STRING);
+    pyobj_bytecode->py.string.length = strlen(buffer);
+    pyobj_bytecode->py.string.buffer = calloc(pyobj_bytecode->py.string.length + 1, sizeof(char));
+    strcpy(pyobj_bytecode->py.string.buffer, buffer);
     code->py.codeblock->binary.content.bytecode = pyobj_bytecode;
     return 0;
 }
 
 int pyasm_generate_lnotab ( pyobj_t code, list_t list_lexem ) {
-    pyobj_t pyobj_lnotab = pyobj_new(PYOBJ_LIST);
     lexem_t lexem;
-    int line_before, line_after, delta_line, delta_octet;    // delta_line = line after - line before
-    line_before = line_after = 0;
+    int offset, line_before, line_after, delta_line, delta_octet;    // delta_line = line after - line before
+    offset = line_before = line_after = 0;
 
+    char buffer[1024] = {0};
     while( !list_is_empty( list_lexem ) ) {
         lexem = list_first( list_lexem );
         if( lexem_type( lexem, "dir::line" ) ) {
@@ -99,10 +92,8 @@ int pyasm_generate_lnotab ( pyobj_t code, list_t list_lexem ) {
             lexem = list_first( list_lexem );
             line_after = (int) strtol( lexem_get_regexp( lexem ), NULL, 0 );
             delta_line = line_after - line_before;
-            printf("[%s]\tline_before: %d, line_after: %d, delta_line: %d\n", __func__, line_before, line_after, delta_line);
-            pyobj_t pyobj_line = pyobj_new(PYOBJ_INT);
-            pyobj_line->py.number.integer = delta_line;
-            pyobj_lnotab = pyobj_list_add( pyobj_lnotab, pyobj_line );
+            sprintf(&buffer[offset], "%d ", delta_line);
+            offset += 2;
 
             delta_octet = 0;
             lexem = list_first( list_lexem );
@@ -119,13 +110,16 @@ int pyasm_generate_lnotab ( pyobj_t code, list_t list_lexem ) {
                 }
                 lexem = list_first( list_lexem );
             }
-            printf("[%s]\tdelta_octet: %d\n", __func__, delta_octet);
-            pyobj_t pyobj_octet = pyobj_new(PYOBJ_INT);
-            pyobj_octet->py.number.integer = delta_octet;
-            pyobj_lnotab = pyobj_list_add( pyobj_lnotab, pyobj_octet );
+            sprintf(&buffer[offset], "%d ", delta_octet);
+            offset += 2;
         } else list_lexem = list_next( list_lexem );
         line_before = line_after;
     }
+    sprintf(&buffer[offset], "%c", '\0');
+    pyobj_t pyobj_lnotab = pyobj_new(PYOBJ_STRING);
+    pyobj_lnotab->py.string.length = strlen(buffer);
+    pyobj_lnotab->py.string.buffer = calloc(pyobj_lnotab->py.string.length + 1, sizeof(char));
+    strcpy(pyobj_lnotab->py.string.buffer, buffer);
     code->py.codeblock->binary.trailer.lnotab = pyobj_lnotab;
     return 0;
 }
