@@ -24,21 +24,21 @@ static void test_parse_basic() {
                 "La version de la VM est bien 62211");
     test_assert(pyobj->py.codeblock->header.flags == 0x00000040,
                 "Les flags sont bien 0x00000040");
-    test_assert(strcmp(pyobj->py.codeblock->binary.trailer.filename->py.string.buffer, "\"totor.py\"") == 0,
-                "Le nom du fichier est bien \"totor.py\"");
-    test_assert(strcmp(pyobj->py.codeblock->binary.trailer.name->py.string.buffer, "\"<module>\"") == 0,
-                "Le nom de la fonction est bien \"<module>\"");
+    test_assert(strcmp(pyobj->py.codeblock->binary.trailer.filename->py.string.buffer, "totor.py") == 0,
+                "Le nom du fichier est bien totor.py");
+    test_assert(strcmp(pyobj->py.codeblock->binary.trailer.name->py.string.buffer, "<module>") == 0,
+                "Le nom de la fonction est bien <module>");
     test_assert(pyobj->py.codeblock->header.stack_size == 2,
                 "La taille de la pile est bien 2");
-    test_assert(pyobj->py.codeblock->binary.content.interned->type == PYOBJ_LIST,
+    test_assert(pyobj->py.codeblock->binary.content.interned->type == PYOBJ_TUPLE,
                 "Le type de la liste interned est bien PYOBJ_LIST");
     test_assert(pyobj->py.codeblock->binary.content.interned->py.list.size == 3,
                 "La taille de la liste interned est bien 3");
-    test_assert(pyobj->py.codeblock->binary.content.consts->type == PYOBJ_LIST,
+    test_assert(pyobj->py.codeblock->binary.content.consts->type == PYOBJ_TUPLE,
                 "Le type de la liste consts est bien PYOBJ_LIST");
     test_assert(pyobj->py.codeblock->binary.content.consts->py.list.size == 3,
                 "La taille de la liste consts est bien 3");
-    test_assert(pyobj->py.codeblock->binary.content.names->type == PYOBJ_LIST,
+    test_assert(pyobj->py.codeblock->binary.content.names->type == PYOBJ_TUPLE,
                 "Le type de la liste names est bien PYOBJ_LIST");
     test_assert(pyobj->py.codeblock->binary.content.names->py.list.size == 2,
                 "La taille de la liste names est bien 2");
