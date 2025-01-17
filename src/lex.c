@@ -132,7 +132,7 @@ list_t lex_analyse_source( char const* source, list_t lexdefs ) {
 
     while( *content != '\0') {                                                      // check if content is ASCII
         if( *content < 0) {
-            fprintf(stderr, "Error: %d is not a correct ASCII code (Ln %d,Col %d)\n",*content,line,column);
+            fprintf(stderr,"[ ERROR ] Invalid lexem on line %d, - column %d,: %d \n",line,column,*content);
             // list_delete( cp_lexdefs, lexem_delete );
             free(cp_content);
             return NULL;
@@ -165,7 +165,7 @@ list_t lex_analyse_source( char const* source, list_t lexdefs ) {
             // list_delete( cp_lexdefs, lexem_delete );
             list_delete( queue_to_list( lexems ), lexem_delete );
             free(cp_content);
-            fprintf(stderr,"Error: invalid lexem at (Ln %d,Col %d)\n",line,column);    // informs the user about where is the invalid lexem
+            fprintf(stderr,"[ ERROR ] Invalid lexem on line %d, - column %d \n",line,column);    // informs the user about where is the invalid lexem
             return NULL;
         }
         char buffer [1024] = {0};

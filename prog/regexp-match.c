@@ -22,6 +22,11 @@ int main ( int argc, char *argv[] ) {
   }
 
   list_t regexp = re_read( argv[ 1 ] );
+  if (regexp == NULL) {
+    printf("Invalid regexp : invalid regexp operator '%s'.\n", argv[1]);
+    exit( EXIT_FAILURE );
+  }
+
   is_match = re_match( regexp, argv[ 2 ], &end, list_length( regexp ) );
 
   if ( is_match ) {
@@ -30,6 +35,7 @@ int main ( int argc, char *argv[] ) {
   else {
     printf( "The start of '%s' is *NOT* in %s.\n", argv[2], argv[ 1 ] );
   }
+
 
   list_delete( regexp, chargroup_delete_cb );
 
