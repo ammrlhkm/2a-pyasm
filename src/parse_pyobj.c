@@ -29,6 +29,7 @@ pyobj_t parse_pyobj_pys (list_t *lexems) {
   }
 
   pyobj->py.codeblock->binary.trailer.firstlineno = 1;
+  pyobj->py.codeblock->binary.header.magic = 0x0a0d;
   lexem_advance(lexems);   // Supprimer les commentaires "Disassembled ...."
 
   return pyobj; // return 0;
@@ -453,7 +454,7 @@ pyobj_t parse_pyobj_constant (list_t *lexems){
     } else if (lexem_type(l, "string")) {
       pyobj = pyobj_string(l);
     } else if (lexem_type(l, "pycst")) {
-      pyobj = pyobj_string(l);
+      pyobj = pyobj_pycst(l);
     }
     lexem_delete(l);
     return pyobj;
@@ -580,6 +581,10 @@ int parse_pyobj_varnames (list_t *lexems, pyobj_t *pyobj) {
     }
     return 0;
   }
+  pyobj_t pyobj_list = pyobj_new(PYOBJ_TUPLE);
+  if((*pyobj)->type == PYOBJ_CODE) {
+    (*pyobj)->py.codeblock->binary.content.varnames = pyobj_list;
+  }  
   // print_parse_error("Unexpected input", lexems);
   return -1; 
 }
@@ -615,6 +620,10 @@ int parse_pyobj_freevars (list_t *lexems, pyobj_t *pyobj) {
     }
     return 0;
   }
+  pyobj_t pyobj_list = pyobj_new(PYOBJ_TUPLE);
+  if((*pyobj)->type == PYOBJ_CODE) {
+    (*pyobj)->py.codeblock->binary.content.freevars = pyobj_list;
+  }
   // print_parse_error("Unexpected input", lexems);
   return -1;
 }
@@ -649,6 +658,10 @@ int parse_pyobj_cellvars (list_t *lexems, pyobj_t *pyobj) {
       (*pyobj)->py.codeblock->binary.content.cellvars = pyobj_list;
     }
     return 0;
+  }
+  pyobj_t pyobj_list = pyobj_new(PYOBJ_TUPLE);
+  if((*pyobj)->type == PYOBJ_CODE) {
+    (*pyobj)->py.codeblock->binary.content.cellvars = pyobj_list;
   }
   // print_parse_error("Unexpected input", lexems);
   return -1;

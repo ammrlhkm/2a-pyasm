@@ -103,8 +103,8 @@ int pyasm_generate_lnotab ( pyobj_t code, list_t list_lexem ) {
                 lexem = list_first( list_lexem );
                 line_after = (int) strtol( lexem_get_regexp( lexem ), NULL, 0 );
                 delta_line = line_after - line_before;
-                sprintf(&buffer[offset], "%d ", delta_line);
-                offset += 2;
+                sprintf(&buffer[offset], "%c", delta_line);
+                offset += 1;
 
                 delta_octet = 0;
                 lexem = list_first( list_lexem );
@@ -121,8 +121,8 @@ int pyasm_generate_lnotab ( pyobj_t code, list_t list_lexem ) {
                     }
                     lexem = list_first( list_lexem );
                 }
-                sprintf(&buffer[offset], "%d ", delta_octet);
-                offset += 2;
+                sprintf(&buffer[offset], "%c", delta_octet);
+                offset += 1;
             }
         } else list_lexem = list_next( list_lexem );
         line_before = line_after;
@@ -335,9 +335,6 @@ int pyobj_write_list_tuple( FILE *fp, pyobj_t list ) {
     if( len == 0 ) {
         return 0;
     }
-    if( write_byte( fp, PYOBJ_INTERNED ) == -1 ) { // Écriture du type de l'élément
-        return -1;
-    }
     for( int i = 0; i < len; i++ ) {
         pyobj_t obj = list->py.list.value[i];
         if( pyobj_write( fp, obj ) == -1 ) {
@@ -384,18 +381,17 @@ int pyobj_write_code( FILE *fp, pyobj_t code ) {
 
     // corps de l'objet Python : bytedcode (STRING), constants (TUPLE), names (TUPLE), varnames (TUPLE), freevars (TUPLE), cellvars (TUPLE)
     if ( pyobj_write_string( fp, code->py.codeblock->binary.content.bytecode ) == -1 ) return -1;
-    // if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.consts ) == -1 ) return -1;
-    // if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.names ) == -1 ) return -1;
-    // if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.varnames ) == -1 ) return -1;
-    // if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.freevars ) == -1 ) return -1;
-    // if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.cellvars ) == -1 ) return -1;
+    if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.consts ) == -1 ) return -1;
+    if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.names ) == -1 ) return -1;
+    if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.varnames ) == -1 ) return -1;
+    if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.freevars ) == -1 ) return -1;
+    if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.cellvars ) == -1 ) return -1;
 
     // // fin de l'objet de code Python : filename (STRING), name (STRING), firstlineno (4o), lnotab (STRING)
-    // if ( pyobj_write_string( fp, code->py.codeblock->binary.trailer.filename ) == -1 ) return -1;
-    // if ( pyobj_write_string( fp, code->py.codeblock->binary.trailer.name ) == -1 ) return -1;
-    // if ( write_int32( fp, code->py.codeblock->binary.trailer.firstlineno ) == -1 ) return -1;
-    // if ( pyobj_write_string( fp, code->py.codeblock->binary.trailer.lnotab ) == -1 ) return -1;
+    if ( pyobj_write_string( fp, code->py.codeblock->binary.trailer.filename ) == -1 ) return -1;
+    if ( pyobj_write_string( fp, code->py.codeblock->binary.trailer.name ) == -1 ) return -1;
+    if ( write_int32( fp, code->py.codeblock->binary.trailer.firstlineno ) == -1 ) return -1;
+    if ( pyobj_write_string( fp, code->py.codeblock->binary.trailer.lnotab ) == -1 ) return -1;
     
     return 0;
 }
-

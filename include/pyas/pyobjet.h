@@ -154,6 +154,9 @@ pyobj_t pyobj_real(lexem_t l);
 // Ajouter un élément dans une liste pyobj
 pyobj_t pyobj_list_add(pyobj_t pyobj_list, pyobj_t pyobj_new); // pyobj_t list est de type PYOBJ_LIST
 
+// Stocker un objet de type constant
+pyobj_t pyobj_pycst(lexem_t l);
+
 // Sous-fonction lié à celle d'affichage d'un pyobj
 // spécialement dédiée au pyobj de type "code"
 void print_code(py_codeblock* code);

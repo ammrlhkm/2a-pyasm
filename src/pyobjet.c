@@ -118,7 +118,7 @@ pyobj_t pyobj_integer64(lexem_t l){
     return obj;
 
 }
-\
+
 // Stocker un objet de type string
 pyobj_t pyobj_string(lexem_t l) {
     pyobj_t obj = pyobj_new(PYOBJ_STRING);
@@ -131,10 +131,23 @@ pyobj_t pyobj_string(lexem_t l) {
         fprintf(stderr, "[%s] : error while allocating memory for pyobj_t\n", __FUNCTION__);
         exit(1);
     }
-
-    strcpy(obj->py.string.buffer, value);  // Copier la valeur dans le buffer
+    obj->py.string.length -= 2;  // Enlever les guillemets
+    strncpy(obj->py.string.buffer, &(value[1]), obj->py.string.length);  // Copier la valeur dans le buffer
 
     return obj;
+}
+
+// Stocker un objet de type string
+pyobj_t pyobj_pycst(lexem_t l) {
+    if(strcmp(lexem_get_regexp(l), "None") == 0) {
+        return pyobj_new(PYOBJ_NONE);
+    } else if(strcmp(lexem_get_regexp(l), "True") == 0) {
+        return pyobj_new(PYOBJ_TRUE);
+    } else if(strcmp(lexem_get_regexp(l), "False") == 0) {
+        return pyobj_new(PYOBJ_FALSE);
+    } else {
+        return pyobj_new(PYOBJ_NULL);
+    }
 }
 
 // Stocker un objet de type list
