@@ -234,9 +234,9 @@ void print_code(py_codeblock* code) {
     printf("Trailer:\n");
     printf("Nom du fichier:\n");
     print_pys_file(code->binary.trailer.filename);
-    printf("Nom de la fonction:\n");
+    printf("\nNom de la fonction:\n");
     print_pys_file(code->binary.trailer.name);
-    printf("Numéro de la premiere ligne: %d\n",code->binary.trailer.firstlineno);
+    printf("\nNuméro de la premiere ligne: %d\n",code->binary.trailer.firstlineno);
     printf("lnotab:\n");
     print_pys_file(code->binary.trailer.lnotab);
 
