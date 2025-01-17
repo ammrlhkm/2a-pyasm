@@ -83,35 +83,47 @@ int pyasm_generate_lnotab ( pyobj_t code, list_t list_lexem ) {
     lexem_t lexem;
     int offset, line_before, line_after, delta_line, delta_octet;    // delta_line = line after - line before
     offset = line_before = line_after = 0;
+    list_t l_final = list_lexem; // Variable servant à suivre quand on a la derniere ligne pour ne pas l'afficher (avoir le bon lnotab)
+    while(!list_is_empty(l_final) && !lexem_type(list_first(l_final),"dir::line")){
+        l_final = list_next(l_final);
+    }
 
     char buffer[1024] = {0};
-    while( !list_is_empty( list_lexem ) ) {
+    while( !list_is_empty( list_lexem ) && !list_is_empty(l_final)) {
         lexem = list_first( list_lexem );
         if( lexem_type( lexem, "dir::line" ) ) {
-            list_lexem = list_next( list_lexem );
-            lexem = list_first( list_lexem );
-            line_after = (int) strtol( lexem_get_regexp( lexem ), NULL, 0 );
-            delta_line = line_after - line_before;
-            sprintf(&buffer[offset], "%d ", delta_line);
-            offset += 2;
 
-            delta_octet = 0;
-            lexem = list_first( list_lexem );
-            while( !lexem_type( lexem, "dir::line" ) ) {
-                if( lexem_type( lexem, "insn::0" ) ) {
-                    delta_octet += 1;
-                } else if ( lexem_type( lexem, "insn::1" ) ) {
-                    delta_octet += 3;
-                }
-
-                list_lexem = list_next( list_lexem );
-                if ( list_is_empty( list_lexem ) ) {
-                    break;
-                }
-                lexem = list_first( list_lexem );
+            l_final = list_next(l_final);
+            while(!list_is_empty(l_final) && !lexem_type(list_first(l_final),"dir::line")){
+                l_final = list_next(l_final);
             }
-            sprintf(&buffer[offset], "%d ", delta_octet);
-            offset += 2;
+
+            if(!list_is_empty(l_final)){
+                list_lexem = list_next( list_lexem );
+                lexem = list_first( list_lexem );
+                line_after = (int) strtol( lexem_get_regexp( lexem ), NULL, 0 );
+                delta_line = line_after - line_before;
+                sprintf(&buffer[offset], "%d ", delta_line);
+                offset += 2;
+
+                delta_octet = 0;
+                lexem = list_first( list_lexem );
+                while( !lexem_type( lexem, "dir::line" ) ) {
+                    if( lexem_type( lexem, "insn::0" ) ) {
+                        delta_octet += 1;
+                    } else if ( lexem_type( lexem, "insn::1" ) ) {
+                        delta_octet += 3;
+                    }
+
+                    list_lexem = list_next( list_lexem );
+                    if ( list_is_empty( list_lexem ) ) {
+                        break;
+                    }
+                    lexem = list_first( list_lexem );
+                }
+                sprintf(&buffer[offset], "%d ", delta_octet);
+                offset += 2;
+            }
         } else list_lexem = list_next( list_lexem );
         line_before = line_after;
     }
