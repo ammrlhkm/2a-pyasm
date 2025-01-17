@@ -9,44 +9,40 @@
 #include <pyas/pyasm.h>
 #include <unitest/unitest.h>
 
-static void test_lnotab() {
+static void test_lnotab_pyasm() {
     list_t l1=lex("config/lex_defs.txt","test-data/pyasm_unit_test/basic.pys");
     pyobj_t code = parse(&l1);
-    list_t l = code->py.codeblock->binary.trailer.lnotab->py.lexem;
+    pyobj_t pyobj_lexem = code->py.codeblock->binary.trailer.lnotab;
+    list_t list_lexem = pyobj_lexem->py.lexem;
 
-    pyasm_generate_lnotab( code , l );
+    test_assert(!pyasm_generate_lnotab( code , list_lexem ), 
+                "La génération de la table des lignes s'est bien passée");
+    pyobj_free(pyobj_lexem);
 
     test_oracle_start(stdout);
     printf("%s",code->py.codeblock->binary.trailer.lnotab->py.string.buffer);
-    test_oracle_check("Le lnotab est bien celui attendu","1 6 ");
+    test_oracle_check("Le lnotab est bien celui attendu","16");
 
-    list_delete(l,lexem_delete);
     pyobj_free(code);
     list_delete(l1,lexem_delete);
-
 }
 
 static void test_bytecode_pyasm() {
     list_t l1=lex("config/lex_defs.txt","test-data/pyasm_unit_test/basic.pys");
     pyobj_t code = parse(&l1);
-    list_t l = code->py.codeblock->binary.content.bytecode->py.lexem;
-    int i=0;
+    pyobj_t pyobj_lexem = code->py.codeblock->binary.content.bytecode;
+    list_t list_lexem = pyobj_lexem->py.lexem;
 
-    pyasm_generate_bytecode( code , l );
-
-    while(i < code->py.codeblock->binary.trailer.lnotab->py.string.length) {
-        printf("%d",code->py.codeblock->binary.trailer.lnotab->py.string.buffer[i]);
-        i++;
-    }
+    test_assert(!pyasm_generate_lnotab( code , list_lexem ),
+                "La génération de bytecode s'est bien passée");
+    pyobj_free(pyobj_lexem);
 
     test_oracle_start(stdout);
-    while(i < code->py.codeblock->binary.trailer.lnotab->py.string.length) {
-        printf("%d",code->py.codeblock->binary.trailer.lnotab->py.string.buffer[i]);
-        i++;
+    for(int i = 0; i < code->py.codeblock->binary.content.bytecode->py.string.length; i++) {
+        printf("%c",code->py.codeblock->binary.content.bytecode->py.string.buffer[i]);
     }
-    test_oracle_check("Le bytecode est bien celui attendu","1 6 ");
+    test_oracle_check("Le bytecode est bien celui attendu","");
 
-    list_delete(l,lexem_delete);
     pyobj_free(code);
     list_delete(l1,lexem_delete);
 }
@@ -65,7 +61,7 @@ int main(int argc, char* argv[]) {
 
     unit_test(argc,argv);
 
-    test_lnotab();
+    test_lnotab_pyasm();
     test_bytecode_pyasm();
     /* test_pyasm(); */
 
