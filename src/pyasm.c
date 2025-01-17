@@ -137,7 +137,7 @@ int pyobj_write ( FILE *fp, pyobj_t obj ) {
     return 0;
 }
 
-int pyas_write_constant( FILE *fp, pyobj_t obj ) {
+int pyobj_write_constant( FILE *fp, pyobj_t obj ) {
     if( NULL == fp || NULL == obj ) {
         return -1;
     }
@@ -148,35 +148,35 @@ int pyas_write_constant( FILE *fp, pyobj_t obj ) {
     return 0;
 }
 
-int pyas_write_number( FILE *fp, pyobj_t obj ) {
+int pyobj_write_number( FILE *fp, pyobj_t obj ) {
     if( NULL == fp || NULL == obj ) {
         return -1;
     }
     return 0;
 }
 
-int pyas_write_string( FILE *fp, pyobj_t obj ) {
+int pyobj_write_string( FILE *fp, pyobj_t obj ) {
     if( NULL == fp || NULL == obj ) {
         return -1;
     }
     return 0;
 }
 
-int pyas_write_list( FILE *fp, pyobj_t list ) {
+int pyobj_write_list( FILE *fp, pyobj_t list ) {
     if( NULL == fp || NULL == list ) {
         return -1;
     }
     return 0;
 }
 
-int pyas_write_tuple( FILE *fp, pyobj_t tuple ) {
+int pyobj_write_tuple( FILE *fp, pyobj_t tuple ) {
     if( NULL == fp || NULL == tuple ) {
         return -1;
     }
     return 0;
 }
 
-int pyas_write_code( FILE *fp, pyobj_t code ) {
+int pyobj_write_code( FILE *fp, pyobj_t code ) {
     if( NULL == fp || NULL == code ) {
         return -1;
     }
