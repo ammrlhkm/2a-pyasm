@@ -166,7 +166,7 @@ int pyobj_write ( FILE *fp, pyobj_t obj ) {
 }
 
 int write_byte(FILE *fp, unsigned char byte) {
-    if (fwrite(&byte, sizeof(unsigned char), 1, fp) == 1 ){
+    if (fwrite(&byte, sizeof(unsigned char), 1, fp) ){
         return 0;
     }
     return -1;
@@ -178,14 +178,14 @@ int write_int32(FILE *fp, int32_t value) {
     bytes[1] = (value >> 8) & 0xFF;
     bytes[2] = (value >> 16) & 0xFF;
     bytes[3] = (value >> 24) & 0xFF;
-    if ( fwrite( bytes, sizeof(unsigned char), 4, fp ) == 1 ) {
+    if ( fwrite( bytes, sizeof(unsigned char), 4, fp ) ) {
         return 0;
     }
     return -1;
 }
 
 int write_double(FILE *fp, double value) {
-    if (fwrite(&value, sizeof(double), 1, fp)==1){
+    if ( fwrite(&value, sizeof(double), 1, fp) ){
         return 0;
     }
     return -1;
@@ -301,7 +301,7 @@ int pyobj_write_list_tuple( FILE *fp, pyobj_t list ) {
     byte[1] = (len >> 8) & 0xFF;
     byte[2] = (len >> 16) & 0xFF;
     byte[3] = (len >> 24) & 0xFF;
-    if( fwrite(byte, sizeof(unsigned char), 4, fp) == 0 ) { // Écriture de la taille de la liste
+    if( fwrite(byte, sizeof(unsigned char), 4, fp) == -1 ) { // Écriture de la taille de la liste
         return -1;
     }
     if( len == 0 ) {
@@ -339,7 +339,7 @@ int pyobj_write_code( FILE *fp, pyobj_t code ) {
     byte[5] = (timestamp32 >> 8) & 0xFF;
     byte[6] = (timestamp32 >> 16) & 0xFF;
     byte[7] = (timestamp32 >> 24) & 0xFF;
-    if( fwrite(byte, sizeof(unsigned char), 8, fp) == 0 ) {
+    if( fwrite(byte, sizeof(unsigned char), 8, fp) == -1 ) {
         return -1;
     }
 
@@ -348,21 +348,26 @@ int pyobj_write_code( FILE *fp, pyobj_t code ) {
         return -1;
     }
 
-    // en-tête du fichier binaire : arg_count (4o), local_count (4o), stack_size (4o), flags (4o)
-    if ( write_int32( fp, code->py.codeblock->header.arg_count ) == -1 ) {
-        return -1;
-    }
-    if ( write_int32( fp, code->py.codeblock->header.local_count ) == -1 ) {
-        return -1;
-    }
-    // if ( write_int32( fp, code->py.codeblock->header.stack_size ) == -1 ) {
-    //     return -1;
-    // }
-    // if ( write_int32( fp, code->py.codeblock->header.flags ) == -1 ) {
-    //     return -1;
-    // }
+    // en-tête de l'objet Python : arg_count (4o), local_count (4o), stack_size (4o), flags (4o)   
+    if ( write_int32( fp, code->py.codeblock->header.arg_count ) == -1 ) return -1;
+    if ( write_int32( fp, code->py.codeblock->header.local_count ) == -1 ) return -1;
+    if ( write_int32( fp, code->py.codeblock->header.stack_size ) == -1 ) return -1;
+    if ( write_int32( fp, code->py.codeblock->header.flags ) == -1 ) return -1;
 
+    // corps de l'objet Python : bytedcode (STRING), constants (TUPLE), names (TUPLE), varnames (TUPLE), freevars (TUPLE), cellvars (TUPLE)
+    if ( pyobj_write_string( fp, code->py.codeblock->binary.content.bytecode ) == -1 ) return -1;
+    if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.consts ) == -1 ) return -1;
+    if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.names ) == -1 ) return -1;
+    if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.varnames ) == -1 ) return -1;
+    if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.freevars ) == -1 ) return -1;
+    if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.cellvars ) == -1 ) return -1;
 
+    // fin de l'objet de code Python : filename (STRING), name (STRING), firstlineno (4o), lnotab (STRING)
+    if ( pyobj_write_string( fp, code->py.codeblock->binary.trailer.filename ) == -1 ) return -1;
+    if ( pyobj_write_string( fp, code->py.codeblock->binary.trailer.name ) == -1 ) return -1;
+    if ( write_int32( fp, code->py.codeblock->binary.trailer.firstlineno ) == -1 ) return -1;
+    if ( pyobj_write_string( fp, code->py.codeblock->binary.trailer.lnotab ) == -1 ) return -1;
+    
     return 0;
 }
 
