@@ -10,6 +10,7 @@
 #include <unitest/unitest.h>
 
 static void test_lnotab_pyasm() {
+    test_suite("Test de la fonction pyasm_generate_lnotab");
     list_t l1=lex("config/lex_defs.txt","test-data/pyasm_unit_test/basic.pys");
     pyobj_t code = parse(&l1);
     pyobj_t pyobj_lexem = code->py.codeblock->binary.trailer.lnotab;
@@ -28,6 +29,7 @@ static void test_lnotab_pyasm() {
 }
 
 static void test_bytecode_pyasm() {
+    test_suite("Test de la fonction pyasm_generate_bytecode");
     list_t l1=lex("config/lex_defs.txt","test-data/pyasm_unit_test/basic.pys");
     pyobj_t code = parse(&l1);
     pyobj_t pyobj_lexem = code->py.codeblock->binary.content.bytecode;
@@ -47,15 +49,21 @@ static void test_bytecode_pyasm() {
     list_delete(l1,lexem_delete);
 }
 
-/* static void test_pyasm() {
+static void test_pyasm() {
 
     test_suite("Test de la fonction pyasm");
 
     test_assert(pyasm(NULL) == -1,"Pas de bytecode possible pour un pyobj NULL");
     pyobj_t pyo=pyobj_new(PYOBJ_TRUE);
     test_assert(pyasm(pyo) == -1,"Pas de bytecode pour un pyobj d'un type autre que PYOBJ_CODE");
+    pyobj_free(pyo);
 
-} */
+    list_t l1=lex("config/lex_defs.txt","test-data/pyasm_unit_test/basic.pys");
+    pyobj_t code = parse(&l1);
+    test_assert(!pyasm(code),"Le désassemblage s'est bien passé");
+    pyobj_free(code);
+    list_delete(l1,lexem_delete);
+}
 
 int main(int argc, char* argv[]) {
 
@@ -63,7 +71,7 @@ int main(int argc, char* argv[]) {
 
     test_lnotab_pyasm();
     test_bytecode_pyasm();
-    /* test_pyasm(); */
+    test_pyasm();
 
     exit(EXIT_SUCCESS);
 }
