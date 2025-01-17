@@ -27,7 +27,7 @@ static char* read_file(char const* filename) {
             size++;
         }
 
-        result  = (char*) malloc(sizeof(char) * size);
+        result  = (char*) malloc(sizeof(char) * (size+1));
         fseek(fh, 0, SEEK_SET); //Reset file pointer to begin
 
         for (size_t i = 0; i < size - 1; i++) {
@@ -35,6 +35,7 @@ static char* read_file(char const* filename) {
         }
 
         result[size - 1] = '\0';
+        result[size] = '\0';    //  s'il existe de valeurs non-initialisées
         fclose(fh);
     }
 
@@ -42,7 +43,8 @@ static char* read_file(char const* filename) {
 }
 
 list_t lex_load_lexdefs( char const* lex_defs ) {
-    char* content = read_file(lex_defs);
+    char* content = NULL;
+    content = read_file(lex_defs);
     if(content == NULL) {
         fprintf(stderr, "Error: could not read file %s\n", lex_defs);
         return NULL;
