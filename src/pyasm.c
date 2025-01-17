@@ -12,6 +12,8 @@
 #include <assert.h>
 
 #include <pyas/pyasm.h>
+#include <pyas/macros.h>
+#include <time.h>
 
 int pyasm ( pyobj_t code ) {
     if( NULL == code ) {
@@ -49,13 +51,6 @@ int pyasm ( pyobj_t code ) {
     }
     printf("\n");
     pyobj_free( pyobj_lexem );
-    return 0;
-}
-
-int pyobj_write ( FILE *fp, pyobj_t obj ) {
-    if( NULL == fp || NULL == obj ) {
-        return -1;
-    }
     return 0;
 }
 
@@ -134,3 +129,57 @@ int pyasm_generate_lnotab ( pyobj_t code, list_t list_lexem ) {
     code->py.codeblock->binary.trailer.lnotab = pyobj_lnotab;
     return 0;
 }
+
+int pyobj_write ( FILE *fp, pyobj_t obj ) {
+    if( NULL == fp || NULL == obj ) {
+        return -1;
+    }
+    return 0;
+}
+
+int pyas_write_constant( FILE *fp, pyobj_t obj ) {
+    if( NULL == fp || NULL == obj ) {
+        return -1;
+    }
+
+    unsigned char bytes[0];
+    bytes[0] = obj->type;
+    fwrite( bytes, sizeof(unsigned char), 1, fp );
+    return 0;
+}
+
+int pyas_write_number( FILE *fp, pyobj_t obj ) {
+    if( NULL == fp || NULL == obj ) {
+        return -1;
+    }
+    return 0;
+}
+
+int pyas_write_string( FILE *fp, pyobj_t obj ) {
+    if( NULL == fp || NULL == obj ) {
+        return -1;
+    }
+    return 0;
+}
+
+int pyas_write_list( FILE *fp, pyobj_t list ) {
+    if( NULL == fp || NULL == list ) {
+        return -1;
+    }
+    return 0;
+}
+
+int pyas_write_tuple( FILE *fp, pyobj_t tuple ) {
+    if( NULL == fp || NULL == tuple ) {
+        return -1;
+    }
+    return 0;
+}
+
+int pyas_write_code( FILE *fp, pyobj_t code ) {
+    if( NULL == fp || NULL == code ) {
+        return -1;
+    }
+    return 0;
+}
+

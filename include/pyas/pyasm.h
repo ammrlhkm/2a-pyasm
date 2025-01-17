@@ -21,12 +21,6 @@ extern "C" {
 // @return 0 si le désassemblage s'est bien passé, -1 sinon
 int pyasm ( pyobj_t code );
 
-// Fonction d'écriture d'un objet dans un fichier binaire
-// @param fp : fichier binaire
-// @param obj : objet à écrire
-// @return 0 si l'écriture s'est bien passée, -1 sinon
-int pyobj_write ( FILE *fp, pyobj_t obj );
-
 // Fonction de génération du bytecode
 // @param code : pyobj_t de type code
 // @return 0 si la génération du bytecode s'est bien passée, -1 sinon
@@ -36,6 +30,24 @@ int pyasm_generate_bytecode ( pyobj_t code, list_t list_lexem );
 // @param code : pyobj_t de type code
 // @return 0 si la génération de la table des lignes s'est bien passée, -1 sinon
 int pyasm_generate_lnotab ( pyobj_t code, list_t list_lexem );
+
+// Fonction d'écriture d'un objet dans un fichier binaire
+// @param fp : fichier binaire
+// @param obj : objet à écrire
+// @return 0 si l'écriture s'est bien passée, -1 sinon
+int pyobj_write ( FILE *fp, pyobj_t obj );
+
+int pyobj_write_constant( FILE *fp, pyobj_t obj );
+
+int pyobj_write_number( FILE *fp, pyobj_t obj);
+
+int pyobj_write_string( FILE *fp, pyobj_t obj );
+
+int pyobj_write_list( FILE *fp, pyobj_t list );
+
+int pyobj_write_tuple( FILE *fp, pyobj_t tuple );
+
+int pyobj_write_code( FILE *fp, pyobj_t code );
 
 #ifdef __cplusplus
 }
