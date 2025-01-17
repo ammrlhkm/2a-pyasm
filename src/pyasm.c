@@ -137,21 +137,44 @@ int pyobj_write ( FILE *fp, pyobj_t obj ) {
     return 0;
 }
 
+// Écriture sécurisée d'un octet
+int write_byte(FILE *fp, unsigned char byte) {
+    if (fwrite(&byte, sizeof(unsigned char), 1, fp) == 1 ){
+        return 0;
+    }
+    return -1;
+}
+
+
+// Écriture sécurisée d'un entier 32 bits (little-endian)
+int write_int32(FILE *fp, int32_t value) {
+    if (fwrite(&value, sizeof(int32_t), 1, fp)==1){
+        return 0;
+    }
+    return -1;
+}
+
+// Écriture sécurisée d'un double
+int write_double(FILE *fp, double value) {
+    if (fwrite(&value, sizeof(double), 1, fp)==1){
+        return 0;
+    }
+    return -1;
+}
+
 int pyobj_write_constant( FILE *fp, pyobj_t obj ) {
     if( NULL == fp || NULL == obj ) {
         return -1;
     }
-
-    unsigned char bytes[0];
-    bytes[0] = obj->type;
-    fwrite( bytes, sizeof(unsigned char), 1, fp );
-    return 0;
+    // Écrire uniquement le type de l'objet
+    return write_byte(fp, obj->type);
 }
 
 int pyobj_write_number( FILE *fp, pyobj_t obj ) {
     if( NULL == fp || NULL == obj ) {
         return -1;
     }
+
     return 0;
 }
 
