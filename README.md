@@ -154,3 +154,41 @@ Compte tenu de ces limitations, il est fortement conseillé aux utilisateurs de 
 --------------------------------
 
 Initialisation du projet par Stefan, Marie, Ammar, Serges
+
+## Structure typique du dépôt mise à jour
+
+Arborescence de notre dépot git :
+
+```bash
+Racine du dépôt git
+  |_ .gitignore : le fichier <gitignore>
+  |_ README.md : ce README (à jour)
+  |_ Makefile : le fichier qui permet de tout compiler facilement (exécutable final, tests...)
+  |_ config
+     |_ fichier texte contenant les definitions des lexems
+  |_ include/pyas
+     |_ tous les fichiers header .h de votre projet
+  |_ src    
+     |_ tous les fichiers source .c - sauf les programmes principaux et les tests
+  |_ progs
+     |_ les programmes principaux à livrer, i.e. les fichiers .c contenant les divers main()
+  |_ tests
+     |_ les fichiers source .c de tous les main de test
+            et les éventuelles données  nécessaires à ces tests
+               tests de 01 à 11 (du livrable 1 au livrable 4)
+      |_ howto
+          |_ la documentation de l\'outil unitest.c fourni pour les tests
+      |_ results
+          |_ resultats des test qu'on a effectuer (passed)
+  |_ test-data
+     |_ les fichiers éventuels nécessaires à vos test
+         (typiquement les fichiers de données et oracles)
+     |_ howto
+         |_ fichiers parms
+     |_ lex-unit-test
+          |_ les fichiers créés et compilés puis desassemblés avec pyc_objdump pour tester les fonctions lex
+     |_ parse-unit-test
+          |_ les fichiers pys créés pour tester les fonctions parse
+     |_ pyasm-unit-test
+          |_ les fichiers créés pour tester les fonctions pyasm
+```
