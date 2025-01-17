@@ -137,7 +137,6 @@ int pyobj_write ( FILE *fp, pyobj_t obj ) {
     return 0;
 }
 
-// Écriture sécurisée d'un octet
 int write_byte(FILE *fp, unsigned char byte) {
     if (fwrite(&byte, sizeof(unsigned char), 1, fp) == 1 ){
         return 0;
@@ -145,16 +144,19 @@ int write_byte(FILE *fp, unsigned char byte) {
     return -1;
 }
 
-
 // Écriture sécurisée d'un entier 32 bits (little-endian)
 int write_int32(FILE *fp, int32_t value) {
-    if (fwrite(&value, sizeof(int32_t), 1, fp)==1){
+    unsigned char bytes[4];
+    bytes[0] = (value & 0xFF);
+    bytes[1] = (value >> 8) & 0xFF;
+    bytes[2] = (value >> 16) & 0xFF;
+    bytes[3] = (value >> 24) & 0xFF;
+    if ( fwrite( bytes, sizeof(unsigned char), 4, fp ) == 1 ) {
         return 0;
     }
     return -1;
 }
 
-// Écriture sécurisée d'un double
 int write_double(FILE *fp, double value) {
     if (fwrite(&value, sizeof(double), 1, fp)==1){
         return 0;
@@ -166,7 +168,6 @@ int pyobj_write_constant( FILE *fp, pyobj_t obj ) {
     if( NULL == fp || NULL == obj ) {
         return -1;
     }
-    // Écrire uniquement le type de l'objet
     return write_byte(fp, obj->type);
 }
 
@@ -255,16 +256,33 @@ int pyobj_write_string( FILE *fp, pyobj_t obj ) {
     return 0; // Sérialisation réussie
 }
 
-int pyobj_write_list( FILE *fp, pyobj_t list ) {
+int pyobj_write_list_tuple( FILE *fp, pyobj_t list ) {
     if( NULL == fp || NULL == list ) {
         return -1;
     }
-    return 0;
-}
-
-int pyobj_write_tuple( FILE *fp, pyobj_t tuple ) {
-    if( NULL == fp || NULL == tuple ) {
+    if( write_byte( fp, list->type ) == -1 ) { // Écriture du type de l'objet
         return -1;
+    }
+    int len = list->py.list.size;
+    unsigned char byte[4];
+    byte[0] = (len & 0xFF);
+    byte[1] = (len >> 8) & 0xFF;
+    byte[2] = (len >> 16) & 0xFF;
+    byte[3] = (len >> 24) & 0xFF;
+    if( fwrite(byte, sizeof(unsigned char), 4, fp) == 0 ) { // Écriture de la taille de la liste
+        return -1;
+    }
+    if( len == 0 ) {
+        return 0;
+    }
+    if( write_byte( fp, PTOBJ_INTERNED ) == -1 ) { // Écriture du type de l'élément
+        return -1;
+    }
+    for( int i = 0; i < len; i++ ) {
+        pyobj_t obj = list->py.list.value[i];
+        if( pyobj_write( fp, obj ) == -1 ) {
+            return -1;
+        }
     }
     return 0;
 }
@@ -273,6 +291,46 @@ int pyobj_write_code( FILE *fp, pyobj_t code ) {
     if( NULL == fp || NULL == code ) {
         return -1;
     }
+    if( code->type != PYOBJ_CODE ) { // Écriture du type de l'objet
+        return -1;
+    }
+
+    // en-tête du fichier binaire : version_pyvm (2o), magic (2o), timestamp (4o)
+    unsigned char byte[8];
+    byte[0] = (code->py.codeblock->version_pyvm & 0xFF);
+    byte[1] = (code->py.codeblock->version_pyvm >> 8) & 0xFF;
+    byte[2] = (code->py.codeblock->binary.header.magic & 0xFF);
+    byte[3] = (code->py.codeblock->binary.header.magic >> 8) & 0xFF;
+    time_t timestamp = time(NULL);
+    uint32_t timestamp32 = (uint32_t)timestamp;
+    byte[4] = (timestamp32 & 0xFF);
+    byte[5] = (timestamp32 >> 8) & 0xFF;
+    byte[6] = (timestamp32 >> 16) & 0xFF;
+    byte[7] = (timestamp32 >> 24) & 0xFF;
+    if( fwrite(byte, sizeof(unsigned char), 8, fp) == 0 ) {
+        return -1;
+    }
+
+    // marqueur de début de code
+    if ( write_byte( fp, code->type ) == -1 ) {
+        return -1;
+    }
+
+    // en-tête du fichier binaire : arg_count (4o), local_count (4o), stack_size (4o), flags (4o)
+    if ( write_int32( fp, code->py.codeblock->header.arg_count ) == -1 ) {
+        return -1;
+    }
+    if ( write_int32( fp, code->py.codeblock->header.local_count ) == -1 ) {
+        return -1;
+    }
+    if ( write_int32( fp, code->py.codeblock->header.stack_size ) == -1 ) {
+        return -1;
+    }
+    if ( write_int32( fp, code->py.codeblock->header.flags ) == -1 ) {
+        return -1;
+    }
+
+
     return 0;
 }
 
