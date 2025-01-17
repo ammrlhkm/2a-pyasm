@@ -103,7 +103,7 @@ int pyasm_generate_lnotab ( pyobj_t code, list_t list_lexem ) {
                 lexem = list_first( list_lexem );
                 line_after = (int) strtol( lexem_get_regexp( lexem ), NULL, 0 );
                 delta_line = line_after - line_before;
-                sprintf(&buffer[offset], "%c", delta_line);
+                sprintf(&buffer[offset], "%d", delta_line);
                 offset += 1;
 
                 delta_octet = 0;
@@ -121,7 +121,7 @@ int pyasm_generate_lnotab ( pyobj_t code, list_t list_lexem ) {
                     }
                     lexem = list_first( list_lexem );
                 }
-                sprintf(&buffer[offset], "%c", delta_octet);
+                sprintf(&buffer[offset], "%d", delta_octet);
                 offset += 1;
             }
         } else list_lexem = list_next( list_lexem );

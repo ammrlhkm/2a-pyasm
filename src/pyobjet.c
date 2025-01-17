@@ -221,7 +221,7 @@ void print_code(py_codeblock* code) {
     print_pys_file(code->binary.content.interned);
     printf("Code source:\n");
     print_pys_file(code->binary.content.bytecode);
-    printf("Constantes:\n");
+    printf("\nConstantes:\n");
     print_pys_file(code->binary.content.consts);
     printf("Noms:\n");
     print_pys_file(code->binary.content.names);
@@ -239,6 +239,7 @@ void print_code(py_codeblock* code) {
     printf("\nNuméro de la premiere ligne: %d\n",code->binary.trailer.firstlineno);
     printf("lnotab:\n");
     print_pys_file(code->binary.trailer.lnotab);
+    printf("\n");
 
     return;
 }
