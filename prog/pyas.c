@@ -14,19 +14,18 @@
 
 int main ( int argc, char *argv[] ) { 
 
-    if ( argc < 3 ) {
-        fprintf( stderr, "Usage :\n\t%s source_file.pys generated_file.pyc\n", argv[ 0 ] );
+    if ( argc < 4 ) {
+        fprintf( stderr, "Usage :\n\t%s lex_defs_file.txt source_file.pys generated_file.pyc\n", argv[ 0 ] );
         exit( EXIT_FAILURE );
     }
 
-    FILE *fp = fopen( argv[ 2 ], "wb" );
+    FILE *fp = fopen( argv[ 3 ], "wb" );
     if ( fp == NULL ) {
         fprintf( stderr, "Error: cannot open file %s\n", argv[ 2 ] );
         exit( EXIT_FAILURE );
     }
 
-    char *lexdef_filename = "config/lex_defs.txt";
-    list_t l = lex( lexdef_filename, argv[ 1 ] );
+    list_t l = lex( argv[ 1 ], argv[ 2 ] );
     if ( l == NULL ) {
         fprintf( stderr, "%s: corrupted lexems in %s file,\n", argv[ 0 ], argv[ 2 ] );
         exit( EXIT_FAILURE );
@@ -47,7 +46,6 @@ int main ( int argc, char *argv[] ) {
         exit( EXIT_FAILURE );
     }
 
-    printf("Writing Python object to file %s\n", argv[ 2]);
     ret = pyobj_write( fp, pyobj );
     if ( ret == -1 ) {
         fprintf( stderr, "%s: error in writing bytecode and lnotab\n", argv[ 0 ] );
@@ -55,7 +53,6 @@ int main ( int argc, char *argv[] ) {
         list_delete( l, lexem_delete );
         exit( EXIT_FAILURE );
     }
-    printf("Python object written to file %s\n", argv[ 2]);
 
     fclose( fp );
     pyobj_free( pyobj );

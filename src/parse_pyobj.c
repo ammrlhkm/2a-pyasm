@@ -36,7 +36,7 @@ pyobj_t parse_pyobj_pys (list_t *lexems) {
 }
 
 int parse_pyobj_prologue (list_t *lexems, pyobj_t *pyobj){
-  printf ("Parsing prologue\n" ) ;
+  // printf ("Parsing prologue\n" ) ;
 
   if ( -1 == parse_pyobj_set_directives(lexems, pyobj) ) {
     return -1;
@@ -57,7 +57,7 @@ int parse_pyobj_prologue (list_t *lexems, pyobj_t *pyobj){
 }
 
 int parse_pyobj_set_directives (list_t *lexems, pyobj_t *pyobj){
-  printf ("Parsing set-directives\n" ) ;
+  // printf ("Parsing set-directives\n" ) ;
 
   if ( -1 == parse_pyobj_set_version_pyvm(lexems, pyobj) ) {
     return -1;
@@ -80,7 +80,7 @@ int parse_pyobj_set_directives (list_t *lexems, pyobj_t *pyobj){
 }
 
 int parse_pyobj_set_version_pyvm (list_t *lexems, pyobj_t *pyobj) {
-  printf ( "Parsing set_version-pyvm \n" );
+  // printf ( "Parsing set_version-pyvm \n" );
   
   if ( next_lexem_is(lexems, "dir::set")) {
     lexem_t l = lexem_advance(lexems);
@@ -89,9 +89,9 @@ int parse_pyobj_set_version_pyvm (list_t *lexems, pyobj_t *pyobj) {
       l = lexem_advance(lexems);
       lexem_delete(l);
       if ( next_lexem_is(lexems, "integer::dec")) {
-        printf(" * Found set-version-pyvm ");
-        lexem_print(lexem_peek(lexems));
-        printf("\n");
+        // printf(" * Found set-version-pyvm ");
+        // lexem_print(lexem_peek(lexems));
+        // printf("\n");
         l = lexem_advance(lexems);
         if((*pyobj)->type == PYOBJ_CODE) {
           (*pyobj)->py.codeblock->version_pyvm = (int)strtol(lexem_get_regexp(l), NULL, 0);
@@ -114,7 +114,7 @@ int parse_pyobj_set_version_pyvm (list_t *lexems, pyobj_t *pyobj) {
 }   
 
 int parse_pyobj_set_flags (list_t *lexems, pyobj_t *pyobj){
-  printf ("Parsing set-flags \n" );
+  // printf ("Parsing set-flags \n" );
 
   if ( next_lexem_is ( lexems , "dir::set" ) ) {
     lexem_t l = lexem_advance( lexems );
@@ -123,9 +123,9 @@ int parse_pyobj_set_flags (list_t *lexems, pyobj_t *pyobj){
       l = lexem_advance( lexems );
       lexem_delete( l );
       if ( next_lexem_is ( lexems , "integer::hex" ) ) {
-        printf ( " * Found set-flags " );
-        lexem_print ( lexem_peek ( lexems ) );
-        printf("\n");
+        // printf ( " * Found set-flags " );
+        // lexem_print ( lexem_peek ( lexems ) );
+        // printf("\n");
         l = lexem_advance( lexems );
         if((*pyobj)->type == PYOBJ_CODE) {
           (*pyobj)->py.codeblock->header.flags = (int)strtol(lexem_get_regexp(l), NULL, 16);
@@ -148,7 +148,7 @@ int parse_pyobj_set_flags (list_t *lexems, pyobj_t *pyobj){
 }
 
 int parse_pyobj_set_filename (list_t *lexems, pyobj_t *pyobj){
-  printf ("Parsing set-filename \n" );
+  // printf ("Parsing set-filename \n" );
 
   if ( next_lexem_is ( lexems , "dir::set" ) ) {
     lexem_t l = lexem_advance( lexems );
@@ -157,9 +157,9 @@ int parse_pyobj_set_filename (list_t *lexems, pyobj_t *pyobj){
       l = lexem_advance( lexems );
       lexem_delete( l );
       if ( next_lexem_is ( lexems , "string" ) ) {
-        printf ( " * Found set-filename " );
-        lexem_print ( lexem_peek ( lexems ) );
-        printf("\n");
+        // printf ( " * Found set-filename " );
+        // lexem_print ( lexem_peek ( lexems ) );
+        // printf("\n");
         l = lexem_advance( lexems );
         if((*pyobj)->type == PYOBJ_CODE) {
           (*pyobj)->py.codeblock->binary.trailer.filename = pyobj_string(l);
@@ -182,7 +182,7 @@ int parse_pyobj_set_filename (list_t *lexems, pyobj_t *pyobj){
 }
 
 int parse_pyobj_set_name (list_t *lexems, pyobj_t *pyobj){
-  printf ("Parsing set-name \n" );
+  // printf ("Parsing set-name \n" );
 
   if ( next_lexem_is ( lexems , "dir::set" ) ) {
     lexem_t l = lexem_advance( lexems );
@@ -191,9 +191,9 @@ int parse_pyobj_set_name (list_t *lexems, pyobj_t *pyobj){
       l = lexem_advance( lexems );
       lexem_delete( l );
       if ( next_lexem_is ( lexems , "string" ) ) {
-        printf ( " * Found set-name " );
-        lexem_print ( lexem_peek ( lexems ) );
-        printf("\n");
+        // printf ( " * Found set-name " );
+        // lexem_print ( lexem_peek ( lexems ) );
+        // printf("\n");
         l = lexem_advance( lexems );
         if((*pyobj)->type == PYOBJ_CODE) {
           (*pyobj)->py.codeblock->binary.trailer.name = pyobj_string(l);
@@ -216,7 +216,7 @@ int parse_pyobj_set_name (list_t *lexems, pyobj_t *pyobj){
 }
 
 int parse_pyobj_set_stack_size (list_t *lexems, pyobj_t *pyobj){
-printf ("Parsing set-stack-size \n" );
+// printf ("Parsing set-stack-size \n" );
 
   if ( next_lexem_is ( lexems , "dir::set" ) ) {
     lexem_t l = lexem_advance( lexems );
@@ -225,9 +225,9 @@ printf ("Parsing set-stack-size \n" );
       l = lexem_advance( lexems );
       lexem_delete( l );
       if ( next_lexem_is ( lexems , "integer::dec" ) ) {
-        printf ( " * Found set-stack-size " );
-        lexem_print ( lexem_peek ( lexems ) );
-        printf("\n");
+        // printf ( " * Found set-stack-size " );
+        // lexem_print ( lexem_peek ( lexems ) );
+        // printf("\n");
         l = lexem_advance( lexems );
         if((*pyobj)->type == PYOBJ_CODE) {
           (*pyobj)->py.codeblock->header.stack_size = (int)strtol(lexem_get_regexp(l), NULL, 0);
@@ -251,7 +251,7 @@ printf ("Parsing set-stack-size \n" );
 
 /* Directive specific to Python 3.x
 pyobj_t parse_pyobj_set_source_size (list_t *lexems){
-  printf ("Parsing set-source-size \n" ) ;
+  // printf ("Parsing set-source-size \n" ) ;
   if ( next_lexem_is ( lexems , "dir::set" ) ) {
     lexem_t l = lexem_advance( lexems );
     lexem_delete( l );
@@ -259,9 +259,9 @@ pyobj_t parse_pyobj_set_source_size (list_t *lexems){
       lexem_t l = lexem_advance( lexems );
     lexem_delete( l );
       if ( next_lexem_is ( lexems , "integer::dec" )) {
-        printf ( " * Found set-source-size " );
-        lexem_print ( lexem_peek ( lexems ) );
-        printf("\n");
+        // printf ( " * Found set-source-size " );
+        // lexem_print ( lexem_peek ( lexems ) );
+        // printf("\n");
         lexem_t l = lexem_advance( lexems );
     lexem_delete( l );
         if(-1 == parse_pyobj_eol(lexems, NULL)){
@@ -281,7 +281,7 @@ pyobj_t parse_pyobj_set_source_size (list_t *lexems){
 } */
 
 int parse_pyobj_set_arg_count (list_t *lexems, pyobj_t *pyobj){
-  printf ( "Parsing set_arg_count \n" ) ;
+  // printf ( "Parsing set_arg_count \n" ) ;
   
   if ( next_lexem_is(lexems, "dir::set")) {
     lexem_t l = lexem_advance(lexems);
@@ -290,9 +290,9 @@ int parse_pyobj_set_arg_count (list_t *lexems, pyobj_t *pyobj){
       l = lexem_advance(lexems);
       lexem_delete(l);
       if ( next_lexem_is(lexems, "integer::dec")) {
-        printf ( " * Found set-arg-count " );
-        lexem_print ( lexem_peek ( lexems ) );
-        printf("\n");
+        // printf ( " * Found set-arg-count " );
+        // lexem_print ( lexem_peek ( lexems ) );
+        // printf("\n");
         l = lexem_advance(lexems);
         if((*pyobj)->type == PYOBJ_CODE) {
           (*pyobj)->py.codeblock->header.arg_count = (int)strtol(lexem_get_regexp(l), NULL, 0);
@@ -316,7 +316,7 @@ int parse_pyobj_set_arg_count (list_t *lexems, pyobj_t *pyobj){
 
 /* Directive specific to Python 3.x
 pyobj_t parse_pyobj_set_kwonly_arg_count (list_t *lexems){
-  printf ("Parsing set-kwonly-arg-count \n" ) ;
+  // printf ("Parsing set-kwonly-arg-count \n" ) ;
 
   if ( next_lexem_is ( lexems , "dir::set" ) ) {
     lexem_t l = lexem_advance( lexems );
@@ -325,9 +325,9 @@ pyobj_t parse_pyobj_set_kwonly_arg_count (list_t *lexems){
     lexem_t l = lexem_advance( lexems );
     lexem_delete( l );
       if ( next_lexem_is ( lexems , "integer::dec" ) ) {
-        printf ( " * Found set-kwonly-arg-count " );
-        lexem_print ( lexem_peek ( lexems ) );
-        printf("\n");
+        // printf ( " * Found set-kwonly-arg-count " );
+        // lexem_print ( lexem_peek ( lexems ) );
+        // printf("\n");
         lexem_t l = lexem_advance( lexems );
     lexem_delete( l );
         if(-1 == parse_pyobj_eol(lexems, NULL)){
@@ -347,16 +347,16 @@ pyobj_t parse_pyobj_set_kwonly_arg_count (list_t *lexems){
 }
 
 pyobj_t parse_pyobj_set_posonly_arg_count (list_t *lexems) {
-  printf ( "Parsing set_posonly_arg_count \n" ) ;
+  // printf ( "Parsing set_posonly_arg_count \n" ) ;
     
   if ( next_lexem_is(lexems, "dir::set")) {
     lexem_advance(lexems);
     if ( next_lexem_is(lexems, "posonly_arg_count")){
       lexem_advance(lexems);
       if ( next_lexem_is(lexems, "integer::dec")){
-         printf ( " * Found set-posonly-arg-count " );
-        lexem_print ( lexem_peek ( lexems ) );
-        printf("\n");
+         // printf ( " * Found set-posonly-arg-count " );
+        // lexem_print ( lexem_peek ( lexems ) );
+        // printf("\n");
         lexem_advance(lexems);
         if(-1 == parse_pyobj_eol(lexems, NULL)){
           print_parse_error( "Missing one newline", lexems);
@@ -375,7 +375,7 @@ pyobj_t parse_pyobj_set_posonly_arg_count (list_t *lexems) {
 } */
 
 int parse_pyobj_interned_strings (list_t *lexems, pyobj_t *pyobj) {
-  printf ( "Parsing interned-strings \n" ) ;
+  // printf ( "Parsing interned-strings \n" ) ;
 
   if ( next_lexem_is ( lexems , "dir::interned" ) ) {
     lexem_t l = lexem_advance( lexems );
@@ -388,9 +388,9 @@ int parse_pyobj_interned_strings (list_t *lexems, pyobj_t *pyobj) {
     pyobj_t pyobj_list = pyobj_new(PYOBJ_TUPLE);
     pyobj_t pyobj_element = NULL;
     while (next_lexem_is(lexems,"string")){
-      printf(" * Found interned-strings ");
-      lexem_print(lexem_peek(lexems));
-      printf("\n");
+      // printf(" * Found interned-strings ");
+      // lexem_print(lexem_peek(lexems));
+      // printf("\n");
       lexem_t l = lexem_advance ( lexems );
       pyobj_element = pyobj_string(l);
       pyobj_list = pyobj_list_add(pyobj_list, pyobj_element);
@@ -410,7 +410,7 @@ int parse_pyobj_interned_strings (list_t *lexems, pyobj_t *pyobj) {
 }
 
 int parse_pyobj_constants (list_t *lexems, pyobj_t *pyobj){
-  printf( "Parsing constants \n" );
+  // printf( "Parsing constants \n" );
 
   if ( next_lexem_is(lexems, "dir::consts")) {
     lexem_t l = lexem_advance(lexems);
@@ -439,13 +439,13 @@ int parse_pyobj_constants (list_t *lexems, pyobj_t *pyobj){
 }
 
 pyobj_t parse_pyobj_constant (list_t *lexems){
-  printf( "Parsing constant \n" );
+  // printf( "Parsing constant \n" );
 
   pyobj_t pyobj = NULL;
   if ( next_lexem_is(lexems, "integer") || next_lexem_is(lexems, "number::float") || next_lexem_is(lexems, "string") || next_lexem_is(lexems, "pycst") ) {
-    printf ( " * Found constant " );
-    lexem_print ( lexem_peek ( lexems ) );
-    printf("\n");    
+    // printf ( " * Found constant " );
+    // lexem_print ( lexem_peek ( lexems ) );
+    // printf("\n");    
     lexem_t l = lexem_advance(lexems);
     if(lexem_type(l, "integer")) {
       pyobj = pyobj_integer(l);
@@ -466,7 +466,7 @@ pyobj_t parse_pyobj_constant (list_t *lexems){
 }
 
 pyobj_t parse_pyobj_list (list_t *lexems){
-  printf( "Parsing list \n" );
+  // printf( "Parsing list \n" );
 
   if ( next_lexem_is(lexems, "brack::left")) {
     lexem_t l = lexem_advance(lexems);
@@ -491,7 +491,7 @@ pyobj_t parse_pyobj_list (list_t *lexems){
 }
 
 pyobj_t parse_pyobj_tuple (list_t *lexems){
-  printf( "Parsing tuple \n" );
+  // printf( "Parsing tuple \n" );
 
   if ( next_lexem_is(lexems, "paren::left")) {
     lexem_t l = lexem_advance(lexems);
@@ -516,7 +516,7 @@ pyobj_t parse_pyobj_tuple (list_t *lexems){
 }
 
 int parse_pyobj_names (list_t *lexems, pyobj_t *pyobj) {
-  printf( "Parsing names \n" );
+  // printf( "Parsing names \n" );
   
   if ( next_lexem_is(lexems, "dir::names")) {
     lexem_t l = lexem_advance(lexems);
@@ -529,9 +529,9 @@ int parse_pyobj_names (list_t *lexems, pyobj_t *pyobj) {
     pyobj_t pyobj_list = pyobj_new(PYOBJ_TUPLE);
     pyobj_t pyobj_element = NULL;
     while(next_lexem_is(lexems, "string")) {
-      printf(" * Found names ");
-      lexem_print(lexem_peek(lexems));
-      printf("\n");
+      // printf(" * Found names ");
+      // lexem_print(lexem_peek(lexems));
+      // printf("\n");
       l = lexem_advance(lexems);
       pyobj_element = pyobj_string(l);
       pyobj_list = pyobj_list_add(pyobj_list, pyobj_element);
@@ -551,7 +551,7 @@ int parse_pyobj_names (list_t *lexems, pyobj_t *pyobj) {
 }
 
 int parse_pyobj_varnames (list_t *lexems, pyobj_t *pyobj) {
-  printf( "Parsing varnames \n" );
+  // printf( "Parsing varnames \n" );
   
   if ( next_lexem_is(lexems, "dir::varnames")) {
     lexem_t l = lexem_advance(lexems);
@@ -564,9 +564,9 @@ int parse_pyobj_varnames (list_t *lexems, pyobj_t *pyobj) {
     pyobj_t pyobj_list = pyobj_new(PYOBJ_TUPLE);
     pyobj_t pyobj_element = NULL;
     while(next_lexem_is(lexems, "string")) {
-      printf(" * Found varnames ");
-      lexem_print(lexem_peek(lexems));
-      printf("\n");
+      // printf(" * Found varnames ");
+      // lexem_print(lexem_peek(lexems));
+      // printf("\n");
       l = lexem_advance(lexems);
       pyobj_element = pyobj_string(l);
       pyobj_list = pyobj_list_add(pyobj_list, pyobj_element);
@@ -590,7 +590,7 @@ int parse_pyobj_varnames (list_t *lexems, pyobj_t *pyobj) {
 }
 
 int parse_pyobj_freevars (list_t *lexems, pyobj_t *pyobj) {
-  printf( "Parsing freevars \n" );
+  // printf( "Parsing freevars \n" );
   
   if ( next_lexem_is(lexems, "dir::freevars")) {
     lexem_t l = lexem_advance(lexems);
@@ -603,9 +603,9 @@ int parse_pyobj_freevars (list_t *lexems, pyobj_t *pyobj) {
     pyobj_t pyobj_list = pyobj_new(PYOBJ_TUPLE);
     pyobj_t pyobj_element = NULL;
     while(next_lexem_is(lexems, "string")) {
-      printf(" * Found freevars ");
-      lexem_print(lexem_peek(lexems));
-      printf("\n");
+      // printf(" * Found freevars ");
+      // lexem_print(lexem_peek(lexems));
+      // printf("\n");
       l = lexem_advance(lexems);
       pyobj_element = pyobj_string(l);
       pyobj_list = pyobj_list_add(pyobj_list, pyobj_element);
@@ -629,7 +629,7 @@ int parse_pyobj_freevars (list_t *lexems, pyobj_t *pyobj) {
 }
 
 int parse_pyobj_cellvars (list_t *lexems, pyobj_t *pyobj) {
-  printf( "Parsing cellvars \n" );
+  // printf( "Parsing cellvars \n" );
   
   if ( next_lexem_is(lexems, "dir::cellvars")) {
     lexem_t l = lexem_advance(lexems);
@@ -642,9 +642,9 @@ int parse_pyobj_cellvars (list_t *lexems, pyobj_t *pyobj) {
     pyobj_t pyobj_list = pyobj_new(PYOBJ_TUPLE);
     pyobj_t pyobj_element = NULL;
     while(next_lexem_is(lexems, "string")) {
-      printf(" * Found cellvars ");
-      lexem_print(lexem_peek(lexems));
-      printf("\n");
+      // printf(" * Found cellvars ");
+      // lexem_print(lexem_peek(lexems));
+      // printf("\n");
       l = lexem_advance(lexems);
       pyobj_element = pyobj_string(l);
       pyobj_list = pyobj_list_add(pyobj_list, pyobj_element);
@@ -668,7 +668,7 @@ int parse_pyobj_cellvars (list_t *lexems, pyobj_t *pyobj) {
 }
 
 int parse_pyobj_code (list_t *lexems, pyobj_t *pyobj) {
-  printf( "Parsing code \n" );
+  // printf( "Parsing code \n" );
   
   int s = 0;
   queue_t list_lexem = list_new();
@@ -713,7 +713,7 @@ int parse_pyobj_code (list_t *lexems, pyobj_t *pyobj) {
 }
 
 int parse_pyobj_assembly_line (list_t *lexems, queue_t *list_lexem) {
-  printf( "Parsing assembly-line \n" );
+  // printf( "Parsing assembly-line \n" );
 
   // Afin de garantir le bon fonctionnement du parsing du code, on a distingué 2 cas d'erreurs:
   // -1: erreur car il n'y a pas le type attendu dans le lexeme utile en argument du parsing
@@ -749,16 +749,16 @@ int parse_pyobj_assembly_line (list_t *lexems, queue_t *list_lexem) {
 }
 
 int parse_pyobj_label (list_t *lexems, queue_t *list_lexem) {
-  printf ( "Parsing label \n" ) ;
+  // printf ( "Parsing label \n" ) ;
 
   if ( next_lexem_is ( lexems , "symbol" ) ) {
     lexem_t l = lexem_advance( lexems );
     *list_lexem = enqueue(*list_lexem, l);
 
     if ( next_lexem_is ( lexems , "colon" ) ) {
-      printf ( " * Found label " );
-      lexem_print( l );
-      printf("\n");
+      // printf ( " * Found label " );
+      // lexem_print( l );
+      // printf("\n");
       // lexem_delete( l );
       l = lexem_advance( lexems );
       // *list_lexem = enqueue(*list_lexem, l);
@@ -774,7 +774,7 @@ int parse_pyobj_label (list_t *lexems, queue_t *list_lexem) {
 }
 
 int parse_pyobj_source_line_no (list_t *lexems, queue_t *list_lexem) {
-  printf ("Parsing source-line-no \n" ) ;
+  // printf ("Parsing source-line-no \n" ) ;
 
   if ( next_lexem_is ( lexems , "dir::line" ) ) {
     lexem_t l = lexem_advance( lexems );
@@ -782,9 +782,9 @@ int parse_pyobj_source_line_no (list_t *lexems, queue_t *list_lexem) {
     // lexem_delete( l );
 
     if ( next_lexem_is ( lexems , "integer::dec" ) ) {
-      printf ( " * Found source-line-no " );
-      lexem_print ( lexem_peek ( lexems ) );
-      printf("\n");
+      // printf ( " * Found source-line-no " );
+      // lexem_print ( lexem_peek ( lexems ) );
+      // printf("\n");
       l = lexem_advance( lexems );
       *list_lexem = enqueue(*list_lexem, l);
       // lexem_delete( l );
@@ -798,10 +798,10 @@ int parse_pyobj_source_line_no (list_t *lexems, queue_t *list_lexem) {
 }
 
 int parse_pyobj_insn (list_t *lexems, queue_t *list_lexem) {
-  printf ( "Parsing insn \n" );
+  // printf ( "Parsing insn \n" );
 
   if( next_lexem_is( lexems , "insn::0" ) ) {
-    printf( " * Found insn::0 \n" );
+    // printf( " * Found insn::0 \n" );
     lexem_t l = lexem_advance( lexems );
     *list_lexem = enqueue(*list_lexem, l);
     // lexem_delete( l );
@@ -813,9 +813,9 @@ int parse_pyobj_insn (list_t *lexems, queue_t *list_lexem) {
     *list_lexem = enqueue(*list_lexem, l);
     // lexem_delete( l );
     if ( next_lexem_is( lexems , "integer::dec" ) || next_lexem_is ( lexems , "symbol" ) ) {
-      printf(" * Found insn::1 ");
-      lexem_print( lexem_peek( lexems ) );
-      printf("\n");
+      // printf(" * Found insn::1 ");
+      // lexem_print( lexem_peek( lexems ) );
+      // printf("\n");
       l = lexem_advance( lexems );
       *list_lexem = enqueue(*list_lexem, l);
       // lexem_delete( l );
@@ -829,11 +829,11 @@ int parse_pyobj_insn (list_t *lexems, queue_t *list_lexem) {
 }
 
 int parse_pyobj_eol (list_t *lexems, queue_t *list_lexem) {
-	printf( "Parsing eol\n" );
+	// printf( "Parsing eol\n" );
 
   if(next_lexem_is( lexems, "newline" )) {
-    printf( " * Found eol " );
-    lexem_print( lexem_peek( lexems ) );
+    // printf( " * Found eol " );
+    // lexem_print( lexem_peek( lexems ) );
     lexem_t l = lexem_advance( lexems );
     if(NULL != list_lexem) *list_lexem = enqueue(*list_lexem, l);
     else lexem_delete( l );
