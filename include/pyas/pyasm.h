@@ -43,9 +43,7 @@ int pyobj_write_number( FILE *fp, pyobj_t obj);
 
 int pyobj_write_string( FILE *fp, pyobj_t obj );
 
-int pyobj_write_list( FILE *fp, pyobj_t list );
-
-int pyobj_write_tuple( FILE *fp, pyobj_t tuple );
+int pyobj_write_list_tuple( FILE *fp, pyobj_t list );
 
 int pyobj_write_code( FILE *fp, pyobj_t code );
 

@@ -51,7 +51,7 @@ void pyobj_free(pyobj_t obj) {
 
         case PYOBJ_STRING:
         case PYOBJ_UNICODE:
-        case PTOBJ_INTERNED:
+        case PYOBJ_INTERNED:
             if (obj->py.string.buffer != NULL) {
                 free(obj->py.string.buffer);
             }
@@ -153,7 +153,7 @@ pyobj_t pyobj_list(pyobj_t obj){
 
 // Ajouter un élément dans une liste pyobj
 pyobj_t pyobj_list_add(pyobj_t pyobj_list, pyobj_t pyobj_new) {
-    if(pyobj_list->type != PYOBJ_LIST) {
+    if(pyobj_list->type != PYOBJ_LIST && pyobj_list->type != PYOBJ_TUPLE) {
         fprintf(stderr, "[%s] : pyobj_list type is not PYOBJ_LIST\n", __FUNCTION__);
         exit(1);
     }
@@ -252,7 +252,7 @@ const char* getPyobjType(pyobj_type type) {
     case PYOBJ_ELLIPSIS : return "PYOBJ_ELLIPSIS";
     case PYOBJ_LONG : return "PYOBJ_LONG";
     case PYOBJ_UNICODE : return "PYOBJ_UNICODE";
-    case PTOBJ_INTERNED : return "PTOBJ_INTERNED";
+    case PYOBJ_INTERNED : return "PTOBJ_INTERNED";
     case PYOBJ_UNKNOWN : return "PYOBJ_UNKNOWN";
     case PYOBJ_FROZENSET : return "PYOBJ_FROZENSET";
     case PYOBJ_CODE : return "PYOBJ_CODE";
@@ -299,7 +299,11 @@ void print_pys_file (pyobj_t file_pys) {
             case PYOBJ_BINARY_COMPLEX :
                 break;
             case PYOBJ_STRING :
-                printf(": \"%s\" (%d characters)\n",file_pys->py.string.buffer,file_pys->py.string.length);
+                printf(": ");
+                while( i < file_pys->py.string.length){
+                    printf("%c",file_pys->py.string.buffer[i]);
+                    i++;
+                }
                 break;
             case PYOBJ_STRINGREF :
                 printf("\n");
@@ -349,7 +353,7 @@ void print_pys_file (pyobj_t file_pys) {
             case PYOBJ_UNICODE :
                 printf("\n");
                 break;
-            case PTOBJ_INTERNED :
+            case PYOBJ_INTERNED :
                 printf("\n");
                 break;
             case PYOBJ_UNKNOWN :
@@ -361,6 +365,9 @@ void print_pys_file (pyobj_t file_pys) {
                 break;
             case PYOBJ_CODE :
                 print_code(file_pys->py.codeblock);
+                break;
+            default :
+                printf("\n");
                 break;
     }
     return;

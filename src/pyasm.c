@@ -55,26 +55,26 @@ int pyasm_generate_bytecode ( pyobj_t code, list_t list_lexem ) {
             char *regexp_type = lexem_get_type( lexem );
             char *opcode = regexp_type + strlen(regexp_type) - 2;       // récupère les 2 derniers caractères
             octet = (int)strtol( opcode, NULL, 16 );
-            snprintf(&buffer[offset], 4, "%02x ", octet);
-            offset += 3;
+            snprintf(&buffer[offset], 2, "%c", octet);
+            offset += 1;
         }
         if( lexem_type( lexem, "insn::1" ) ) {  // stocker le paramètre en position 2 et 3 (codé sur 16 bits little endian)
             list_lexem = list_next( list_lexem );
             lexem = list_first( list_lexem );
             char* param = lexem_get_regexp( lexem );
             octet = (int)strtol( param, NULL, 0 );
-            unsigned char byte1 = (octet & 0xFF);
-            unsigned char byte2 = (octet & 0xFF00) >> 8;
-            snprintf(&buffer[offset], 7, "%02x %02x ", byte1, byte2);
-            offset += 6;
+            char byte1 = (octet & 0xFF);
+            char byte2 = (octet & 0xFF00) >> 8;
+            snprintf(&buffer[offset], 3, "%c%c", byte1, byte2);
+            offset += 2;
         } 
         list_lexem = list_next( list_lexem );
     }
     sprintf(&buffer[offset], "%c", '\0');
     pyobj_t pyobj_bytecode = pyobj_new(PYOBJ_STRING);
-    pyobj_bytecode->py.string.length = strlen(buffer);
+    pyobj_bytecode->py.string.length = offset;
     pyobj_bytecode->py.string.buffer = calloc(pyobj_bytecode->py.string.length + 1, sizeof(char));
-    strcpy(pyobj_bytecode->py.string.buffer, buffer);
+    pyobj_bytecode->py.string.buffer = (char*)memcpy(pyobj_bytecode->py.string.buffer, buffer, pyobj_bytecode->py.string.length);   
     code->py.codeblock->binary.content.bytecode = pyobj_bytecode;
     return 0;
 }
@@ -150,7 +150,7 @@ int pyobj_write ( FILE *fp, pyobj_t obj ) {
         case PYOBJ_STRING:
         case PYOBJ_ASCII:
         case PYOBJ_UNICODE:
-        case PTOBJ_INTERNED:
+        case PYOBJ_INTERNED:
         case PYOBJ_SHORT_ASCII:
         case PYOBJ_SHORT_ASCII_INTERNED:
         case PYOBJ_STRINGREF:
@@ -238,7 +238,6 @@ int pyobj_write_number( FILE *fp, pyobj_t obj ) {
         default:
             return -1; // Type de nombre non prise en charge
             break;
-        
     }
 
     return 0; // Sérialisation réussie
@@ -249,7 +248,7 @@ int pyobj_write_string( FILE *fp, pyobj_t obj ) {
         return -1;
     }
     // Écrire le type de l'objet
-    if(write_byte(fp,obj->type)==1){
+    if(write_byte(fp,obj->type)==-1){
         return -1; //Echec de'ecriture du type
     }
     switch(obj->type) {
@@ -257,15 +256,18 @@ int pyobj_write_string( FILE *fp, pyobj_t obj ) {
         case PYOBJ_STRING:
         case PYOBJ_ASCII:
         case PYOBJ_UNICODE:
-        case PTOBJ_INTERNED:
+        case PYOBJ_INTERNED:
         // Écrire la longueur de la chaîne sur 4 octets
-            if (write_byte(fp,obj->py.string.length)==1){
+            int32_t length = (int32_t)obj->py.string.length;
+            if ( write_int32(fp,length) ){
                 return -1;
             }
             // Écrire le contenu de la chaîne
-            if (fwrite(obj->py.string.buffer,sizeof(char),obj->py.string.length,fp) != (size_t)obj->py.string.length){
+            if ( !fwrite( obj->py.string.buffer, sizeof(char), length, fp) ) {
+                printf("Erreur : Impossible d'écrire la chaîne de caractères.\n");
                 return -1;
             }
+            break;
 
         // Chaînes courtes (SHORT_ASCII, SHORT_ASCII_INTERNED)
         case PYOBJ_SHORT_ASCII:
@@ -284,13 +286,16 @@ int pyobj_write_string( FILE *fp, pyobj_t obj ) {
             if (fwrite(obj->py.string.buffer,sizeof(char),obj->py.string.length,fp) != (size_t)obj->py.string.length){
                 return -1;
             }
-        //Référence à une chaîne internée
+            break;
 
+        //Référence à une chaîne internée
         case PYOBJ_STRINGREF:
         // L'indice de la chaîne internée (écrit sur 4 octets)
             if(write_int32(fp, obj->py.number.integer) == -1) {
-                    return -1;
-                }
+                return -1;
+            }
+            break;
+
         default:
             fprintf(stderr, "Erreur : Type de chaîne non pris en charge (%c).\n", obj->type);
             return -1; // Type de nombre non prise en charge
@@ -312,13 +317,13 @@ int pyobj_write_list_tuple( FILE *fp, pyobj_t list ) {
     byte[1] = (len >> 8) & 0xFF;
     byte[2] = (len >> 16) & 0xFF;
     byte[3] = (len >> 24) & 0xFF;
-    if( fwrite(byte, sizeof(unsigned char), 4, fp) == -1 ) { // Écriture de la taille de la liste
+    if( !fwrite(byte, sizeof(unsigned char), 4, fp) ) { // Écriture de la taille de la liste
         return -1;
     }
     if( len == 0 ) {
         return 0;
     }
-    if( write_byte( fp, PTOBJ_INTERNED ) == -1 ) { // Écriture du type de l'élément
+    if( write_byte( fp, PYOBJ_INTERNED ) == -1 ) { // Écriture du type de l'élément
         return -1;
     }
     for( int i = 0; i < len; i++ ) {
@@ -350,7 +355,7 @@ int pyobj_write_code( FILE *fp, pyobj_t code ) {
     byte[5] = (timestamp32 >> 8) & 0xFF;
     byte[6] = (timestamp32 >> 16) & 0xFF;
     byte[7] = (timestamp32 >> 24) & 0xFF;
-    if( fwrite(byte, sizeof(unsigned char), 8, fp) == -1 ) {
+    if( !fwrite(byte, sizeof(unsigned char), 8, fp) ) {
         return -1;
     }
 
@@ -367,17 +372,17 @@ int pyobj_write_code( FILE *fp, pyobj_t code ) {
 
     // corps de l'objet Python : bytedcode (STRING), constants (TUPLE), names (TUPLE), varnames (TUPLE), freevars (TUPLE), cellvars (TUPLE)
     if ( pyobj_write_string( fp, code->py.codeblock->binary.content.bytecode ) == -1 ) return -1;
-    if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.consts ) == -1 ) return -1;
-    if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.names ) == -1 ) return -1;
-    if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.varnames ) == -1 ) return -1;
-    if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.freevars ) == -1 ) return -1;
-    if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.cellvars ) == -1 ) return -1;
+    // if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.consts ) == -1 ) return -1;
+    // if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.names ) == -1 ) return -1;
+    // if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.varnames ) == -1 ) return -1;
+    // if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.freevars ) == -1 ) return -1;
+    // if ( pyobj_write_list_tuple( fp, code->py.codeblock->binary.content.cellvars ) == -1 ) return -1;
 
-    // fin de l'objet de code Python : filename (STRING), name (STRING), firstlineno (4o), lnotab (STRING)
-    if ( pyobj_write_string( fp, code->py.codeblock->binary.trailer.filename ) == -1 ) return -1;
-    if ( pyobj_write_string( fp, code->py.codeblock->binary.trailer.name ) == -1 ) return -1;
-    if ( write_int32( fp, code->py.codeblock->binary.trailer.firstlineno ) == -1 ) return -1;
-    if ( pyobj_write_string( fp, code->py.codeblock->binary.trailer.lnotab ) == -1 ) return -1;
+    // // fin de l'objet de code Python : filename (STRING), name (STRING), firstlineno (4o), lnotab (STRING)
+    // if ( pyobj_write_string( fp, code->py.codeblock->binary.trailer.filename ) == -1 ) return -1;
+    // if ( pyobj_write_string( fp, code->py.codeblock->binary.trailer.name ) == -1 ) return -1;
+    // if ( write_int32( fp, code->py.codeblock->binary.trailer.firstlineno ) == -1 ) return -1;
+    // if ( pyobj_write_string( fp, code->py.codeblock->binary.trailer.lnotab ) == -1 ) return -1;
     
     return 0;
 }

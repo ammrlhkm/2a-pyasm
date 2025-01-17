@@ -384,7 +384,7 @@ int parse_pyobj_interned_strings (list_t *lexems, pyobj_t *pyobj) {
       return -1;
     }
     
-    pyobj_t pyobj_list = pyobj_new(PYOBJ_LIST);
+    pyobj_t pyobj_list = pyobj_new(PYOBJ_TUPLE);
     pyobj_t pyobj_element = NULL;
     while (next_lexem_is(lexems,"string")){
       printf(" * Found interned-strings ");
@@ -419,7 +419,7 @@ int parse_pyobj_constants (list_t *lexems, pyobj_t *pyobj){
       return -1;
     }
 
-    pyobj_t pyobj_list = pyobj_new(PYOBJ_LIST);
+    pyobj_t pyobj_list = pyobj_new(PYOBJ_TUPLE);
     pyobj_t pyobj_element = NULL;
     while(NULL != (pyobj_element = parse_pyobj_constant(lexems))) {
       pyobj_list = pyobj_list_add(pyobj_list, pyobj_element);
@@ -471,7 +471,7 @@ pyobj_t parse_pyobj_list (list_t *lexems){
     lexem_t l = lexem_advance(lexems);
     lexem_delete(l);
 
-    pyobj_t pyobj_list = pyobj_new(PYOBJ_LIST);
+    pyobj_t pyobj_list = pyobj_new(PYOBJ_TUPLE);
     pyobj_t pyobj_element = NULL;
     while(NULL != (pyobj_element = parse_pyobj_constant(lexems))) {
       pyobj_list = pyobj_list_add(pyobj_list, pyobj_element);
@@ -496,7 +496,7 @@ pyobj_t parse_pyobj_tuple (list_t *lexems){
     lexem_t l = lexem_advance(lexems);
     lexem_delete(l);
 
-    pyobj_t pyobj_list = pyobj_new(PYOBJ_LIST);
+    pyobj_t pyobj_list = pyobj_new(PYOBJ_TUPLE);
     pyobj_t pyobj_element = NULL;
     while(NULL != (pyobj_element = parse_pyobj_constant(lexems))) {
       pyobj_list = pyobj_list_add(pyobj_list, pyobj_element);
@@ -525,7 +525,7 @@ int parse_pyobj_names (list_t *lexems, pyobj_t *pyobj) {
       return -1;
     }
 
-    pyobj_t pyobj_list = pyobj_new(PYOBJ_LIST);
+    pyobj_t pyobj_list = pyobj_new(PYOBJ_TUPLE);
     pyobj_t pyobj_element = NULL;
     while(next_lexem_is(lexems, "string")) {
       printf(" * Found names ");
@@ -560,7 +560,7 @@ int parse_pyobj_varnames (list_t *lexems, pyobj_t *pyobj) {
       return -1;
     }
 
-    pyobj_t pyobj_list = pyobj_new(PYOBJ_LIST);
+    pyobj_t pyobj_list = pyobj_new(PYOBJ_TUPLE);
     pyobj_t pyobj_element = NULL;
     while(next_lexem_is(lexems, "string")) {
       printf(" * Found varnames ");
@@ -595,7 +595,7 @@ int parse_pyobj_freevars (list_t *lexems, pyobj_t *pyobj) {
       return -1;
     }
 
-    pyobj_t pyobj_list = pyobj_new(PYOBJ_LIST);
+    pyobj_t pyobj_list = pyobj_new(PYOBJ_TUPLE);
     pyobj_t pyobj_element = NULL;
     while(next_lexem_is(lexems, "string")) {
       printf(" * Found freevars ");
@@ -630,7 +630,7 @@ int parse_pyobj_cellvars (list_t *lexems, pyobj_t *pyobj) {
       return -1;
     }
 
-    pyobj_t pyobj_list = pyobj_new(PYOBJ_LIST);
+    pyobj_t pyobj_list = pyobj_new(PYOBJ_TUPLE);
     pyobj_t pyobj_element = NULL;
     while(next_lexem_is(lexems, "string")) {
       printf(" * Found cellvars ");
