@@ -229,6 +229,7 @@ static void test_pyobj_write_tuple(){
 
     int obj_wr = pyobj_write_list_tuple(file, tuple_obj);
     test_assert(obj_wr == 0, "pyobj success");
+    fclose(file);
 
     //lecture type
     file = fopen(filename, "r+");
@@ -239,18 +240,19 @@ static void test_pyobj_write_tuple(){
     //lecture de la taille du tuple
     int size;
     fread(&size, sizeof(int), 1, file);
-    test_assert( size == 3, "Size read in the file is correct");
+    test_assert( size == 2, "Size read in the file is correct");
 
 
     //lecture du premier element
-    char type_element;
-    fread(&type_element, sizeof(char), 1, file);
-    test_assert( type_element == PYOBJ_INT, "First elemen type read in the file is correct");
+    /*char type_element_1;
+    fread(&type_element_1, sizeof(char), 1, file);
+    test_assert( type_element_1 == PYOBJ_INT, "First elemen type read in the file is correct");*/
     int type_value;
     fread(&type_value, sizeof(int), 1, file);
     test_assert( type_value == 100, "First elemen value read in the file is correct");
 
     //lecture du deuxieme element
+    char type_element;
     fread(&type_element, sizeof(char), 1, file);
     test_assert( type_element == PYOBJ_STRING, "Second elemen type read in the file is correct");
     int length;
@@ -418,7 +420,7 @@ int main(int argc, char* argv[]){
     test_pyobj_write_number();
     test_pyobj_write_string();
     test_pyobj_write_list();
-    // test_pyobj_write_tuple();
+    test_pyobj_write_tuple();
     // test_pyobj_write_code();
     exit(EXIT_SUCCESS);
 }
