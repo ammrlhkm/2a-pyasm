@@ -156,7 +156,18 @@ int pyobj_write ( FILE *fp, pyobj_t obj ) {
         case PYOBJ_STRINGREF:
             return pyobj_write_string(fp,obj);
             break;
+
+
+        case PYOBJ_LIST:
+        case PYOBJ_TUPLE:
+            return pyobj_write_list_tuple(fp,obj);
+            break;
+
+        case PYOBJ_CODE:
+            return pyobj_write_code(fp,obj);
+            break;
         default:
+            fprintf(stderr, "Erreur : Type d'objet inconnu (%c)\n", obj->type);
             return -1; // Type de nombre non prise en charge
             break;
         
