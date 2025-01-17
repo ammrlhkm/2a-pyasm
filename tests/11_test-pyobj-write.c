@@ -276,7 +276,6 @@ static void test_pyobj_write_tuple(){
     test_assert(tuple_obj == NULL, "tuple_obj free after test");
 }
 
-int pyobj_write_code( FILE *fp, pyobj_t code );
 
 static void test_pyobj_write_code(){
     test_suite("Test for writing a code obj to a binary file");
@@ -330,9 +329,11 @@ static void test_pyobj_write_code(){
     int length;
     fread(&length, sizeof(int), 1, file);
     test_assert(length == 15, "length is correct");
-    char *buffer;
-    fread(buffer, sizeof(char*), 1, file);
-    test_assert(buffer == 0x6400005a0000650000474864010053, "value string is correct");
+    char buffer[1024]={0};
+    fread(buffer, sizeof(char), 1, file);
+    printf("value string is correct");
+    assert(strcmp(buffer, "0x6400005a0000650000474864010053") == 0);
+    
 
     //verif tuple
     fread(&type, sizeof(pyobj_type), 1, file); 
@@ -342,12 +343,10 @@ static void test_pyobj_write_code(){
     test_assert(size_csts == 0x02000000, "size is correct");
     fread(&type, sizeof(pyobj_type), 1, file); 
     test_assert(type == PYOBJ_INTERNED, "type is correct");
-    int length;
     fread(&length, sizeof(int), 1, file);
     test_assert(length == 0x04000000, "length is correct");
-    char *buffer;
-    fread(buffer, sizeof(char*), 1, file);
-    test_assert(buffer == 0x32303231, "value string is correct");
+    fread(buffer, sizeof(char), 1, file);
+    test_assert(strcmp(buffer, "32303231") == 0, "value string is correct");
     fread(&type, sizeof(pyobj_type), 1, file); 
     test_assert(type == PYOBJ_NONE, "type is correct");
 
@@ -359,12 +358,10 @@ static void test_pyobj_write_code(){
     test_assert(size_names == 0x01000000, "size is correct");
     fread(&type, sizeof(pyobj_type), 1, file); 
     test_assert(type == PYOBJ_INTERNED, "type is correct");
-    int length;
     fread(&length, sizeof(int), 1, file);
     test_assert(length == 0x01000000, "length is correct");
-    char *buffer;
-    fread(buffer, sizeof(char*), 1, file);
-    test_assert(buffer == 'c', "value string is correct");
+    fread(buffer, sizeof(char), 1, file);
+    test_assert(strcmp(buffer,"c") == 0, "value string is correct");
     
     //verif tuple 3
     fread(&type, sizeof(pyobj_type), 1, file); 
@@ -390,12 +387,10 @@ static void test_pyobj_write_code(){
     //verif string
     fread(&type, sizeof(pyobj_type), 1, file); 
     test_assert(type == PYOBJ_STRING, "type is correct");
-    int length;
     fread(&length, sizeof(int), 1, file);
     test_assert(length == 34, "length is correct");
-    char *buffer;
-    fread(buffer, sizeof(char*), 1, file);
-    //test_assert(buffer == 0x746573742d646174612f707961736d5f756e69745f746573742f62617369632e7079, "value string is correct");
+    fread(buffer, sizeof(char), 1, file);
+    test_assert(strcmp(buffer, "746573742d646174612f707961736d5f756e69745f746573742f62617369632e7079") == 0, "value string is correct");
 
     //verif interned
     fread(&type, sizeof(pyobj_type), 1, file); 
@@ -403,18 +398,17 @@ static void test_pyobj_write_code(){
     int length_name;
     fread(&length_name, sizeof(int), 1, file);
     test_assert(length_name == 0x08000000, "length is correct");
-    char *buffer;
-    fread(buffer, sizeof(char*), 1, file);
-    test_assert(buffer == 0x3c6d6f64756c653e, "value string is correct");
+    fread(buffer, sizeof(char), 1, file);
+    test_assert(strcmp(buffer,"3c6d6f64756c653e") == 0, "value string is correct");
     //verif 
     uint32_t firstlineno;
     fread(&firstlineno, sizeof(pyobj_t), 1, file); 
     test_assert(firstlineno == 0x01000000, "firstlineno is correct");
     fread(&type, sizeof(pyobj_type), 1, file); 
     test_assert(type == PYOBJ_STRING, "type is correct");
-    pyobj_t lnotab;
+    char lnotab;
     fread(&lnotab, sizeof(pyobj_t), 1, file); 
-    test_assert(lnotab == 0x020000000601, "lnotab is correct");
+    test_assert(strcmp(&lnotab, "020000000601") == 0, "lnotab is correct");
 
     //liberation memoire
     fclose(file);
@@ -432,5 +426,6 @@ int main(int argc, char* argv[]){
     test_pyobj_write_string();
     test_pyobj_write_list();
     test_pyobj_write_tuple();
+    test_pyobj_write_code();
     exit(EXIT_SUCCESS);
 }
