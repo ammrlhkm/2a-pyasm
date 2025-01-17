@@ -14,21 +14,21 @@
 
 int main ( int argc, char *argv[] ) { 
 
-    if ( argc < 2 ) {
-        fprintf( stderr, "Usage :\n\t%s source_file.pys\n", argv[ 0 ] );
+    if ( argc < 3 ) {
+        fprintf( stderr, "Usage :\n\t%s lex_defs.txt source_file.pys\n", argv[ 0 ] );
         exit( EXIT_FAILURE );
     }
 
-    list_t lexems = lex( "config/lex_defs.txt", argv[ 1 ] );
+    list_t lexems = lex( argv[ 1 ] , argv[ 2 ] );
 
     if ( lexems == NULL ) {
-        fprintf( stderr, "%s: corrupted lexems in %s file,\n", argv[ 0 ], argv[ 1 ] );
+        fprintf( stderr, "%s: corrupted lexems in %s file,\n", argv[ 0 ], argv[ 2 ] );
         exit( EXIT_FAILURE );
     }
 
     pyobj_t pyobj = parse ( &lexems );
     if ( pyobj == NULL ) {
-        fprintf( stderr, "%s: corrupted pyobj in %s file,\n", argv[ 0 ], argv[ 1 ] );
+        fprintf( stderr, "%s: corrupted pyobj in %s file,\n", argv[ 0 ], argv[ 2 ] );
         list_delete( lexems, lexem_delete );
         exit( EXIT_FAILURE );
     }
