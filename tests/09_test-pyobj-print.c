@@ -38,7 +38,7 @@ static void test_pyobj_new(){
         PYOBJ_ELLIPSIS,
         PYOBJ_LONG,
         PYOBJ_UNICODE,
-        PTOBJ_INTERNED,
+        PYOBJ_INTERNED,
         PYOBJ_UNKNOWN,
         PYOBJ_FROZENSET,
     };
