@@ -23,6 +23,7 @@ static void test_lnotab_pyasm() {
     test_oracle_start(stdout);
     printf("%s",code->py.codeblock->binary.trailer.lnotab->py.string.buffer);
     test_oracle_check("Le lnotab est bien celui attendu","16");
+    // lnotab (hors déclaration du string "73" et de sa taille "02 00 00 00") du code bianire du basics.pyc
 
     pyobj_free(code);
     list_delete(l1,lexem_delete);
@@ -35,15 +36,16 @@ static void test_bytecode_pyasm() {
     pyobj_t pyobj_lexem = code->py.codeblock->binary.content.bytecode;
     list_t list_lexem = pyobj_lexem->py.lexem;
 
-    test_assert(!pyasm_generate_lnotab( code , list_lexem ),
+    test_assert(!pyasm_generate_bytecode( code , list_lexem ),
                 "La génération de bytecode s'est bien passée");
     pyobj_free(pyobj_lexem);
 
     test_oracle_start(stdout);
     for(int i = 0; i < code->py.codeblock->binary.content.bytecode->py.string.length; i++) {
-        printf("%c",code->py.codeblock->binary.content.bytecode->py.string.buffer[i]);
+        printf("%02X",code->py.codeblock->binary.content.bytecode->py.string.buffer[i]);
     }
-    test_oracle_check("Le bytecode est bien celui attendu","");
+    test_oracle_check("Le bytecode est bien celui attendu","6400005A0000650000474864010053");
+    // Bytecode de la partie "text" du fichier binaire basics issu du transparent 5 de la séance 4 de tutorat (hors CODE)
 
     pyobj_free(code);
     list_delete(l1,lexem_delete);
@@ -61,6 +63,17 @@ static void test_pyasm() {
     list_t l1=lex("config/lex_defs.txt","test-data/pyasm_unit_test/basic.pys");
     pyobj_t code = parse(&l1);
     test_assert(!pyasm(code),"Le désassemblage s'est bien passé");
+
+    test_oracle_start(stdout);
+    printf("%s",code->py.codeblock->binary.trailer.lnotab->py.string.buffer);
+    test_oracle_check("Le lnotab fourni par pyasm est bien celui du basic.pyc","16");
+
+    test_oracle_start(stdout);
+    for(int i = 0; i < code->py.codeblock->binary.content.bytecode->py.string.length; i++) {
+        printf("%02X",code->py.codeblock->binary.content.bytecode->py.string.buffer[i]);
+    }
+    test_oracle_check("Le bytecode fourni par pyasm est bien celui du basi.pyc","6400005A0000650000474864010053");
+
     pyobj_free(code);
     list_delete(l1,lexem_delete);
 }
