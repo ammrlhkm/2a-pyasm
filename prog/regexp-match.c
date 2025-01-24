@@ -30,10 +30,10 @@ int main ( int argc, char *argv[] ) {
   is_match = re_match( regexp, argv[ 2 ], &end, list_length( regexp ) );
 
   if ( is_match ) {
-    printf( "The start of '%s' is in %s, %s: '%s'.\n", argv[2], argv[ 1 ], *end ? "next" : "END", end );
+    printf( "The start of '%s' is %s, %s: '%s'.\n", argv[2], argv[ 1 ], *end ? "next" : "END", end );
   }
   else {
-    printf( "The start of '%s' is *NOT* in %s.\n", argv[2], argv[ 1 ] );
+    printf( "The start of '%s' is *NOT* %s.\n", argv[2], argv[ 1 ] );
   }
 
 

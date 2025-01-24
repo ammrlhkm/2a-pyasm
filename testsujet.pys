@@ -1,0 +1,51 @@
+
+
+# Start pyc-objdump output
+
+.set version_pyvm	 62211
+.set flags		 0x00000040
+.set filename		 "03_test_pyas/01_basic_OK/05_test_sujet/script.py"
+.set name		 "<module>"
+.set stack_size		 2
+.set arg_count		 0
+
+.interned
+	"a"
+	"b"
+	"<module>"
+
+.consts
+	2
+	4
+	None
+
+.names
+	"a"
+	"b"
+
+.text
+.line 1
+	LOAD_CONST            0	# 2
+	STORE_NAME            0	# "a"
+.line 2
+	LOAD_CONST            1	# 4
+	STORE_NAME            1	# "b"
+.line 3
+	LOAD_NAME             0	# "a"
+	LOAD_NAME             1	# "b"
+	COMPARE_OP            0	# "<"
+	POP_JUMP_IF_FALSE     32
+.line 4
+	LOAD_NAME             0	# "a"
+	PRINT_ITEM            
+	PRINT_NEWLINE         
+	JUMP_FORWARD          5
+.line 6
+	LOAD_NAME             1	# "b"
+	PRINT_ITEM            
+	PRINT_NEWLINE         
+	LOAD_CONST            2	# None
+	RETURN_VALUE          
+
+# Disassembled Sat Nov  6 15:09:35 2021
+

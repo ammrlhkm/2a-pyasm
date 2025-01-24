@@ -1,0 +1,28 @@
+
+
+# Start pyc-objdump output
+
+.set version_pyvm	 62211
+.set flags		 0x00000040
+.set filename		 "03_test_pyas/01_basic_OK/03_print/script.py"
+.set name		 "<module>"
+.set stack_size		 1
+.set arg_count		 0
+
+.interned
+	"<module>"
+
+.consts
+	"this is a string"
+	None
+
+.text
+.line 3
+	LOAD_CONST            0	# "this is a string"
+	PRINT_ITEM            
+	PRINT_NEWLINE         
+	LOAD_CONST            1	# None
+	RETURN_VALUE          
+
+# Disassembled Sat Nov  6 15:09:35 2021
+

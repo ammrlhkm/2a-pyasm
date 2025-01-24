@@ -19,15 +19,14 @@ int main ( int argc, char *argv[] ) {
     exit( EXIT_FAILURE );
   }
 
-   list_t regexp = re_read(argv[1]);
-    if (regexp == NULL) {
-      printf("Invalid regexp: Missing closing bracke '%s'.\n", argv[1]);
-      exit( EXIT_FAILURE );
-    }
-    re_print(regexp);
-    printf("\n");
+  list_t regexp = re_read(argv[1]);
+  if (regexp == NULL) {
+    printf("Invalid regexp: Missing closing bracke '%s'.\n", argv[1]);
+    exit( EXIT_FAILURE );
+  }
+  re_print(regexp);
 
-    list_delete(regexp,chargroup_delete_cb);
+  list_delete(regexp,chargroup_delete_cb);
 
   exit( EXIT_SUCCESS );
 }
