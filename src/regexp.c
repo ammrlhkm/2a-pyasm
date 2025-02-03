@@ -152,6 +152,10 @@ chargroup_t re_read_charset (char* regexp_str, char** end, chargroup_t cg) {
     case '^':                                               // Cas négation : on ajoute tous les caractères sauf celui suivant
       regexp_str++;
       chargroup_set_operator_chapeau(cg);
+      if(chargroup_has_brackets(cg) || *regexp_str == '.'){
+        *end = regexp_str;      // ex. ^.,[^(...)] -> erreur
+        return NULL;  
+      }
       cg = re_read_charset(regexp_str, &regexp_str, cg);
       if(cg == NULL) {          // Cas erreur : (regexp invalide)
         *end = regexp_str;      // ex. ^, ^*, ^+ -> erreur
