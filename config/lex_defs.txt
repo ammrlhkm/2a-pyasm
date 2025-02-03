@@ -10,8 +10,8 @@ semicolon            ;
 
 # Numbers
 # Match floats by longest regexp first !
-number::float      [0-9]+\.?[0-9]*[eE][\-\+]?[0-9]+
-number::float      [0-9]+\.[0-9]*
+number::float      [\+\-]?[0-9]+\.?[0-9]*[eE][\-\+]?[0-9]+
+number::float      [\+\-]?[0-9]+\.[0-9]*
 
 integer::hex       0x[a-fA-F0-9]+
 integer::dec       [\+\-]?[0-9]+
