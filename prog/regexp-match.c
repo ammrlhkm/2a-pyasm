@@ -23,7 +23,7 @@ int main ( int argc, char *argv[] ) {
 
   list_t regexp = re_read( argv[ 1 ] );
   if (regexp == NULL) {
-    printf("Invalid regexp : invalid regexp operator '%s'.\n", argv[1]);
+    printf("Invalid regexp : '%s'.\n", argv[1]);
     exit( EXIT_FAILURE );
   }
 

@@ -21,7 +21,7 @@ int main ( int argc, char *argv[] ) {
 
   list_t regexp = re_read(argv[1]);
   if (regexp == NULL) {
-    printf("Invalid regexp: Missing closing bracke '%s'.\n", argv[1]);
+    printf("Invalid regexp: '%s'.\n", argv[1]);
     exit( EXIT_FAILURE );
   }
   re_print(regexp);

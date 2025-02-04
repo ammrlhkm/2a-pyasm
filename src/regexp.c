@@ -122,6 +122,7 @@ chargroup_t re_read_charset (char* regexp_str, char** end, chargroup_t cg) {
     case '\0':
       *end = regexp_str;
       chargroup_delete(cg);
+      
       return NULL;
     case '\\':                                              // Cas d'échappement : on ajoute le caractère suivant
       if(regexp_str[1] == 'n') {                        // Cas exception : retour à la ligne
@@ -152,10 +153,6 @@ chargroup_t re_read_charset (char* regexp_str, char** end, chargroup_t cg) {
     case '^':                                               // Cas négation : on ajoute tous les caractères sauf celui suivant
       regexp_str++;
       chargroup_set_operator_chapeau(cg);
-      if(chargroup_has_brackets(cg) || *regexp_str == '.'){
-        *end = regexp_str;      // ex. ^.,[^(...)] -> erreur
-        return NULL;  
-      }
       cg = re_read_charset(regexp_str, &regexp_str, cg);
       if(cg == NULL) {          // Cas erreur : (regexp invalide)
         *end = regexp_str;      // ex. ^, ^*, ^+ -> erreur

@@ -40,12 +40,12 @@ int main ( int argc, char *argv[] ) {
     test_assert(!lex("config/lex_defs.txt","test-data/lex-unit-test/sample_code_assembly_error.pys"),"Incorrect character detected");
     test_oracle_start(stderr);
     l=lex("config/lex_defs.txt","test-data/lex-unit-test/sample_code_assembly_error.pys");
-    test_oracle_check("Invalid ASCII character with the place of the error","Error: -61 is not a correct ASCII code (Ln 20,Col 12)\n");
+    test_oracle_check("Invalid ASCII character with the place of the error","[ ERROR ] Invalid lexem on line 20, - column 12,: -61 ");
 
     test_assert(!lex("config/lex_defs.txt","test-data/lex-unit-test/sample_code_assembly_error2.pys"),"Incorrect lexem detected");
     test_oracle_start(stderr);
     l=lex("config/lex_defs.txt","test-data/lex-unit-test/sample_code_assembly_error2.pys");
-    test_oracle_check("Invalid lexem with the place of the error","Error: invalid lexem at (Ln 53,Col 25)");
+    test_oracle_check("Invalid lexem with the place of the error","[ ERROR ] Invalid lexem on line 53, - column 25 ");
 
     exit(EXIT_SUCCESS);
 }

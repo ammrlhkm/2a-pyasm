@@ -168,8 +168,14 @@ list_t lex_analyse_source( char const* source, list_t lexdefs ) {
             fprintf(stderr,"[ ERROR ] Invalid lexem on line %d, - column %d \n",line,column);    // informs the user about where is the invalid lexem
             return NULL;
         }
-        char buffer [1024] = {0};
-        strncpy(buffer, content, end - content);
+        size_t len = end - content;
+        char* buffer = malloc(len + 1);
+        if (!buffer) {
+            fprintf(stderr, "Error: memory allocation failed\n");
+            return NULL;
+        }
+        strncpy(buffer, content, len);
+        buffer[len] = '\0';  // Assurez la terminaison de la chaîne
         lexem_t new = lexem_new( lexem_get_type( list_first( lexdefs ) ), buffer, line, column );
         lexems = enqueue( lexems, new );                                            // general case : lexem matched with content
         column += end - content;                                                    // update column and line
@@ -181,8 +187,10 @@ list_t lex_analyse_source( char const* source, list_t lexdefs ) {
            }
         } 
         content = end;
+        free(buffer);
     }
     free( cp_content );
+   
     return queue_to_list( lexems );
 }
 
